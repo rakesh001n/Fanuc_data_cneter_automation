@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="parallel_finger" params="side sign length thickness width half_spacing travel follow:=false">
+    <xacro:box_link name="${side}_finger_link" x="${length}" y="${thickness}" z="${width}" mass="0.06" material="amr_metal"/>
+    <joint name="${side}_finger_joint" type="prismatic">
+      <parent link="gripper_body"/><child link="${side}_finger_link"/>
+      <origin xyz="${0.020+length/2} ${sign*half_spacing} 0"/>
+      <axis xyz="0 ${sign} 0"/>
+      <limit lower="0" upper="${travel}" effort="35" velocity="0.08"/>
+      <xacro:if value="${follow}"><mimic joint="left_finger_joint" multiplier="1" offset="0"/></xacro:if>
+    </joint>
+    <gazebo reference="${side}_finger_link"><mu1>0.9</mu1><mu2>0.9</mu2></gazebo>
+  </xacro:macro>
+
+  <!-- FANUC's tool0 inherits the flange frame, with +X forward. -->
+  <xacro:macro name="parallel_gripper" params="parent max_opening finger_length">
+    <xacro:property name="closed_gap" value="0.010"/>
+    <xacro:property name="thickness" value="0.008"/>
+    <xacro:property name="travel" value="${(max_opening-closed_gap)/2}"/>
+    <xacro:property name="half_spacing" value="${(closed_gap+thickness)/2}"/>
+    <xacro:box_link name="gripper_adapter" x="0.012" y="0.065" z="0.065" mass="0.12" material="amr_metal"/>
+    <xacro:fixed name="gripper_adapter_joint" parent="${parent}" child="gripper_adapter" xyz="0.006 0 0"/>
+    <xacro:box_link name="gripper_body" x="0.040" y="${max_opening+2*thickness+0.008}" z="0.042" mass="0.45" material="amr_rubber"/>
+    <xacro:fixed name="gripper_body_joint" parent="gripper_adapter" child="gripper_body" xyz="0.026 0 0"/>
+    <xacro:parallel_finger side="left" sign="1" length="${finger_length}" thickness="${thickness}" width="0.016" half_spacing="${half_spacing}" travel="${travel}"/>
+    <xacro:parallel_finger side="right" sign="-1" length="${finger_length}" thickness="${thickness}" width="0.016" half_spacing="${half_spacing}" travel="${travel}" follow="true"/>
+    <link name="grasp_tcp"/>
+    <xacro:fixed name="grasp_tcp_joint" parent="gripper_body" child="grasp_tcp" xyz="${0.020+finger_length} 0 0"/>
+  </xacro:macro>
+</robot>

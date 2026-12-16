@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="sim_joint" params="name interface">
+    <joint name="${name}">
+      <command_interface name="${interface}"/>
+      <state_interface name="position"><param name="initial_value">0.0</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="datacenter_gazebo_control">
+    <ros2_control name="datacenter_gazebo" type="system">
+      <hardware><plugin>gazebo_ros2_control/GazeboSystem</plugin></hardware>
+      <xacro:sim_joint name="left_wheel_joint" interface="velocity"/>
+      <xacro:sim_joint name="right_wheel_joint" interface="velocity"/>
+      <xacro:sim_joint name="crx_J1" interface="position"/>
+      <xacro:sim_joint name="crx_J2" interface="position"/>
+      <xacro:sim_joint name="crx_J3" interface="position"/>
+      <xacro:sim_joint name="crx_J4" interface="position"/>
+      <xacro:sim_joint name="crx_J5" interface="position"/>
+      <xacro:sim_joint name="crx_J6" interface="position"/>
+      <xacro:sim_joint name="left_finger_joint" interface="position"/>
+      <joint name="right_finger_joint">
+        <param name="mimic">left_finger_joint</param>
+        <param name="multiplier">1.0</param>
+        <command_interface name="position"/>
+        <state_interface name="position"><param name="initial_value">0.0</param></state_interface>
+        <state_interface name="velocity"/>
+      </joint>
+    </ros2_control>
+    <gazebo>
+      <plugin name="gazebo_ros2_control" filename="libgazebo_ros2_control.so">
+        <parameters>$(find datacenter_amr_description)/config/controllers.yaml</parameters>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+</robot>
