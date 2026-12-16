@@ -1,1 +1,284 @@
-# Fanuc_data_cneter_automation
+# Future Data Center — Physical AI Robot
+
+> Autonomous server maintenance using vision-guided robotic manipulation and imitation learning.
+
+**Project status:** In development | **Scope:** Simulation-first | **Framework:** ROS 2
+
+## 1. Project Overview
+
+Future Data Center is a robotics research and development project exploring the use of Physical AI to automate hardware maintenance inside data centers. The objective is to develop a robotic system capable of perceiving server components, understanding their spatial configuration, and autonomously performing removal and insertion tasks.
+
+The initial prototype uses a fixed-base FANUC CRX collaborative robotic arm and a custom CAD model of a Dell PowerEdge R260 server. The system will be developed and evaluated in simulation before progressing toward physical hardware and mobile robotic deployment.
+
+Two manipulation approaches will be implemented and compared:
+
+- **Vision-guided control:** Conventional perception, pose estimation, motion planning and feedback control.
+- **ACT-based manipulation:** A learned visuomotor policy trained through imitation learning using Action Chunking Transformer (ACT).
+
+The central research question is whether a learned visuomotor policy can perform server maintenance reliably under variations in component position, robot starting configuration and visual conditions, compared with a conventional vision-guided baseline.
+
+## 2. Project Objectives
+
+- Develop an articulated server simulation with movable components and functional release mechanisms.
+- Integrate a FANUC CRX robot, gripper and RGB/RGB-D perception system.
+- Detect and localize server components in real time.
+- Implement autonomous component removal and insertion using vision-guided control.
+- Collect synchronized robot demonstrations and train an ACT policy.
+- Evaluate ACT inference in Gazebo and NVIDIA Isaac Sim.
+- Compare task success, execution time, robustness and generalization.
+- Establish a modular architecture suitable for future sim-to-real deployment.
+
+## 3. Target Maintenance Tasks
+
+| Task | Intended operation | Priority |
+|---|---|---|
+| HDD removal | Locate drive, press release button, grasp carrier and extract along its guide | Primary |
+| HDD insertion | Align carrier with bay, insert and verify seating | Primary |
+| Cable removal | Identify connector, grasp and extract; release latch where applicable | Secondary |
+| Cable insertion | Align connector, insert and verify seating | Secondary |
+| RAM removal | Release retention clips, grasp and extract module | Future |
+| RAM insertion | Align keyed module, seat and verify retention clips | Future |
+
+Initial simulations will simplify connector geometry, latch behavior and contact mechanics while preserving the essential manipulation sequence. Actual server servicing requirements, including power isolation and ESD protection, must be addressed before physical deployment.
+
+## 4. System Architecture
+
+### Method A — Vision-Guided Control
+
+```mermaid
+flowchart TD
+    A[RGB or RGB-D Camera] --> B[Component Detection]
+    B --> C[3D Pose Estimation]
+    C --> D[TF2 Coordinate Transformation]
+    D --> E[Task State Machine]
+    E --> F[MoveIt 2 Motion Planning]
+    F --> G[Robot Controller]
+    G --> H[Robot and Gripper]
+    H --> I[Contact and Task Feedback]
+    I --> E
+```
+
+The perception system identifies the target and estimates its pose relative to the robot. A task state machine defines the manipulation sequence, while MoveIt 2 plans collision-aware approach and retreat motions. Cartesian or compliant control handles contact-sensitive operations where appropriate. Feedback verifies progress and triggers recovery when necessary.
+
+This approach provides an interpretable baseline and can also generate expert demonstrations for ACT training.
+
+### Method B — ACT-Based Physical AI
+
+```mermaid
+flowchart TD
+    A[Expert Demonstrations] --> B[Synchronized Dataset]
+    B --> C[ACT Training]
+    C --> D[Trained Policy]
+    E[Live Camera Images] --> D
+    F[Robot Joint and Gripper State] --> D
+    D --> G[Predicted Action Chunk]
+    G --> H[Action Limits and Safety Supervisor]
+    H --> I[Robot Controller]
+    I --> J[Robot and Environment]
+    J --> E
+    J --> F
+```
+
+ACT learns manipulation behavior from demonstrations rather than requiring every motion to be explicitly programmed. It uses camera observations and robot state to predict a sequence of future actions. During inference, observations are refreshed and new action chunks are generated according to the configured execution strategy.
+
+The initial policy will focus on HDD extraction. Insertion can be trained as a separate policy. Standard ACT is not inherently language-conditioned; a task selector can choose the appropriate trained policy.
+
+MoveIt 2 may still be used for initial positioning, collision-aware transit and recovery. ACT is responsible for the learned manipulation segment.
+
+## 5. Simulation Environments
+
+| Feature | Gazebo | NVIDIA Isaac Sim |
+|---|---|---|
+| Role | Primary development and baseline testing | Secondary simulation and validation |
+| Robot description | URDF/Xacro, converted to simulation-compatible SDF where needed | URDF import and USD articulation |
+| ROS 2 interface | ros_gz and compatible controllers | ROS 2 bridge and articulation control |
+| Perception | Simulated RGB/RGB-D sensors | RTX-based simulated cameras |
+| Demonstrations | ROS 2 recording or custom synchronized logger | Simulation callbacks or ROS 2 recording |
+| ACT training | External Python/PyTorch workflow | External Python/PyTorch workflow |
+| Domain randomization | Custom scene and sensor variations | USD scene and Replicator-based variations |
+
+Both simulators will expose a common observation and action interface where practical. Simulator-specific adapters will handle sensors, joint commands, reset behavior and physics configuration. A policy trained in one simulator is not assumed to transfer directly to the other without validation or adaptation.
+
+## 6. Technology Stack
+
+| Layer | Proposed technology |
+|---|---|
+| Robot | FANUC CRX series collaborative arm |
+| Server | Custom Dell PowerEdge R260 CAD model |
+| CAD | Autodesk Fusion 360 |
+| Robot and asset formats | URDF, Xacro, STL, SDF, USD |
+| Middleware | ROS 2, TF2 |
+| Simulation | Gazebo, NVIDIA Isaac Sim |
+| Motion planning | MoveIt 2 |
+| Robot control | ros2_control or simulator-specific articulation adapter |
+| Perception | OpenCV, RGB-D processing, optional YOLO-based detector |
+| Imitation learning | ACT, PyTorch, optionally LeRobot |
+| Data collection | rosbag2 and/or custom dataset recorder |
+| Programming | Python, C++ where required |
+
+The exact CRX model, ROS 2 distribution, simulator versions and gripper are to be finalized based on compatibility and available hardware.
+
+## 7. Server Digital Model
+
+The server is modeled in Fusion 360 using separate components for independently movable parts. The initial Dell R260 model has been created and exported to URDF; simulation behavior remains to be validated.
+
+The simulation asset should include:
+
+- Fixed chassis and drive bays.
+- Prismatic joints for HDD carriers with realistic travel limits.
+- Release-button joints and a simplified latch/pop-out mechanism.
+- Separate visual and collision geometry where appropriate.
+- Valid mass, inertia, friction and joint parameters.
+- Optional status indicators and camera-visible symbols.
+- Stable reference frames for component localization.
+
+The model is a functional simulation approximation, not a manufacturer-certified digital twin.
+
+## 8. ACT Dataset and Training Pipeline
+
+Each demonstration episode will record synchronized observations and expert actions at a consistent control frequency.
+
+| Field | Description |
+|---|---|
+| Camera observations | Fixed-view and/or wrist-mounted RGB images |
+| Robot state | Joint positions and gripper state; optional velocities |
+| Expert action | Joint position targets and gripper commands, or another consistently defined action representation |
+| Timestamp | Observation/action synchronization |
+| Episode metadata | Task, initial conditions, success and termination status |
+| Optional feedback | Contact or force measurements for evaluation or an explicitly extended policy |
+
+Training workflow:
+
+1. Establish a reliable expert manipulation sequence using scripted control or teleoperation.
+2. Record successful demonstrations with varied initial conditions.
+3. Validate synchronization, action conventions and camera preprocessing.
+4. Convert recordings into the selected ACT implementation's dataset format.
+5. Split data by episode into training and validation sets.
+6. Train ACT and save model checkpoints and normalization statistics.
+7. Deploy inference using the same observation and action conventions.
+8. Evaluate on unseen initial conditions and collect additional demonstrations where necessary.
+
+A pilot dataset of approximately 20–50 successful episodes is a starting experiment, not a guarantee of sufficient training data. Expand coverage based on measured performance.
+
+## 9. Proposed Repository Structure
+
+```text
+future-datacenter/
+├── README.md
+├── docs/                     # Architecture and experiment documentation
+├── assets/                   # Server CAD, meshes and textures
+├── ros2_ws/
+│   └── src/
+│       ├── server_description/
+│       ├── robot_bringup/
+│       ├── datacenter_moveit_config/
+│       ├── datacenter_perception/
+│       ├── datacenter_manipulation/
+│       └── datacenter_interfaces/
+├── simulation/
+│   ├── gazebo/
+│   └── isaac_sim/
+├── imitation_learning/
+│   ├── data_collection/
+│   ├── dataset_conversion/
+│   ├── training/
+│   └── inference/
+├── configs/
+├── tests/
+└── results/
+```
+
+This is a proposed layout, not a representation of an existing repository. Large datasets and checkpoints should be stored separately or managed using suitable large-file tooling.
+
+## 10. Development Roadmap
+
+### Phase 1 — Shared Simulation Foundation
+
+- [x] Select Dell PowerEdge R260 as the reference server.
+- [x] Create initial server CAD model in Fusion 360.
+- [x] Define HDD carrier and release-button joints in CAD.
+- [x] Export initial server URDF.
+- [ ] Validate URDF links, meshes, joint limits and collision geometry.
+- [ ] Select and integrate the FANUC CRX model and gripper.
+- [ ] Configure robot controllers, TF frames and cameras.
+- [ ] Validate HDD release, extraction and insertion mechanics.
+
+### Phase 2 — Vision-Guided Control in Gazebo
+
+- [ ] Build the Gazebo server maintenance scene.
+- [ ] Configure MoveIt 2 and collision objects.
+- [ ] Implement component detection and pose estimation.
+- [ ] Transform target poses into the robot base frame.
+- [ ] Implement approach, button press, grasp, extraction and insertion sequences.
+- [ ] Add feedback, failure detection and recovery.
+- [ ] Measure baseline performance.
+
+### Phase 3 — ACT in Gazebo
+
+- [ ] Implement synchronized image, robot-state and action recording.
+- [ ] Collect expert HDD manipulation demonstrations.
+- [ ] Convert and validate the training dataset.
+- [ ] Train ACT and evaluate validation loss.
+- [ ] Integrate real-time policy inference with robot control.
+- [ ] Add command limits and failure handling.
+- [ ] Test learned behavior under unseen conditions.
+
+### Phase 4 — ACT in Isaac Sim
+
+- [ ] Import robot and server assets into USD.
+- [ ] Configure articulations, contact physics and cameras.
+- [ ] Establish ROS 2 bridge or native simulation adapter.
+- [ ] Match observation and action conventions with Gazebo.
+- [ ] Validate expert demonstrations and collect Isaac Sim data if needed.
+- [ ] Test the Gazebo-trained policy and adapt or retrain if required.
+- [ ] Evaluate lighting, pose and physics variations.
+- [ ] Compare performance with Gazebo and the vision-guided baseline.
+
+### Phase 5 — Future Expansion
+
+- [ ] Extend to cable and RAM manipulation.
+- [ ] Introduce force-aware manipulation and improved gripper design.
+- [ ] Validate on physical hardware with supervised safety procedures.
+- [ ] Integrate a mobile robot for navigation between server racks.
+- [ ] Add task scheduling, fault diagnosis and maintenance verification.
+
+## 11. Evaluation Metrics
+
+| Metric | Measurement |
+|---|---|
+| Task success rate | Successful complete operations / attempted operations |
+| Execution time | Time from task initiation to verified completion |
+| Generalization | Success on unseen target poses and visual conditions |
+| Contact safety | Unintended collisions and excessive simulated contact forces |
+| Final placement | Position/orientation error and seating verification |
+| Inference latency | Observation-to-action processing time |
+| Recovery | Ability to detect and safely handle failed operations |
+
+Use comparable test conditions for both methods. Report simulator-specific results separately and record failure modes, not only successful demonstrations.
+
+## 12. Initial Timeline
+
+| Week | Target |
+|---|---|
+| 1 | Shared simulation foundation and vision-guided HDD baseline in Gazebo |
+| 2 | Demonstration collection, ACT training and Gazebo inference |
+| 3 | Isaac Sim integration, ACT validation and comparative evaluation |
+
+The three-week schedule is a target for a minimum viable simulation prototype. HDD manipulation takes priority; cable, RAM and mobile manipulation are stretch goals or future work.
+
+## 13. Future Vision
+
+The long-term objective is an autonomous mobile manipulation system capable of navigating data center aisles, identifying target servers, performing authorized hardware maintenance and verifying task completion. Simulation will serve as a development and testing platform for perception, learned manipulation, control and safety before any real-world deployment.
+
+## 14. References
+
+- [ROS 2 documentation](https://docs.ros.org/)
+- [MoveIt 2 documentation](https://moveit.picknik.ai/)
+- [Gazebo documentation](https://gazebosim.org/docs)
+- [NVIDIA Isaac Sim documentation](https://docs.isaacsim.omniverse.nvidia.com/)
+- [ACT — Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware](https://arxiv.org/abs/2304.13705)
+- [LeRobot](https://github.com/huggingface/lerobot)
+
+## 15. Project Status and Limitations
+
+This project is currently a simulation-first research prototype. No completed autonomous maintenance performance, trained-policy accuracy or physical deployment results are claimed. Installation commands and reproducible launch instructions will be added after the software versions and repository packages are finalized.
