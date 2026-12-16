@@ -1,6 +1,6 @@
 from launch_ros.actions import Node
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, Shutdown
 from launch.substitutions import LaunchConfiguration
 from launch.conditions import IfCondition, UnlessCondition
 import xacro
@@ -24,7 +24,14 @@ def generate_launch_description():
 
     show_gui = LaunchConfiguration('gui')
 
+    # Keep this standalone viewer independent of Gazebo and older model publishers.
+    display_topics = [
+        (topic, '/dell_display' + topic)
+        for topic in ('/tf', '/tf_static', '/joint_states', '/robot_description')
+    ]
+
     robot_state_publisher_node = Node(
+        remappings=display_topics,
         package='robot_state_publisher',
         executable='robot_state_publisher',
         name='robot_state_publisher',
@@ -34,6 +41,7 @@ def generate_launch_description():
     )
 
     joint_state_publisher_node = Node(
+        remappings=display_topics,
         condition=UnlessCondition(show_gui),
         package='joint_state_publisher',
         executable='joint_state_publisher',
@@ -41,6 +49,7 @@ def generate_launch_description():
     )
 
     joint_state_publisher_gui_node = Node(
+        remappings=display_topics,
         condition=IfCondition(show_gui),
         package='joint_state_publisher_gui',
         executable='joint_state_publisher_gui',
@@ -48,10 +57,12 @@ def generate_launch_description():
     )
 
     rviz_node = Node(
+        remappings=display_topics,
         package='rviz2',
         executable='rviz2',
         name='rviz2',
         arguments=['-d', rviz_config_file],
+        on_exit=Shutdown(reason='Dell RViz closed'),
         output='screen'
     )
 
