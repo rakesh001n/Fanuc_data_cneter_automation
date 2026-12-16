@@ -27,6 +27,7 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
+            'export_populated_rack = Dell_description.populated_rack:main',
         ],
     },
 )

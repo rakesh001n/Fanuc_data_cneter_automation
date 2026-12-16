@@ -1,0 +1,65 @@
+"""Export one portable, articulated URDF from the two original CAD exports."""
+
+from argparse import ArgumentParser
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+from ament_index_python.packages import get_package_share_directory
+import xacro
+
+
+def add_export(assembly, package, filename, prefix):
+    share = Path(get_package_share_directory(package))
+    source = ET.fromstring(xacro.process_file(str(share / 'urdf' / filename)).toxml())
+    for element in source:
+        tag = element.tag
+        if tag == 'gazebo':
+            # The Fusion exporter includes an obsolete ROS 1 control plugin.
+            if 'reference' not in element.attrib:
+                continue
+            element.set('reference', prefix + element.get('reference'))
+        elif tag in ('material', 'link', 'joint'):
+            element.set('name', prefix + element.get('name').replace(' ', '_'))
+        else:
+            continue
+        for material in element.findall('visual/material') if tag == 'link' else ():
+            material.set('name', prefix + material.get('name'))
+        for mesh in element.findall('.//mesh'):
+            mesh.set('filename', mesh.get('filename').replace(share.as_uri(), 'package://' + package))
+        if tag == 'joint':
+            for endpoint in ('parent', 'child'):
+                node = element.find(endpoint)
+                node.set('link', prefix + node.get('link'))
+            if element.get('type') == 'prismatic':
+                ET.SubElement(element, 'dynamics', damping='1.0')
+        if tag == 'link':
+            inertia = element.find('inertial/inertia')
+            if inertia is not None and min(float(inertia.get(k)) for k in ('ixx', 'iyy', 'izz')) <= 0:
+                # Tiny parts in the CAD export have inertia rounded to zero.
+                # Use a 10 mm cube approximation about the exported COM.
+                moment = float(element.find('inertial/mass').get('value')) * .010**2 / 6
+                inertia.attrib.update(ixx=str(moment), iyy=str(moment), izz=str(moment),
+                                      ixy='0', ixz='0', iyz='0')
+        assembly.append(element)
+
+
+def build_rack():
+    rack = ET.Element('robot', name='populated_r260_rack')
+    add_export(rack, 'Dell_description', 'Dell.xacro', 'rack_')
+    # The original chassis starts at local CAD Y=0. CAD +Y is world +Z.
+    # Keep its original server, then add three units immediately above it.
+    for slot in range(1, 4):
+        prefix = f'slot_{slot:02d}_'
+        add_export(rack, 'server_R260_1U_description', 'server_R260_1U.xacro', prefix)
+        joint = ET.SubElement(rack, 'joint', name=prefix + 'mount', type='fixed')
+        ET.SubElement(joint, 'parent', link='rack_server_link')
+        ET.SubElement(joint, 'child', link=prefix + 'base_link')
+        ET.SubElement(joint, 'origin', xyz=f'0 {slot * 0.050:.3f} 0', rpy='0 0 0')
+    ET.indent(rack)
+    return ET.ElementTree(rack)
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('output', type=Path)
+    build_rack().write(parser.parse_args().output, encoding='utf-8', xml_declaration=True)

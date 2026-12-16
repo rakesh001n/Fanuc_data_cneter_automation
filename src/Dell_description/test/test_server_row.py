@@ -12,11 +12,14 @@ def test_server_row():
     models = {m.get('name'): m for m in world.findall('world/model')}
     for i, x in enumerate((-1.7, -0.85, 0, 0.85, 1.7), start=1):
         model = models[f'dell_server_{i}']
-        assert model.findtext('static') == 'true'
+        assert model.findtext('static', 'false') == 'false'
+        assert model.findtext("joint[@name='ground_anchor']/parent") == 'world'
+        sliders = model.findall("joint[@type='prismatic']")
+        assert len({j.get('name') for j in sliders}) == 48
         assert list(map(float, model.findtext('pose').split())) == [x, 0, 0, 0, 0, 0]
         for kind in ('visual', 'collision'):
             parts = model.findall(f'link/{kind}')
-            assert len(parts) == len({part.get('name') for part in parts}) == 26
+            assert len(parts) == len({part.get('name') for part in parts}) == 104
             for mesh in parts:
                 uri = mesh.findtext('geometry/mesh/uri')
                 assert Path(uri.removeprefix('file://')).is_file()
@@ -32,11 +35,16 @@ def test_panel_finishes():
     textured = {'server_link'} | {f'Hdd_{i}' for i in range(1, 7)}
     checked = set()
     for i in range(1, 6):
-        link = world.find(f"world/model[@name='dell_server_{i}']/link")
+        model = world.find(f"world/model[@name='dell_server_{i}']")
         lit = set()
         mapped = set()
-        for visual in link.findall('visual'):
-            name = visual.get('name').removesuffix('_visual_0')
+        for visual in model.findall('link/visual'):
+            uri = visual.findtext('geometry/mesh/uri')
+            if '/Dell_description/' not in uri:
+                continue
+            name = Path(uri).stem
+            if name == 'base_link':
+                name = 'server_link'
             emission = visual.findtext('material/emissive')
             if emission:
                 assert max(map(float, emission.split()[:3])) > 0
@@ -54,5 +62,21 @@ def test_panel_finishes():
                     checked.add(uri)
         assert lit == lights
         assert mapped == textured
-        for mesh in link.findall('collision/geometry/mesh'):
+        for mesh in model.findall('link/collision/geometry/mesh'):
             assert mesh.findtext('uri').endswith('.stl')
+
+
+def test_internal_slots_and_reproducible_export():
+    from Dell_description.populated_rack import build_rack
+
+    share = Path(__file__).resolve().parents[1]
+    urdf = ET.parse(share / 'urdf/populated_rack.urdf')
+    assert ET.tostring(urdf.getroot()) == ET.tostring(build_rack().getroot())
+    previous_top = .4572 + .0428  # original chassis
+    for slot in range(1, 4):
+        mount = urdf.find(f"joint[@name='slot_{slot:02}_mount']")
+        assert mount.find('parent').get('link') == 'rack_server_link'
+        x, y, z = map(float, mount.find('origin').get('xyz').split())
+        bottom = .4572 + y  # rack CAD Y maps to world Z
+        assert x == z == 0 and previous_top < bottom < bottom + .0428 < .900
+        previous_top = bottom + .0428
