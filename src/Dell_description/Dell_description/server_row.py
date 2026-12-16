@@ -6,9 +6,13 @@ from xml.etree import ElementTree as ET
 import xacro
 
 
-def build_world(dell_share):
+def build_world(dell_share, *, closeup=False):
     """Bake the static row into the world before Gazebo loads the scene."""
     world = ET.parse(dell_share / 'worlds' / 'server_row.world')
+    if closeup:
+        # Look down slightly at the center server's front panel (y=-0.25, z=0.48).
+        world.find('world/gui/camera/pose').text = '0 -0.84 0.57 0 0.15 1.57079632679'
+
     robot = ET.fromstring(xacro.process_file(str(dell_share / 'urdf' / 'Dell.xacro')).toxml())
     model = ET.Element('model')
     ET.SubElement(model, 'static').text = 'true'
@@ -45,11 +49,11 @@ def build_world(dell_share):
                 ET.SubElement(mesh, 'uri').text = source.attrib['filename']
                 ET.SubElement(mesh, 'scale').text = source.attrib['scale']
                 if kind == 'visual':
-                    color = part.find('material').attrib['name']
-                    rgba = robot.find(f"material[@name='{color}']/color").attrib['rgba']
-                    material = ET.SubElement(item, 'material')
-                    for tag in ('ambient', 'diffuse'):
-                        ET.SubElement(material, tag).text = rgba
+                    # Reuse the panel lights from the single-server Gazebo model.
+                    # Leave textured COLLADA visuals free of SDF color overrides.
+                    finish = robot.find(f"gazebo[@reference='{name}']/visual/material")
+                    if finish is not None:
+                        item.append(deepcopy(finish))
 
     for i in range(5):
         model.set('name', f'dell_server_{i + 1}')
