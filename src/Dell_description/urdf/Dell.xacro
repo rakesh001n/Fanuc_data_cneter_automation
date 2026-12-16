@@ -22,9 +22,8 @@
   <visual>
     <origin xyz="0 0 0" rpy="0 0 0"/>
     <geometry>
-      <mesh filename="file://$(find Dell_description)/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="file://$(find Dell_description)/meshes/base_link.dae" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
   </visual>
   <collision>
     <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -45,7 +44,7 @@
     <geometry>
       <mesh filename="file://$(find Dell_description)/meshes/hdd_btn_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
+    <material name="release"/>
   </visual>
   <collision>
     <origin xyz="0.202379 -0.03129 -0.2405" rpy="0 0 0"/>
@@ -66,7 +65,7 @@
     <geometry>
       <mesh filename="file://$(find Dell_description)/meshes/hdd_health_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
+    <material name="led_green"/>
   </visual>
   <collision>
     <origin xyz="0.208959 -0.034951 -0.24725" rpy="0 0 0"/>
@@ -87,7 +86,7 @@
     <geometry>
       <mesh filename="file://$(find Dell_description)/meshes/hdd_health_2.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
+    <material name="led_green"/>
   </visual>
   <collision>
     <origin xyz="0.121899 -0.034375 -0.2475" rpy="0 0 0"/>
@@ -108,7 +107,7 @@
     <geometry>
       <mesh filename="file://$(find Dell_description)/meshes/hdd_health_4.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
+    <material name="led_green"/>
   </visual>
   <collision>
     <origin xyz="0.210134 0.005125 -0.24775" rpy="0 0 0"/>
@@ -129,7 +128,7 @@
     <geometry>
       <mesh filename="file://$(find Dell_description)/meshes/hdd_health_5.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
+    <material name="led_green"/>
   </visual>
   <collision>
     <origin xyz="0.035134 0.005125 -0.24775" rpy="0 0 0"/>
@@ -150,7 +149,7 @@
     <geometry>
       <mesh filename="file://$(find Dell_description)/meshes/hdd_health_3.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
+    <material name="led_green"/>
   </visual>
   <collision>
     <origin xyz="0.034399 -0.034375 -0.24775" rpy="0 0 0"/>
@@ -171,7 +170,7 @@
     <geometry>
       <mesh filename="file://$(find Dell_description)/meshes/hdd_health_6.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
+    <material name="led_green"/>
   </visual>
   <collision>
     <origin xyz="0.034399 -0.014375 -0.24775" rpy="0 0 0"/>
@@ -192,7 +191,7 @@
     <geometry>
       <mesh filename="file://$(find Dell_description)/meshes/hdd_btn_2.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
+    <material name="release"/>
   </visual>
   <collision>
     <origin xyz="0.027379 -0.03129 -0.2405" rpy="0 0 0"/>
@@ -213,7 +212,7 @@
     <geometry>
       <mesh filename="file://$(find Dell_description)/meshes/hdd_btn_4.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
+    <material name="release"/>
   </visual>
   <collision>
     <origin xyz="0.202379 0.00871 -0.2405" rpy="0 0 0"/>
@@ -234,7 +233,7 @@
     <geometry>
       <mesh filename="file://$(find Dell_description)/meshes/hdd_btn_5.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
+    <material name="release"/>
   </visual>
   <collision>
     <origin xyz="0.027379 0.00871 -0.2405" rpy="0 0 0"/>
@@ -255,7 +254,7 @@
     <geometry>
       <mesh filename="file://$(find Dell_description)/meshes/hdd_btn_6.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
+    <material name="release"/>
   </visual>
   <collision>
     <origin xyz="-0.147621 0.00871 -0.2405" rpy="0 0 0"/>
@@ -276,7 +275,7 @@
     <geometry>
       <mesh filename="file://$(find Dell_description)/meshes/hdd_btn_3.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
+    <material name="release"/>
   </visual>
   <collision>
     <origin xyz="-0.147621 -0.03129 -0.2405" rpy="0 0 0"/>
@@ -295,9 +294,8 @@
   <visual>
     <origin xyz="0.211879 -0.03129 -0.17775" rpy="0 0 0"/>
     <geometry>
-      <mesh filename="file://$(find Dell_description)/meshes/Hdd_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="file://$(find Dell_description)/meshes/Hdd_1.dae" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
   </visual>
   <collision>
     <origin xyz="0.211879 -0.03129 -0.17775" rpy="0 0 0"/>
@@ -316,9 +314,8 @@
   <visual>
     <origin xyz="0.124379 -0.03129 -0.17775" rpy="0 0 0"/>
     <geometry>
-      <mesh filename="file://$(find Dell_description)/meshes/Hdd_2.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="file://$(find Dell_description)/meshes/Hdd_2.dae" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
   </visual>
   <collision>
     <origin xyz="0.124379 -0.03129 -0.17775" rpy="0 0 0"/>
@@ -337,9 +334,8 @@
   <visual>
     <origin xyz="0.036879 -0.03129 -0.17775" rpy="0 0 0"/>
     <geometry>
-      <mesh filename="file://$(find Dell_description)/meshes/Hdd_3.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="file://$(find Dell_description)/meshes/Hdd_3.dae" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
   </visual>
   <collision>
     <origin xyz="0.036879 -0.03129 -0.17775" rpy="0 0 0"/>
@@ -358,9 +354,8 @@
   <visual>
     <origin xyz="0.211879 -0.01129 -0.17775" rpy="0 0 0"/>
     <geometry>
-      <mesh filename="file://$(find Dell_description)/meshes/Hdd_4.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="file://$(find Dell_description)/meshes/Hdd_4.dae" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
   </visual>
   <collision>
     <origin xyz="0.211879 -0.01129 -0.17775" rpy="0 0 0"/>
@@ -379,9 +374,8 @@
   <visual>
     <origin xyz="0.124379 -0.01129 -0.17775" rpy="0 0 0"/>
     <geometry>
-      <mesh filename="file://$(find Dell_description)/meshes/Hdd_5.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="file://$(find Dell_description)/meshes/Hdd_5.dae" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
   </visual>
   <collision>
     <origin xyz="0.124379 -0.01129 -0.17775" rpy="0 0 0"/>
@@ -400,9 +394,8 @@
   <visual>
     <origin xyz="0.036879 -0.01129 -0.17775" rpy="0 0 0"/>
     <geometry>
-      <mesh filename="file://$(find Dell_description)/meshes/Hdd_6.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="file://$(find Dell_description)/meshes/Hdd_6.dae" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
   </visual>
   <collision>
     <origin xyz="0.036879 -0.01129 -0.17775" rpy="0 0 0"/>
@@ -423,7 +416,7 @@
     <geometry>
       <mesh filename="file://$(find Dell_description)/meshes/Temp_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
+    <material name="standby"/>
   </visual>
   <collision>
     <origin xyz="0.241185 -0.028517 -0.2475" rpy="0 0 0"/>
@@ -444,7 +437,7 @@
     <geometry>
       <mesh filename="file://$(find Dell_description)/meshes/Data_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
+    <material name="led_cyan"/>
   </visual>
   <collision>
     <origin xyz="0.241227 -0.036029 -0.2475" rpy="0 0 0"/>
@@ -465,7 +458,7 @@
     <geometry>
       <mesh filename="file://$(find Dell_description)/meshes/power_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
+    <material name="led_green"/>
   </visual>
   <collision>
     <origin xyz="0.241164 -0.023276 -0.2475" rpy="0 0 0"/>
@@ -486,7 +479,7 @@
     <geometry>
       <mesh filename="file://$(find Dell_description)/meshes/mem_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
+    <material name="standby"/>
   </visual>
   <collision>
     <origin xyz="0.241289 -0.013587 -0.2475" rpy="0 0 0"/>
@@ -507,7 +500,7 @@
     <geometry>
       <mesh filename="file://$(find Dell_description)/meshes/PCIE_board_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
+    <material name="standby"/>
   </visual>
   <collision>
     <origin xyz="0.240333 -0.006209 -0.2475" rpy="0 0 0"/>
@@ -528,7 +521,7 @@
     <geometry>
       <mesh filename="file://$(find Dell_description)/meshes/indication_blue_light_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
+    <material name="led_blue"/>
   </visual>
   <collision>
     <origin xyz="0.229005 -0.021077 -0.2465" rpy="0 0 0"/>
@@ -549,7 +542,7 @@
     <geometry>
       <mesh filename="file://$(find Dell_description)/meshes/On_light_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
+    <material name="led_green"/>
   </visual>
   <collision>
     <origin xyz="-0.232814 -0.037273 -0.249" rpy="0 0 0"/>

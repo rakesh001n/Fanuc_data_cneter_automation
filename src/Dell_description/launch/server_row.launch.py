@@ -17,7 +17,9 @@ def make_scene(context):
     gazebo_share = Path(get_package_share_directory('gazebo_ros'))
     files = TemporaryDirectory(prefix='dell_server_row_')
     world_file = Path(files.name) / 'server_row.world'
-    build_world(dell_share).write(world_file, encoding='utf-8', xml_declaration=True)
+    closeup = LaunchConfiguration('closeup').perform(context) == 'true'
+    world = build_world(dell_share, closeup=closeup)
+    world.write(world_file, encoding='utf-8', xml_declaration=True)
 
     def cleanup(context):
         files.cleanup()
@@ -36,5 +38,6 @@ def make_scene(context):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
+        DeclareLaunchArgument('closeup', default_value='false', choices=['true', 'false']),
         OpaqueFunction(function=make_scene),
     ])
