@@ -1,0 +1,1 @@
+# Fanuc_data_cneter_automation
