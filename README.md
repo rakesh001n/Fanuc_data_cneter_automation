@@ -181,6 +181,19 @@ ros2 launch datacenter_amr_description amr.launch.py
 
 The default launch opens RViz with joint sliders. Add `mode:=gazebo` for the Gazebo Classic simulation or `mode:=mock` for FANUC mock arm control.
 
+### Five-server Gazebo scene
+
+Run from the workspace root on ROS 2 Humble with Gazebo Classic and `gazebo_ros` installed:
+
+```bash
+source /opt/ros/humble/setup.bash
+colcon build --packages-select Dell_description
+source install/setup.bash
+ros2 launch Dell_description server_row.launch.py
+```
+
+The scene contains five upright Dell R260 models spaced 0.85 m center to center on a ground plane, with the drive bays facing the aisle. The servers are static in this scene. Add `gui:=false` to run headless.
+
 ## 10. Development Roadmap
 
 ### Phase 1 — Shared Simulation Foundation
@@ -194,6 +207,7 @@ The default launch opens RViz with joint sliders. Add `mode:=gazebo` for the Gaz
 - [x] Validate the mobile manipulator URDF tree and FANUC mesh references, and bring it up in RViz.
 - [x] Execute a test arm trajectory with FANUC's Humble mock controller.
 - [x] Bring up base, arm and gripper controllers in Gazebo Classic; verify forward and turning wheel odometry and both jaw endpoints.
+- [x] Add a server-only Gazebo scene with five upright Dell models on a ground plane.
 - [ ] Validate server collision geometry and joint behavior in Gazebo.
 - [ ] Implement a repeatable one-bay latch release and reset, and validate extraction and insertion contacts.
 
