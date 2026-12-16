@@ -4,7 +4,16 @@
 <xacro:include filename="$(find Dell_description)/urdf/materials.xacro" />
 <xacro:include filename="$(find Dell_description)/urdf/Dell.trans" />
 <xacro:include filename="$(find Dell_description)/urdf/Dell.gazebo" />
-<link name="base_link">
+<link name="base_link"/>
+
+<!-- Map CAD +Y to vertical +Z and place the rack's lower edge on the floor. -->
+<joint name="server_mount" type="fixed">
+  <parent link="base_link"/>
+  <child link="server_link"/>
+  <origin xyz="0 0 0.4572" rpy="1.5707963267948966 0 0"/>
+</joint>
+
+<link name="server_link">
   <inertial>
     <origin xyz="0.00659602001329674 0.011483574672705926 -0.0125385548653738" rpy="0 0 0"/>
     <mass value="112.806701553973"/>
@@ -636,7 +645,7 @@
 
 <joint name="Slider 42" type="prismatic">
   <origin xyz="-0.211879 0.03129 0.17775" rpy="0 0 0"/>
-  <parent link="base_link"/>
+  <parent link="server_link"/>
   <child link="Hdd_1"/>
   <axis xyz="0.0 0.0 1.0"/>
   <limit upper="0.2" lower="0.0" effort="100" velocity="100"/>
@@ -644,7 +653,7 @@
 
 <joint name="Slider 43" type="prismatic">
   <origin xyz="-0.124379 0.03129 0.17775" rpy="0 0 0"/>
-  <parent link="base_link"/>
+  <parent link="server_link"/>
   <child link="Hdd_2"/>
   <axis xyz="0.0 0.0 1.0"/>
   <limit upper="0.2" lower="0.0" effort="100" velocity="100"/>
@@ -652,7 +661,7 @@
 
 <joint name="Slider 44" type="prismatic">
   <origin xyz="-0.036879 0.03129 0.17775" rpy="0 0 0"/>
-  <parent link="base_link"/>
+  <parent link="server_link"/>
   <child link="Hdd_3"/>
   <axis xyz="0.0 0.0 1.0"/>
   <limit upper="0.2" lower="0.0" effort="100" velocity="100"/>
@@ -660,7 +669,7 @@
 
 <joint name="Slider 45" type="prismatic">
   <origin xyz="-0.211879 0.01129 0.17775" rpy="0 0 0"/>
-  <parent link="base_link"/>
+  <parent link="server_link"/>
   <child link="Hdd_4"/>
   <axis xyz="0.0 0.0 1.0"/>
   <limit upper="0.2" lower="0.0" effort="100" velocity="100"/>
@@ -668,7 +677,7 @@
 
 <joint name="Slider 46" type="prismatic">
   <origin xyz="-0.124379 0.01129 0.17775" rpy="0 0 0"/>
-  <parent link="base_link"/>
+  <parent link="server_link"/>
   <child link="Hdd_5"/>
   <axis xyz="0.0 0.0 1.0"/>
   <limit upper="0.2" lower="0.0" effort="100" velocity="100"/>
@@ -676,7 +685,7 @@
 
 <joint name="Slider 47" type="prismatic">
   <origin xyz="-0.036879 0.01129 0.17775" rpy="0 0 0"/>
-  <parent link="base_link"/>
+  <parent link="server_link"/>
   <child link="Hdd_6"/>
   <axis xyz="0.0 0.0 1.0"/>
   <limit upper="0.2" lower="0.0" effort="100" velocity="100"/>
@@ -684,43 +693,43 @@
 
 <joint name="Rigid 48" type="fixed">
   <origin xyz="-0.241185 0.028517 0.2475" rpy="0 0 0"/>
-  <parent link="base_link"/>
+  <parent link="server_link"/>
   <child link="Temp_1"/>
 </joint>
 
 <joint name="Rigid 49" type="fixed">
   <origin xyz="-0.241227 0.036029 0.2475" rpy="0 0 0"/>
-  <parent link="base_link"/>
+  <parent link="server_link"/>
   <child link="Data_1"/>
 </joint>
 
 <joint name="Rigid 50" type="fixed">
   <origin xyz="-0.241164 0.023276 0.2475" rpy="0 0 0"/>
-  <parent link="base_link"/>
+  <parent link="server_link"/>
   <child link="power_1"/>
 </joint>
 
 <joint name="Rigid 51" type="fixed">
   <origin xyz="-0.241289 0.013587 0.2475" rpy="0 0 0"/>
-  <parent link="base_link"/>
+  <parent link="server_link"/>
   <child link="mem_1"/>
 </joint>
 
 <joint name="Rigid 52" type="fixed">
   <origin xyz="-0.240333 0.006209 0.2475" rpy="0 0 0"/>
-  <parent link="base_link"/>
+  <parent link="server_link"/>
   <child link="PCIE_board_1"/>
 </joint>
 
 <joint name="Rigid 53" type="fixed">
   <origin xyz="-0.229005 0.021077 0.2465" rpy="0 0 0"/>
-  <parent link="base_link"/>
+  <parent link="server_link"/>
   <child link="indication_blue_light_1"/>
 </joint>
 
 <joint name="Rigid 54" type="fixed">
   <origin xyz="0.232814 0.037273 0.249" rpy="0 0 0"/>
-  <parent link="base_link"/>
+  <parent link="server_link"/>
   <child link="On_light_1"/>
 </joint>
 
