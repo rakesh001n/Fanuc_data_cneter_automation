@@ -1,0 +1,727 @@
+<?xml version="1.0" ?>
+<robot name="Dell" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+<xacro:include filename="$(find Dell_description)/urdf/materials.xacro" />
+<xacro:include filename="$(find Dell_description)/urdf/Dell.trans" />
+<xacro:include filename="$(find Dell_description)/urdf/Dell.gazebo" />
+<link name="base_link">
+  <inertial>
+    <origin xyz="0.00659602001329674 0.011483574672705926 -0.0125385548653738" rpy="0 0 0"/>
+    <mass value="112.806701553973"/>
+    <inertia ixx="7.078124" iyy="6.583656" izz="8.446082" ixy="-0.007298" iyz="0.0138" ixz="-0.138646"/>
+  </inertial>
+  <visual>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="hdd_btn_1">
+  <inertial>
+    <origin xyz="0.006505228866084178 -2.0816681711721685e-17 0.004700151508231026" rpy="0 0 0"/>
+    <mass value="0.00939985399067739"/>
+    <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="-0.0" iyz="0.0" ixz="-0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.202379 -0.03129 -0.2405" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_btn_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.202379 -0.03129 -0.2405" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_btn_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="hdd_health_1">
+  <inertial>
+    <origin xyz="0.0012269014002033174 -0.0008215750682088255 0.0005000000000000004" rpy="0 0 0"/>
+    <mass value="5.247163492588687e-05"/>
+    <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="0.0" iyz="-0.0" ixz="-0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.208959 -0.034951 -0.24725" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_health_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.208959 -0.034951 -0.24725" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_health_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="hdd_health_2">
+  <inertial>
+    <origin xyz="0.0016663814476449018 -0.0002463512820219671 2.7755575615628914e-17" rpy="0 0 0"/>
+    <mass value="5.247163492588687e-05"/>
+    <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="0.0" iyz="0.0" ixz="-0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.121899 -0.034375 -0.2475" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_health_2.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.121899 -0.034375 -0.2475" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_health_2.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="hdd_health_4">
+  <inertial>
+    <origin xyz="0.002401381447644929 0.01925364871797802 -5.0000000000050004e-05" rpy="0 0 0"/>
+    <mass value="5.247163492588687e-05"/>
+    <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="0.0" iyz="-0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.210134 0.005125 -0.24775" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_health_4.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.210134 0.005125 -0.24775" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_health_4.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="hdd_health_5">
+  <inertial>
+    <origin xyz="-0.08509861855235505 0.019253648717978036 -5.0000000000050004e-05" rpy="0 0 0"/>
+    <mass value="5.247163492588687e-05"/>
+    <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="0.0" iyz="0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.035134 0.005125 -0.24775" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_health_5.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.035134 0.005125 -0.24775" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_health_5.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="hdd_health_3">
+  <inertial>
+    <origin xyz="0.0016663814476449643 -0.00024635128202197404 0.0" rpy="0 0 0"/>
+    <mass value="5.247163492588687e-05"/>
+    <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="0.0" iyz="0.0" ixz="-0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.034399 -0.034375 -0.24775" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_health_3.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.034399 -0.034375 -0.24775" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_health_3.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="hdd_health_6">
+  <inertial>
+    <origin xyz="0.0016663814476449296 -0.00024635128202197057 0.0" rpy="0 0 0"/>
+    <mass value="5.247163492588687e-05"/>
+    <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="0.0" iyz="0.0" ixz="-0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.034399 -0.014375 -0.24775" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_health_6.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.034399 -0.014375 -0.24775" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_health_6.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="hdd_btn_2">
+  <inertial>
+    <origin xyz="-0.0809947711339158 2.0816681711721685e-17 0.0057001515082311105" rpy="0 0 0"/>
+    <mass value="0.00939985399067739"/>
+    <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="0.0" iyz="-0.0" ixz="-0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.027379 -0.03129 -0.2405" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_btn_2.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.027379 -0.03129 -0.2405" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_btn_2.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="hdd_btn_4">
+  <inertial>
+    <origin xyz="0.006505228866084262 0.01999999999999999 0.006700151508231167" rpy="0 0 0"/>
+    <mass value="0.00939985399067739"/>
+    <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="-0.0" iyz="-0.0" ixz="-0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.202379 0.00871 -0.2405" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_btn_4.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.202379 0.00871 -0.2405" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_btn_4.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="hdd_btn_5">
+  <inertial>
+    <origin xyz="-0.08099477113391577 0.020000000000000004 0.006700151508231028" rpy="0 0 0"/>
+    <mass value="0.00939985399067739"/>
+    <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="-0.0" iyz="0.0" ixz="-0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.027379 0.00871 -0.2405" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_btn_5.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.027379 0.00871 -0.2405" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_btn_5.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="hdd_btn_6">
+  <inertial>
+    <origin xyz="-0.16849477113391578 0.02000000000000001 0.006700151508231056" rpy="0 0 0"/>
+    <mass value="0.00939985399067739"/>
+    <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="-0.0" iyz="0.0" ixz="-0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.147621 0.00871 -0.2405" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_btn_6.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.147621 0.00871 -0.2405" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_btn_6.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="hdd_btn_3">
+  <inertial>
+    <origin xyz="-0.16849477113391578 0.0 0.005700151508231055" rpy="0 0 0"/>
+    <mass value="0.00939985399067739"/>
+    <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="-0.0" iyz="0.0" ixz="-0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.147621 -0.03129 -0.2405" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_btn_3.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.147621 -0.03129 -0.2405" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/hdd_btn_3.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Hdd_1">
+  <inertial>
+    <origin xyz="0.04056011187017819 -7.048928901132179e-07 -0.0007405398325474599" rpy="0 0 0"/>
+    <mass value="1.355118569778598"/>
+    <inertia ixx="0.002204" iyy="0.002907" izz="0.000758" ixy="0.0" iyz="0.0" ixz="-2.7e-05"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.211879 -0.03129 -0.17775" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/Hdd_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.211879 -0.03129 -0.17775" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/Hdd_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Hdd_2">
+  <inertial>
+    <origin xyz="0.04056011187017826 -7.048928900993401e-07 -0.0007405398325474322" rpy="0 0 0"/>
+    <mass value="1.355118569778598"/>
+    <inertia ixx="0.002204" iyy="0.002907" izz="0.000758" ixy="0.0" iyz="0.0" ixz="-2.7e-05"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.124379 -0.03129 -0.17775" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/Hdd_2.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.124379 -0.03129 -0.17775" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/Hdd_2.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Hdd_3">
+  <inertial>
+    <origin xyz="0.04056011187017828 -7.04892890106279e-07 -0.0007405398325475154" rpy="0 0 0"/>
+    <mass value="1.355118569778598"/>
+    <inertia ixx="0.002204" iyy="0.002907" izz="0.000758" ixy="0.0" iyz="0.0" ixz="-2.7e-05"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.036879 -0.03129 -0.17775" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/Hdd_3.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.036879 -0.03129 -0.17775" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/Hdd_3.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Hdd_4">
+  <inertial>
+    <origin xyz="0.0405601118701783 -7.048928901236262e-07 -0.0007405398325474599" rpy="0 0 0"/>
+    <mass value="1.355118569778598"/>
+    <inertia ixx="0.002204" iyy="0.002907" izz="0.000758" ixy="0.0" iyz="0.0" ixz="-2.7e-05"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.211879 -0.01129 -0.17775" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/Hdd_4.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.211879 -0.01129 -0.17775" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/Hdd_4.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Hdd_5">
+  <inertial>
+    <origin xyz="0.0405601118701783 -7.048928900976054e-07 -0.0007405398325474322" rpy="0 0 0"/>
+    <mass value="1.355118569778598"/>
+    <inertia ixx="0.002204" iyy="0.002907" izz="0.000758" ixy="0.0" iyz="0.0" ixz="-2.7e-05"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.124379 -0.01129 -0.17775" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/Hdd_5.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.124379 -0.01129 -0.17775" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/Hdd_5.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Hdd_6">
+  <inertial>
+    <origin xyz="0.04056011187017828 -7.048928901045443e-07 -0.0007405398325474599" rpy="0 0 0"/>
+    <mass value="1.355118569778598"/>
+    <inertia ixx="0.002204" iyy="0.002907" izz="0.000758" ixy="0.0" iyz="0.0" ixz="-2.7e-05"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.036879 -0.01129 -0.17775" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/Hdd_6.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.036879 -0.01129 -0.17775" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/Hdd_6.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Temp_1">
+  <inertial>
+    <origin xyz="-4.1185801191723215e-07 -0.0004160713892902741 0.0004999999999999727" rpy="0 0 0"/>
+    <mass value="4.038186507743273e-05"/>
+    <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="0.0" iyz="0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.241185 -0.028517 -0.2475" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/Temp_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.241185 -0.028517 -0.2475" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/Temp_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Data_1">
+  <inertial>
+    <origin xyz="5.10198136155493e-07 2.8463869796019337e-06 0.0005000000000001115" rpy="0 0 0"/>
+    <mass value="4.776457859894186e-05"/>
+    <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="0.0" iyz="0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.241227 -0.036029 -0.2475" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/Data_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.241227 -0.036029 -0.2475" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/Data_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="power_1">
+  <inertial>
+    <origin xyz="3.8492899995246077e-07 -0.000499938916098952 0.0004999999999999727" rpy="0 0 0"/>
+    <mass value="7.334137202095907e-05"/>
+    <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="0.0" iyz="0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.241164 -0.023276 -0.2475" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/power_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.241164 -0.023276 -0.2475" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/power_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="mem_1">
+  <inertial>
+    <origin xyz="1.7426697748734732e-07 -2.750228698042423e-07 0.0004999999999999727" rpy="0 0 0"/>
+    <mass value="6.280000000000128e-05"/>
+    <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="0.0" iyz="0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.241289 -0.013587 -0.2475" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/mem_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.241289 -0.013587 -0.2475" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/mem_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="PCIE_board_1">
+  <inertial>
+    <origin xyz="-0.00011366341721993911 0.0001667118352859532 0.0004999999999999727" rpy="0 0 0"/>
+    <mass value="0.00012227752494811076"/>
+    <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="-0.0" iyz="0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.240333 -0.006209 -0.2475" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/PCIE_board_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.240333 -0.006209 -0.2475" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/PCIE_board_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="indication_blue_light_1">
+  <inertial>
+    <origin xyz="-1.886102152237612e-07 4.6632361676290923e-07 0.0010000000000000009" rpy="0 0 0"/>
+    <mass value="0.0021705887196041287"/>
+    <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="-0.0" iyz="0.0" ixz="-0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.229005 -0.021077 -0.2465" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/indication_blue_light_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.229005 -0.021077 -0.2465" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/indication_blue_light_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="On_light_1">
+  <inertial>
+    <origin xyz="5.115868100341592e-06 -0.002077486165838173 0.0005000000000000004" rpy="0 0 0"/>
+    <mass value="8.976622088653177e-05"/>
+    <inertia ixx="0.0" iyy="0.0" izz="0.0" ixy="0.0" iyz="0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.232814 -0.037273 -0.249" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/On_light_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.232814 -0.037273 -0.249" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find Dell_description)/meshes/On_light_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<joint name="Slider 2" type="prismatic">
+  <origin xyz="0.0095 0.0 0.06275" rpy="0 0 0"/>
+  <parent link="Hdd_1"/>
+  <child link="hdd_btn_1"/>
+  <axis xyz="0.0 -0.0 1.0"/>
+  <limit upper="0.0" lower="-0.007" effort="100" velocity="100"/>
+</joint>
+
+<joint name="Rigid 3" type="fixed">
+  <origin xyz="0.00292 0.003661 0.0695" rpy="0 0 0"/>
+  <parent link="Hdd_1"/>
+  <child link="hdd_health_1"/>
+</joint>
+
+<joint name="Rigid 4" type="fixed">
+  <origin xyz="0.00248 0.003085 0.06975" rpy="0 0 0"/>
+  <parent link="Hdd_2"/>
+  <child link="hdd_health_2"/>
+</joint>
+
+<joint name="Rigid 5" type="fixed">
+  <origin xyz="0.001745 -0.016415 0.07" rpy="0 0 0"/>
+  <parent link="Hdd_4"/>
+  <child link="hdd_health_4"/>
+</joint>
+
+<joint name="Rigid 6" type="fixed">
+  <origin xyz="0.089245 -0.016415 0.07" rpy="0 0 0"/>
+  <parent link="Hdd_5"/>
+  <child link="hdd_health_5"/>
+</joint>
+
+<joint name="Rigid 7" type="fixed">
+  <origin xyz="0.00248 0.003085 0.07" rpy="0 0 0"/>
+  <parent link="Hdd_3"/>
+  <child link="hdd_health_3"/>
+</joint>
+
+<joint name="Rigid 8" type="fixed">
+  <origin xyz="0.00248 0.003085 0.07" rpy="0 0 0"/>
+  <parent link="Hdd_6"/>
+  <child link="hdd_health_6"/>
+</joint>
+
+<joint name="Slider 9" type="prismatic">
+  <origin xyz="0.097 0.0 0.06275" rpy="0 0 0"/>
+  <parent link="Hdd_2"/>
+  <child link="hdd_btn_2"/>
+  <axis xyz="-0.0 -0.0 1.0"/>
+  <limit upper="0.007" lower="0.0" effort="100" velocity="100"/>
+</joint>
+
+<joint name="Slider 15" type="prismatic">
+  <origin xyz="0.0095 -0.02 0.06275" rpy="0 0 0"/>
+  <parent link="Hdd_4"/>
+  <child link="hdd_btn_4"/>
+  <axis xyz="0.0 0.0 1.0"/>
+  <limit upper="0.007" lower="0.0" effort="100" velocity="100"/>
+</joint>
+
+<joint name="Slider 16" type="prismatic">
+  <origin xyz="0.097 -0.02 0.06275" rpy="0 0 0"/>
+  <parent link="Hdd_5"/>
+  <child link="hdd_btn_5"/>
+  <axis xyz="-0.0 -0.0 1.0"/>
+  <limit upper="0.007" lower="0.0" effort="100" velocity="100"/>
+</joint>
+
+<joint name="Slider 17" type="prismatic">
+  <origin xyz="0.1845 -0.02 0.06275" rpy="0 0 0"/>
+  <parent link="Hdd_6"/>
+  <child link="hdd_btn_6"/>
+  <axis xyz="-0.0 -0.0 1.0"/>
+  <limit upper="0.007" lower="0.0" effort="100" velocity="100"/>
+</joint>
+
+<joint name="Slider 18" type="prismatic">
+  <origin xyz="0.1845 0.0 0.06275" rpy="0 0 0"/>
+  <parent link="Hdd_3"/>
+  <child link="hdd_btn_3"/>
+  <axis xyz="0.0 -0.0 1.0"/>
+  <limit upper="0.006" lower="0.0" effort="100" velocity="100"/>
+</joint>
+
+<joint name="Slider 42" type="prismatic">
+  <origin xyz="-0.211879 0.03129 0.17775" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="Hdd_1"/>
+  <axis xyz="0.0 0.0 1.0"/>
+  <limit upper="0.2" lower="0.0" effort="100" velocity="100"/>
+</joint>
+
+<joint name="Slider 43" type="prismatic">
+  <origin xyz="-0.124379 0.03129 0.17775" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="Hdd_2"/>
+  <axis xyz="0.0 0.0 1.0"/>
+  <limit upper="0.2" lower="0.0" effort="100" velocity="100"/>
+</joint>
+
+<joint name="Slider 44" type="prismatic">
+  <origin xyz="-0.036879 0.03129 0.17775" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="Hdd_3"/>
+  <axis xyz="0.0 0.0 1.0"/>
+  <limit upper="0.2" lower="0.0" effort="100" velocity="100"/>
+</joint>
+
+<joint name="Slider 45" type="prismatic">
+  <origin xyz="-0.211879 0.01129 0.17775" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="Hdd_4"/>
+  <axis xyz="0.0 0.0 1.0"/>
+  <limit upper="0.2" lower="0.0" effort="100" velocity="100"/>
+</joint>
+
+<joint name="Slider 46" type="prismatic">
+  <origin xyz="-0.124379 0.01129 0.17775" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="Hdd_5"/>
+  <axis xyz="0.0 0.0 1.0"/>
+  <limit upper="0.2" lower="0.0" effort="100" velocity="100"/>
+</joint>
+
+<joint name="Slider 47" type="prismatic">
+  <origin xyz="-0.036879 0.01129 0.17775" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="Hdd_6"/>
+  <axis xyz="0.0 0.0 1.0"/>
+  <limit upper="0.2" lower="0.0" effort="100" velocity="100"/>
+</joint>
+
+<joint name="Rigid 48" type="fixed">
+  <origin xyz="-0.241185 0.028517 0.2475" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="Temp_1"/>
+</joint>
+
+<joint name="Rigid 49" type="fixed">
+  <origin xyz="-0.241227 0.036029 0.2475" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="Data_1"/>
+</joint>
+
+<joint name="Rigid 50" type="fixed">
+  <origin xyz="-0.241164 0.023276 0.2475" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="power_1"/>
+</joint>
+
+<joint name="Rigid 51" type="fixed">
+  <origin xyz="-0.241289 0.013587 0.2475" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="mem_1"/>
+</joint>
+
+<joint name="Rigid 52" type="fixed">
+  <origin xyz="-0.240333 0.006209 0.2475" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="PCIE_board_1"/>
+</joint>
+
+<joint name="Rigid 53" type="fixed">
+  <origin xyz="-0.229005 0.021077 0.2465" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="indication_blue_light_1"/>
+</joint>
+
+<joint name="Rigid 54" type="fixed">
+  <origin xyz="0.232814 0.037273 0.249" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="On_light_1"/>
+</joint>
+
+</robot>
