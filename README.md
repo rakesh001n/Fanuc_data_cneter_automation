@@ -167,7 +167,8 @@ A pilot dataset of approximately 20–50 successful episodes is a starting exper
 Datacenter_ws/
 ├── README.md
 └── src/
-    ├── Dell_description/             # Server model and RViz launch
+    ├── Dell_description/             # Populated rack URDF, RViz viewer and Gazebo row
+    ├── server_R260_1U_description/   # Reusable 1U chassis, drives and release buttons
     └── datacenter_amr_description/   # AMR, CRX, gripper and controllers
 ```
 
@@ -181,18 +182,28 @@ ros2 launch datacenter_amr_description amr.launch.py
 
 The default launch opens RViz with joint sliders. Add `mode:=gazebo` for the Gazebo Classic simulation or `mode:=mock` for FANUC mock arm control.
 
-### Five-server Gazebo scene
+### Five-rack Gazebo scene
 
 Run from the workspace root on ROS 2 Humble with Gazebo Classic and `gazebo_ros` installed:
 
 ```bash
 source /opt/ros/humble/setup.bash
-colcon build --packages-select Dell_description
+colcon build --packages-select Dell_description server_R260_1U_description
 source install/setup.bash
 ros2 launch Dell_description server_row.launch.py
 ```
 
-The scene contains five upright Dell R260 models spaced 0.85 m center to center on a ground plane, with the drive bays facing the aisle. The servers are static in this scene. Add `gui:=false` to run headless.
+Each of the five rack positions uses the same [populated_rack.urdf](src/Dell_description/urdf/populated_rack.urdf). The original Dell rack and its server are retained. Three additional R260 1U chassis are mounted **inside** each rack, aligned to its original front panel. Their centers are at 528.6, 578.6 and 628.6 mm above the floor (50 mm pitch); the rack top is at 900 mm. Only the rack base is anchored. Each assembly has 24 drive slides and 24 release-button joints, with the exported axes and travel limits. Add `gui:=false` for headless simulation.
+
+To inspect a single populated rack in RViz after building and sourcing the workspace:
+
+```bash
+ros2 launch Dell_description populated_rack_rviz.launch.py
+```
+
+In the joint slider window, move `slot_01_Slider_42` to extend the first added server's HDD 1 (0–0.2 m), or `slot_01_Slider_2` to move its release button. The same joint names are available in Gazebo's **Joint Control** panel under each rack, such as `dell_server_3`. Buttons and carriers move independently; the press-to-unlock latch is still future work.
+
+To regenerate the URDF after changing the CAD descriptions, run `ros2 run Dell_description export_populated_rack src/Dell_description/urdf/populated_rack.urdf` against the updated installed packages, then rebuild `Dell_description`.
 
 For a close-up of the center server, run the following command in place of the default launch.
 
@@ -219,7 +230,8 @@ The chassis and drive trays use UV-mapped COLLADA visuals with a shared [texture
 - [x] Validate the mobile manipulator URDF tree and FANUC mesh references, and bring it up in RViz.
 - [x] Execute a test arm trajectory with FANUC's Humble mock controller.
 - [x] Bring up base, arm and gripper controllers in Gazebo Classic; verify forward and turning wheel odometry and both jaw endpoints.
-- [x] Add a server-only Gazebo scene with five upright Dell models on a ground plane.
+- [x] Assemble the original server and three additional 1U units inside one articulated rack URDF; expose all 48 sliders in RViz.
+- [x] Instantiate five populated racks in Gazebo and verify motion of a sample HDD and release button.
 - [ ] Validate server collision geometry and joint behavior in Gazebo.
 - [ ] Implement a repeatable one-bay latch release and reset, and validate extraction and insertion contacts.
 
