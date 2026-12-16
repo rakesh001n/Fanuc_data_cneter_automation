@@ -1,0 +1,114 @@
+<?xml version="1.0"?>
+<robot name="datacenter_amr_crx10ia_l" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="control_mode" default="description"/>
+  <xacro:arg name="chassis_length" default="0.90"/>
+  <xacro:arg name="chassis_width" default="0.60"/>
+  <xacro:arg name="chassis_height" default="0.24"/>
+  <xacro:arg name="wheel_radius" default="0.125"/>
+  <xacro:arg name="wheel_separation" default="0.70"/>
+  <xacro:arg name="mount_x" default="0.0"/>
+  <xacro:arg name="mount_y" default="0.0"/>
+  <xacro:arg name="mount_yaw" default="0.0"/>
+  <xacro:arg name="max_opening" default="0.080"/>
+  <xacro:arg name="finger_length" default="0.050"/>
+  <xacro:include filename="$(find fanuc_crx_description)/urdf/crx10ia_l_urdf_macro.xacro"/>
+  <xacro:include filename="parallel_gripper.xacro"/>
+  <xacro:include filename="gazebo_control.xacro"/>
+
+  <xacro:property name="length" value="$(arg chassis_length)"/>
+  <xacro:property name="width" value="$(arg chassis_width)"/>
+  <xacro:property name="height" value="$(arg chassis_height)"/>
+  <xacro:property name="radius" value="$(arg wheel_radius)"/>
+  <xacro:property name="track" value="$(arg wheel_separation)"/>
+  <xacro:property name="wheel_width" value="0.070"/>
+  <xacro:property name="clearance" value="0.050"/>
+  <xacro:property name="plate_height" value="0.025"/>
+  <xacro:property name="base_z" value="${clearance + height/2}"/>
+  <xacro:property name="mode" value="$(arg control_mode)"/>
+
+  <material name="amr_blue"><color rgba="0.08 0.27 0.45 1"/></material>
+  <material name="amr_rubber"><color rgba="0.045 0.045 0.055 1"/></material>
+  <material name="amr_metal"><color rgba="0.52 0.56 0.60 1"/></material>
+
+  <xacro:macro name="box_link" params="name x y z mass material">
+    <link name="${name}">
+      <visual><geometry><box size="${x} ${y} ${z}"/></geometry><material name="${material}"/></visual>
+      <collision><geometry><box size="${x} ${y} ${z}"/></geometry></collision>
+      <inertial>
+        <mass value="${mass}"/>
+        <inertia ixx="${mass*(y*y+z*z)/12}" iyy="${mass*(x*x+z*z)/12}" izz="${mass*(x*x+y*y)/12}" ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+    </link>
+  </xacro:macro>
+
+  <xacro:macro name="fixed" params="name parent child xyz rpy:='0 0 0'">
+    <joint name="${name}" type="fixed">
+      <parent link="${parent}"/><child link="${child}"/><origin xyz="${xyz}" rpy="${rpy}"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="drive_wheel" params="side sign">
+    <xacro:property name="mass" value="3.0"/>
+    <xacro:property name="transverse" value="${mass*(3*radius*radius+wheel_width*wheel_width)/12}"/>
+    <link name="${side}_wheel_link">
+      <visual>
+        <origin rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${radius}" length="${wheel_width}"/></geometry>
+        <material name="amr_rubber"/>
+      </visual>
+      <collision>
+        <origin rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${radius}" length="${wheel_width}"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="${mass}"/>
+        <inertia ixx="${transverse}" iyy="${mass*radius*radius/2}" izz="${transverse}" ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+    </link>
+    <joint name="${side}_wheel_joint" type="continuous">
+      <parent link="base_link"/><child link="${side}_wheel_link"/>
+      <origin xyz="0 ${sign*track/2} ${radius-base_z}"/>
+      <axis xyz="0 1 0"/><limit effort="45" velocity="8"/>
+    </joint>
+    <gazebo reference="${side}_wheel_link"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
+  </xacro:macro>
+
+  <!-- Low-friction ball supports approximate passive casters in Gazebo. -->
+  <xacro:macro name="ball_support" params="name x">
+    <xacro:property name="ball_radius" value="0.035"/>
+    <link name="${name}_caster_link">
+      <visual><geometry><sphere radius="${ball_radius}"/></geometry><material name="amr_rubber"/></visual>
+      <collision><geometry><sphere radius="${ball_radius}"/></geometry></collision>
+      <inertial><mass value="0.4"/><inertia ixx="0.000196" iyy="0.000196" izz="0.000196" ixy="0" ixz="0" iyz="0"/></inertial>
+    </link>
+    <xacro:fixed name="${name}_caster_joint" parent="base_link" child="${name}_caster_link" xyz="${x} 0 ${ball_radius-base_z}"/>
+    <gazebo reference="${name}_caster_link"><mu1>0.01</mu1><mu2>0.01</mu2></gazebo>
+  </xacro:macro>
+
+  <link name="base_footprint"/>
+  <xacro:box_link name="base_link" x="${length}" y="${width}" z="${height}" mass="75.0" material="amr_blue"/>
+  <xacro:fixed name="base_footprint_joint" parent="base_footprint" child="base_link" xyz="0 0 ${base_z}"/>
+  <xacro:drive_wheel side="left" sign="1"/>
+  <xacro:drive_wheel side="right" sign="-1"/>
+  <xacro:ball_support name="front" x="${0.36*length}"/>
+  <xacro:ball_support name="rear" x="${-0.36*length}"/>
+
+  <xacro:box_link name="arm_mount_plate" x="0.32" y="0.32" z="${plate_height}" mass="3.0" material="amr_metal"/>
+  <xacro:fixed name="deck_plate_joint" parent="base_link" child="arm_mount_plate"
+               xyz="$(arg mount_x) $(arg mount_y) ${height/2+plate_height/2}" rpy="0 0 $(arg mount_yaw)"/>
+  <link name="arm_mount_link"/>
+  <xacro:fixed name="arm_mount_frame_joint" parent="arm_mount_plate" child="arm_mount_link" xyz="0 0 ${plate_height/2}"/>
+  <link name="tool0"/>
+  <xacro:crx10ia_l parent="arm_mount_link" child="tool0" prefix="crx_">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </xacro:crx10ia_l>
+  <xacro:parallel_gripper parent="tool0" max_opening="$(arg max_opening)" finger_length="$(arg finger_length)"/>
+
+  <xacro:if value="${mode == 'mock'}">
+    <xacro:include filename="$(find fanuc_hardware_interface)/config/crx_mock_ros2_control_macro.xacro"/>
+    <xacro:crx_control name="crx10ia_l" prefix="crx_"/>
+  </xacro:if>
+  <xacro:if value="${mode == 'gazebo'}">
+    <xacro:datacenter_gazebo_control/>
+  </xacro:if>
+</robot>

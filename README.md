@@ -2,13 +2,13 @@
 
 > Autonomous server maintenance using vision-guided robotic manipulation and imitation learning.
 
-**Project status:** In development | **Scope:** Simulation-first | **Framework:** ROS 2
+**Project status:** Mobile manipulator smoke-tested in simulation; HDD task integration next | **Framework:** ROS 2 Humble
 
 ## 1. Project Overview
 
 Future Data Center is a robotics research and development project exploring the use of Physical AI to automate hardware maintenance inside data centers. The objective is to develop a robotic system capable of perceiving server components, understanding their spatial configuration, and autonomously performing removal and insertion tasks.
 
-The initial prototype uses a fixed-base FANUC CRX collaborative robotic arm and a custom CAD model of a Dell PowerEdge R260 server. The system will be developed and evaluated in simulation before progressing toward physical hardware and mobile robotic deployment.
+The prototype uses a FANUC CRX-10iA/L collaborative arm fixed to the deck of a differential-drive autonomous mobile robot (AMR). A generic parallel gripper is mounted on the arm's flange. The custom Dell PowerEdge R260 server model is available as a separate description package; integrating it with the mobile manipulator for HDD servicing is the next simulation milestone.
 
 Two manipulation approaches will be implemented and compared:
 
@@ -91,7 +91,7 @@ MoveIt 2 may still be used for initial positioning, collision-aware transit and 
 |---|---|---|
 | Role | Primary development and baseline testing | Secondary simulation and validation |
 | Robot description | URDF/Xacro, converted to simulation-compatible SDF where needed | URDF import and USD articulation |
-| ROS 2 interface | ros_gz and compatible controllers | ROS 2 bridge and articulation control |
+| ROS 2 interface | Gazebo Classic with `gazebo_ros2_control` in the current prototype | ROS 2 bridge and articulation control (planned) |
 | Perception | Simulated RGB/RGB-D sensors | RTX-based simulated cameras |
 | Demonstrations | ROS 2 recording or custom synchronized logger | Simulation callbacks or ROS 2 recording |
 | ACT training | External Python/PyTorch workflow | External Python/PyTorch workflow |
@@ -103,11 +103,12 @@ Both simulators will expose a common observation and action interface where prac
 
 | Layer | Proposed technology |
 |---|---|
-| Robot | FANUC CRX series collaborative arm |
+| Robot | FANUC CRX-10iA/L on a generic differential-drive AMR |
+| Gripper | Simulated parallel gripper with a 10 mm closed gap and 80 mm maximum opening |
 | Server | Custom Dell PowerEdge R260 CAD model |
 | CAD | Autodesk Fusion 360 |
 | Robot and asset formats | URDF, Xacro, STL, SDF, USD |
-| Middleware | ROS 2, TF2 |
+| Middleware | ROS 2 Humble, TF2 |
 | Simulation | Gazebo, NVIDIA Isaac Sim |
 | Motion planning | MoveIt 2 |
 | Robot control | ros2_control or simulator-specific articulation adapter |
@@ -116,11 +117,11 @@ Both simulators will expose a common observation and action interface where prac
 | Data collection | rosbag2 and/or custom dataset recorder |
 | Programming | Python, C++ where required |
 
-The exact CRX model, ROS 2 distribution, simulator versions and gripper are to be finalized based on compatibility and available hardware.
+The arm description reuses FANUC's official meshes and kinematics. Mock arm control uses the [`fanuc_driver` Humble branch](https://github.com/FANUC-CORPORATION/fanuc_driver/tree/humble).
 
 ## 7. Server Digital Model
 
-The server is modeled in Fusion 360 using separate components for independently movable parts. The initial Dell R260 model has been created and exported to URDF; simulation behavior remains to be validated.
+The server is modeled in Fusion 360 using separate components for independently movable parts. The exported description is in `src/Dell_description/`. Its RViz launch displays the server upright with the rack at floor level and isolates the display's ROS topics from other joint-state and TF publishers. HDD latch and contact behavior still need simulation validation.
 
 The simulation asset should include:
 
@@ -160,35 +161,25 @@ Training workflow:
 
 A pilot dataset of approximately 20–50 successful episodes is a starting experiment, not a guarantee of sufficient training data. Expand coverage based on measured performance.
 
-## 9. Proposed Repository Structure
+## 9. Repository Structure and Quick Start
 
 ```text
-future-datacenter/
+Datacenter_ws/
 ├── README.md
-├── docs/                     # Architecture and experiment documentation
-├── assets/                   # Server CAD, meshes and textures
-├── ros2_ws/
-│   └── src/
-│       ├── server_description/
-│       ├── robot_bringup/
-│       ├── datacenter_moveit_config/
-│       ├── datacenter_perception/
-│       ├── datacenter_manipulation/
-│       └── datacenter_interfaces/
-├── simulation/
-│   ├── gazebo/
-│   └── isaac_sim/
-├── imitation_learning/
-│   ├── data_collection/
-│   ├── dataset_conversion/
-│   ├── training/
-│   └── inference/
-├── configs/
-├── tests/
-└── results/
+└── src/
+    ├── Dell_description/             # Server model and RViz launch
+    └── datacenter_amr_description/   # AMR, CRX, gripper and controllers
 ```
 
-This is a proposed layout, not a representation of an existing repository. Large datasets and checkpoints should be stored separately or managed using suitable large-file tooling.
+Follow the [AMR package build instructions](src/datacenter_amr_description/README.md#build-from-source-on-another-humble-machine) to install the FANUC dependencies and build the overlay. Then run from the workspace root:
+
+```bash
+source /opt/ros/humble/setup.bash
+source .amr_install/setup.bash
+ros2 launch datacenter_amr_description amr.launch.py
+```
+
+The default launch opens RViz with joint sliders. Add `mode:=gazebo` for the Gazebo Classic simulation or `mode:=mock` for FANUC mock arm control.
 
 ## 10. Development Roadmap
 
@@ -197,15 +188,18 @@ This is a proposed layout, not a representation of an existing repository. Large
 - [x] Select Dell PowerEdge R260 as the reference server.
 - [x] Create initial server CAD model in Fusion 360.
 - [x] Define HDD carrier and release-button joints in CAD.
-- [x] Export initial server URDF.
-- [ ] Validate URDF links, meshes, joint limits and collision geometry.
-- [ ] Select and integrate the FANUC CRX model and gripper.
-- [ ] Configure robot controllers, TF frames and cameras.
-- [ ] Validate HDD release, extraction and insertion mechanics.
+- [x] Export the Dell server description and bring it up in RViz with the chassis upright at floor level.
+- [x] Create the differential-drive AMR description and mount the official CRX-10iA/L to its deck in a single URDF tree.
+- [x] Add a flange-mounted parallel gripper with a centered `grasp_tcp`; measure the 10 mm closed and 80 mm open fingertip gaps from collision geometry.
+- [x] Validate the mobile manipulator URDF tree and FANUC mesh references, and bring it up in RViz.
+- [x] Execute a test arm trajectory with FANUC's Humble mock controller.
+- [x] Bring up base, arm and gripper controllers in Gazebo Classic; verify forward and turning wheel odometry and both jaw endpoints.
+- [ ] Validate server collision geometry and joint behavior in Gazebo.
+- [ ] Implement a repeatable one-bay latch release and reset, and validate extraction and insertion contacts.
 
 ### Phase 2 — Vision-Guided Control in Gazebo
 
-- [ ] Build the Gazebo server maintenance scene.
+- [ ] Build a shared Gazebo maintenance scene with the AMR and Dell server, and configure the camera and its TF frames.
 - [ ] Configure MoveIt 2 and collision objects.
 - [ ] Implement component detection and pose estimation.
 - [ ] Transform target poses into the robot base frame.
@@ -239,7 +233,7 @@ This is a proposed layout, not a representation of an existing repository. Large
 - [ ] Extend to cable and RAM manipulation.
 - [ ] Introduce force-aware manipulation and improved gripper design.
 - [ ] Validate on physical hardware with supervised safety procedures.
-- [ ] Integrate a mobile robot for navigation between server racks.
+- [ ] Add autonomous navigation and docking between server racks to the existing simulated AMR.
 - [ ] Add task scheduling, fault diagnosis and maintenance verification.
 
 ## 11. Evaluation Metrics
@@ -264,7 +258,7 @@ Use comparable test conditions for both methods. Report simulator-specific resul
 | 2 | Demonstration collection, ACT training and Gazebo inference |
 | 3 | Isaac Sim integration, ACT validation and comparative evaluation |
 
-The three-week schedule is a target for a minimum viable simulation prototype. HDD manipulation takes priority; cable, RAM and mobile manipulation are stretch goals or future work.
+The three-week schedule is an initial target, not a progress report. HDD manipulation takes priority over cable and RAM servicing and autonomous navigation.
 
 ## 13. Future Vision
 
@@ -281,4 +275,4 @@ The long-term objective is an autonomous mobile manipulation system capable of n
 
 ## 15. Project Status and Limitations
 
-This project is currently a simulation-first research prototype. No completed autonomous maintenance performance, trained-policy accuracy or physical deployment results are claimed. Installation commands and reproducible launch instructions will be added after the software versions and repository packages are finalized.
+The Dell server and mobile manipulator can be displayed separately in RViz. The mobile manipulator has passed basic simulation smoke tests; HDD grasping, extraction and insertion in the shared scene remain unverified. No autonomous maintenance, trained-policy or physical deployment results are available yet.
