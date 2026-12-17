@@ -1,6 +1,6 @@
 # Data center mobile manipulator (ROS 2 Humble)
 
-The official FANUC CRX-10iA/L is fixed to a mounting plate on a generic differential-drive AMR. The parallel gripper attaches to `tool0`; `grasp_tcp` is centered between the fingertips. The default chassis is 900 × 600 × 240 mm. The gripper has a **10 mm closed inside gap**, an **80 mm maximum opening**, and 50 mm fingers.
+The official FANUC CRX-3iA is fixed to a mounting plate on a generic differential-drive AMR. The parallel gripper attaches to `tool0`; `grasp_tcp` is centered between the fingertips. The default chassis is 600 × 600 × 150 mm, with 50 mm ground clearance and 125 mm drive-wheel radius. The gripper has a **10 mm closed inside gap**, an **80 mm maximum opening**, and 50 mm fingers.
 
 ## Run in this workspace
 
