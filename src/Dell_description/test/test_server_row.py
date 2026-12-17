@@ -1,6 +1,7 @@
 """Check the generated scene without starting Gazebo."""
 
 from collections import Counter
+from math import isclose, pi
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -17,6 +18,19 @@ def test_server_row():
         assert model.findtext("joint[@name='ground_anchor']/parent") == 'world'
         sliders = model.findall("joint[@type='prismatic']")
         assert len({j.get('name') for j in sliders}) == 48
+        for joint in sliders:
+            if joint.findtext('parent') == 'rack_base_link':
+                assert float(joint.findtext('pose').split()[3]) == pi / 2
+        for joint in sliders:
+            axis = tuple(map(float, joint.findtext('axis/xyz').split()))
+            assert isclose(sum(value**2 for value in axis), 1.0)
+            lower = float(joint.findtext('axis/limit/lower'))
+            upper = float(joint.findtext('axis/limit/upper'))
+            assert lower <= 0 <= upper and upper > lower
+            child = joint.findtext('child')
+            link = model.find(f"link[@name='{child}']")
+            assert link.find('collision/geometry/mesh') is not None
+            assert float(link.findtext('inertial/mass')) > 0
         assert list(map(float, model.findtext('pose').split())) == [x, 0, 0, 0, 0, 0]
         for kind in ('visual', 'collision'):
             parts = model.findall(f'link/{kind}')
@@ -24,6 +38,17 @@ def test_server_row():
             for mesh in parts:
                 uri = mesh.findtext('geometry/mesh/uri')
                 assert Path(uri.removeprefix('file://')).is_file()
+
+
+def test_selected_rack_instances_keep_original_row_positions():
+    world = build_world(Path(__file__).resolve().parents[1], rack_indices=(1, 5))
+    models = {m.get('name'): m for m in world.findall('world/model')}
+    assert list(name for name in models if name.startswith('dell_server_')) == [
+        'dell_server_1', 'dell_server_5']
+    assert models['dell_server_1'].findtext('pose') == '-1.70 0 0 0 0 0'
+    assert models['dell_server_5'].findtext('pose') == '1.70 0 0 0 0 0'
+
+
 
 
 def test_panel_finishes():
@@ -103,3 +128,9 @@ def test_slot_finishes():
                     path = f'visual/material/{tag}'
                     assert (rack.findtext(f"gazebo[@reference='{name}']/{path}") ==
                             rack.findtext(f"gazebo[@reference='{ref}']/{path}"))
+    for link in rack.findall('link'):
+        name = link.get('name')
+        if name.endswith('hdd_btn_1'):
+            assert rack.findtext(f"gazebo[@reference='{name}']/self_collide") == 'false'
+        elif name.endswith('Hdd_1'):
+            assert rack.findtext(f"gazebo[@reference='{name}']/self_collide") == 'true'

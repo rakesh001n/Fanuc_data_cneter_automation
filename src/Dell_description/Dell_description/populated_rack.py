@@ -18,7 +18,17 @@ def add_export(assembly, package, filename, prefix):
             # The Fusion exporter includes an obsolete ROS 1 control plugin.
             if 'reference' not in element.attrib:
                 continue
-            element.set('reference', prefix + element.get('reference'))
+            reference = element.get('reference')
+            element.set('reference', prefix + reference)
+            if reference.startswith('hdd_btn_'):
+                # The exported button mesh is embedded in its carrier. Ignore
+                # button-to-server self contacts so it can complete its CAD
+                # travel, while retaining its collision geometry for external
+                # gripper contact and other server self-collisions.
+                self_collision = element.find('self_collide')
+                if self_collision is None:
+                    self_collision = ET.SubElement(element, 'self_collide')
+                self_collision.text = 'false'
         elif tag in ('material', 'link', 'joint'):
             element.set('name', prefix + element.get('name').replace(' ', '_'))
         else:
@@ -32,7 +42,9 @@ def add_export(assembly, package, filename, prefix):
                 node = element.find(endpoint)
                 node.set('link', prefix + node.get('link'))
             if element.get('type') == 'prismatic':
-                ET.SubElement(element, 'dynamics', damping='1.0')
+                # Light slide resistance prevents unpowered parts from creeping
+                # under small residual forces in Gazebo's constraint solver.
+                ET.SubElement(element, 'dynamics', damping='1.0', friction='0.001')
         if tag == 'link':
             inertia = element.find('inertial/inertia')
             if inertia is not None and min(float(inertia.get(k)) for k in ('ixx', 'iyy', 'izz')) <= 0:
