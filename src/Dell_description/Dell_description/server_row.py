@@ -1,6 +1,7 @@
 """Place five articulated instances of the populated rack in Gazebo Classic."""
 
 from copy import deepcopy
+from math import pi
 from pathlib import Path
 import subprocess
 from xml.etree import ElementTree as ET
@@ -8,7 +9,7 @@ from xml.etree import ElementTree as ET
 from ament_index_python.packages import get_package_share_directory
 
 
-def build_world(dell_share, *, closeup=False):
+def build_world(dell_share, *, closeup=False, rack_indices=range(1, 6)):
     world = ET.parse(dell_share / 'worlds' / 'server_row.world')
     if closeup:
         world.find('world/gui/camera/pose').text = '0 -0.84 0.645 0 0.15 1.57079632679'
@@ -19,6 +20,13 @@ def build_world(dell_share, *, closeup=False):
         'gz', 'sdf', '-p', str(dell_share / 'urdf' / 'populated_rack.urdf')]))
     world.getroot().set('version', sdf.get('version'))
     rack = sdf.find('model')
+    # gz sdf -p rounds the CAD mount's exact quarter turn to 1.5708.
+    # The resulting downhill component of gravity makes unpowered drives creep.
+    for pose in rack.iter('pose'):
+        values = pose.text.split()
+        if len(values) == 6 and values[3] == '1.5708':
+            values[3] = repr(pi / 2)
+            pose.text = ' '.join(values)
     anchor = ET.SubElement(rack, 'joint', name='ground_anchor', type='fixed')
     ET.SubElement(anchor, 'parent').text = 'world'
     ET.SubElement(anchor, 'child').text = 'rack_base_link'
@@ -31,9 +39,11 @@ def build_world(dell_share, *, closeup=False):
             if material is not None:
                 visual.remove(material)
 
-    for i in range(5):
+    for i in rack_indices:
+        if i not in range(1, 6):
+            raise ValueError(f'Rack index must be between 1 and 5, got {i}')
         instance = deepcopy(rack)
-        instance.set('name', f'dell_server_{i + 1}')
-        ET.SubElement(instance, 'pose').text = f'{(i - 2) * .85:.2f} 0 0 0 0 0'
+        instance.set('name', f'dell_server_{i}')
+        ET.SubElement(instance, 'pose').text = f'{(i - 3) * .85:.2f} 0 0 0 0 0'
         world.find('world').append(instance)
     return world

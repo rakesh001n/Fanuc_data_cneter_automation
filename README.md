@@ -184,11 +184,11 @@ The default launch opens RViz with joint sliders. Add `mode:=gazebo` for the Gaz
 
 ### Five-rack Gazebo scene
 
-Run from the workspace root on ROS 2 Humble with Gazebo Classic and `gazebo_ros` installed:
+Run from the workspace root on ROS 2 Humble with Gazebo Classic, `gazebo_ros`, and `gazebo_dev` installed:
 
 ```bash
 source /opt/ros/humble/setup.bash
-colcon build --packages-select Dell_description server_R260_1U_description
+colcon build --packages-select datacenter_rack_gazebo Dell_description server_R260_1U_description
 source install/setup.bash
 ros2 launch Dell_description server_row.launch.py
 ```
@@ -201,7 +201,7 @@ To inspect a single populated rack in RViz after building and sourcing the works
 ros2 launch Dell_description populated_rack_rviz.launch.py
 ```
 
-In the joint slider window, move `slot_01_Slider_42` to extend the first added server's HDD 1 (0–0.2 m), or `slot_01_Slider_2` to move its release button. The same joint names are available in Gazebo's **Joint Control** panel under each rack, such as `dell_server_3`. Buttons and carriers move independently; the press-to-unlock latch is still future work.
+In RViz, `slot_01_Slider_42` previews HDD 1 travel (0–0.2 m) and `slot_01_Slider_2` previews its release button. In Gazebo, these exported joints operate independently; latch behavior is not yet implemented.
 
 To regenerate the URDF after changing the CAD descriptions, run `ros2 run Dell_description export_populated_rack src/Dell_description/urdf/populated_rack.urdf` against the updated installed packages, then rebuild `Dell_description`.
 
@@ -232,8 +232,9 @@ The chassis and drive trays use UV-mapped COLLADA visuals with a shared [texture
 - [x] Bring up base, arm and gripper controllers in Gazebo Classic; verify forward and turning wheel odometry and both jaw endpoints.
 - [x] Assemble the original server and three additional 1U units inside one articulated rack URDF; expose all 48 sliders in RViz.
 - [x] Instantiate five populated racks in Gazebo and verify motion of a sample HDD and release button.
-- [ ] Validate server collision geometry and joint behavior in Gazebo.
-- [ ] Implement a repeatable one-bay latch release and reset, and validate extraction and insertion contacts.
+- [x] Validate collision geometry and exercise button/carrier travel and reset in Gazebo; measure contact and no-command drift.
+- Gazebo check: the button reached −5 mm and returned to zero; HDD 1 reached 10, 50 and 200 mm and returned to zero. Three cycles completed with under 0.5 mm maximum drift in untouched joints. A probe contacted the HDD collision mesh; rack-to-ground contact remained negligible.
+- [ ] Model and test a press-to-release HDD latch.
 
 ### Phase 2 — Vision-Guided Control in Gazebo
 

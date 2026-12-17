@@ -30,7 +30,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="rack_hdd_health_1">
     <visual>
@@ -113,7 +113,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="rack_hdd_btn_4">
     <visual>
@@ -124,7 +124,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="rack_hdd_btn_5">
     <visual>
@@ -135,7 +135,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="rack_hdd_btn_6">
     <visual>
@@ -146,7 +146,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="rack_hdd_btn_3">
     <visual>
@@ -157,7 +157,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="rack_Hdd_1">
     <mu1>0.2</mu1>
@@ -795,7 +795,7 @@
     <child link="rack_hdd_btn_1" />
     <axis xyz="0.0 -0.0 1.0" />
     <limit effort="100" lower="-0.007" upper="0.0" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="rack_Rigid_3" type="fixed">
     <origin rpy="0 0 0" xyz="0.00292 0.003661 0.0695" />
@@ -833,7 +833,7 @@
     <child link="rack_hdd_btn_2" />
     <axis xyz="-0.0 -0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.007" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="rack_Slider_15" type="prismatic">
     <origin rpy="0 0 0" xyz="0.0095 -0.02 0.06275" />
@@ -841,7 +841,7 @@
     <child link="rack_hdd_btn_4" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.007" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="rack_Slider_16" type="prismatic">
     <origin rpy="0 0 0" xyz="0.097 -0.02 0.06275" />
@@ -849,7 +849,7 @@
     <child link="rack_hdd_btn_5" />
     <axis xyz="-0.0 -0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.007" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="rack_Slider_17" type="prismatic">
     <origin rpy="0 0 0" xyz="0.1845 -0.02 0.06275" />
@@ -857,7 +857,7 @@
     <child link="rack_hdd_btn_6" />
     <axis xyz="-0.0 -0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.007" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="rack_Slider_18" type="prismatic">
     <origin rpy="0 0 0" xyz="0.1845 0.0 0.06275" />
@@ -865,7 +865,7 @@
     <child link="rack_hdd_btn_3" />
     <axis xyz="0.0 -0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.006" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="rack_Slider_42" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.211879 0.03129 0.17775" />
@@ -873,7 +873,7 @@
     <child link="rack_Hdd_1" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="rack_Slider_43" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.124379 0.03129 0.17775" />
@@ -881,7 +881,7 @@
     <child link="rack_Hdd_2" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="rack_Slider_44" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.036879 0.03129 0.17775" />
@@ -889,7 +889,7 @@
     <child link="rack_Hdd_3" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="rack_Slider_45" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.211879 0.01129 0.17775" />
@@ -897,7 +897,7 @@
     <child link="rack_Hdd_4" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="rack_Slider_46" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.124379 0.01129 0.17775" />
@@ -905,7 +905,7 @@
     <child link="rack_Hdd_5" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="rack_Slider_47" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.036879 0.01129 0.17775" />
@@ -913,7 +913,7 @@
     <child link="rack_Hdd_6" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="rack_Rigid_48" type="fixed">
     <origin rpy="0 0 0" xyz="-0.241185 0.028517 0.2475" />
@@ -965,7 +965,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="slot_01_hdd_health_1">
     <visual>
@@ -1048,7 +1048,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="slot_01_hdd_btn_4">
     <visual>
@@ -1059,7 +1059,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="slot_01_hdd_btn_5">
     <visual>
@@ -1070,7 +1070,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="slot_01_hdd_btn_6">
     <visual>
@@ -1081,7 +1081,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="slot_01_hdd_btn_3">
     <visual>
@@ -1092,7 +1092,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="slot_01_Hdd_1">
     <mu1>0.2</mu1>
@@ -1724,7 +1724,7 @@
     <child link="slot_01_hdd_btn_1" />
     <axis xyz="0.0 -0.0 1.0" />
     <limit effort="100" lower="-0.007" upper="0.0" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_01_Rigid_3" type="fixed">
     <origin rpy="0 0 0" xyz="0.00292 0.003661 0.0695" />
@@ -1762,7 +1762,7 @@
     <child link="slot_01_hdd_btn_2" />
     <axis xyz="-0.0 -0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.007" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_01_Slider_15" type="prismatic">
     <origin rpy="0 0 0" xyz="0.0095 0.0 0.06275" />
@@ -1770,7 +1770,7 @@
     <child link="slot_01_hdd_btn_4" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.007" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_01_Slider_16" type="prismatic">
     <origin rpy="0 0 0" xyz="0.0095 0.0 0.06275" />
@@ -1778,7 +1778,7 @@
     <child link="slot_01_hdd_btn_5" />
     <axis xyz="-0.0 -0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.007" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_01_Slider_17" type="prismatic">
     <origin rpy="0 0 0" xyz="0.0095 0.0 0.06275" />
@@ -1786,7 +1786,7 @@
     <child link="slot_01_hdd_btn_6" />
     <axis xyz="-0.0 -0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.007" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_01_Slider_18" type="prismatic">
     <origin rpy="0 0 0" xyz="0.0095 0.0 0.06275" />
@@ -1794,7 +1794,7 @@
     <child link="slot_01_hdd_btn_3" />
     <axis xyz="0.0 -0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.006" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_01_Slider_42" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.211879 0.03129 0.17775" />
@@ -1802,7 +1802,7 @@
     <child link="slot_01_Hdd_1" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_01_Slider_43" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.124379 0.03129 0.17775" />
@@ -1810,7 +1810,7 @@
     <child link="slot_01_Hdd_2" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_01_Slider_44" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.036879 0.03129 0.17775" />
@@ -1818,7 +1818,7 @@
     <child link="slot_01_Hdd_3" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_01_Slider_45" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.211879 0.01129 0.17775" />
@@ -1826,7 +1826,7 @@
     <child link="slot_01_Hdd_4" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_01_Slider_46" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.124379 0.01129 0.17775" />
@@ -1834,7 +1834,7 @@
     <child link="slot_01_Hdd_5" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_01_Slider_47" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.036879 0.01129 0.17775" />
@@ -1842,7 +1842,7 @@
     <child link="slot_01_Hdd_6" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_01_Rigid_48" type="fixed">
     <origin rpy="0 0 0" xyz="-0.241185 0.028517 0.2475" />
@@ -1899,7 +1899,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="slot_02_hdd_health_1">
     <visual>
@@ -1982,7 +1982,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="slot_02_hdd_btn_4">
     <visual>
@@ -1993,7 +1993,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="slot_02_hdd_btn_5">
     <visual>
@@ -2004,7 +2004,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="slot_02_hdd_btn_6">
     <visual>
@@ -2015,7 +2015,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="slot_02_hdd_btn_3">
     <visual>
@@ -2026,7 +2026,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="slot_02_Hdd_1">
     <mu1>0.2</mu1>
@@ -2658,7 +2658,7 @@
     <child link="slot_02_hdd_btn_1" />
     <axis xyz="0.0 -0.0 1.0" />
     <limit effort="100" lower="-0.007" upper="0.0" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_02_Rigid_3" type="fixed">
     <origin rpy="0 0 0" xyz="0.00292 0.003661 0.0695" />
@@ -2696,7 +2696,7 @@
     <child link="slot_02_hdd_btn_2" />
     <axis xyz="-0.0 -0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.007" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_02_Slider_15" type="prismatic">
     <origin rpy="0 0 0" xyz="0.0095 0.0 0.06275" />
@@ -2704,7 +2704,7 @@
     <child link="slot_02_hdd_btn_4" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.007" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_02_Slider_16" type="prismatic">
     <origin rpy="0 0 0" xyz="0.0095 0.0 0.06275" />
@@ -2712,7 +2712,7 @@
     <child link="slot_02_hdd_btn_5" />
     <axis xyz="-0.0 -0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.007" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_02_Slider_17" type="prismatic">
     <origin rpy="0 0 0" xyz="0.0095 0.0 0.06275" />
@@ -2720,7 +2720,7 @@
     <child link="slot_02_hdd_btn_6" />
     <axis xyz="-0.0 -0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.007" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_02_Slider_18" type="prismatic">
     <origin rpy="0 0 0" xyz="0.0095 0.0 0.06275" />
@@ -2728,7 +2728,7 @@
     <child link="slot_02_hdd_btn_3" />
     <axis xyz="0.0 -0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.006" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_02_Slider_42" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.211879 0.03129 0.17775" />
@@ -2736,7 +2736,7 @@
     <child link="slot_02_Hdd_1" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_02_Slider_43" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.124379 0.03129 0.17775" />
@@ -2744,7 +2744,7 @@
     <child link="slot_02_Hdd_2" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_02_Slider_44" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.036879 0.03129 0.17775" />
@@ -2752,7 +2752,7 @@
     <child link="slot_02_Hdd_3" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_02_Slider_45" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.211879 0.01129 0.17775" />
@@ -2760,7 +2760,7 @@
     <child link="slot_02_Hdd_4" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_02_Slider_46" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.124379 0.01129 0.17775" />
@@ -2768,7 +2768,7 @@
     <child link="slot_02_Hdd_5" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_02_Slider_47" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.036879 0.01129 0.17775" />
@@ -2776,7 +2776,7 @@
     <child link="slot_02_Hdd_6" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_02_Rigid_48" type="fixed">
     <origin rpy="0 0 0" xyz="-0.241185 0.028517 0.2475" />
@@ -2833,7 +2833,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="slot_03_hdd_health_1">
     <visual>
@@ -2916,7 +2916,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="slot_03_hdd_btn_4">
     <visual>
@@ -2927,7 +2927,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="slot_03_hdd_btn_5">
     <visual>
@@ -2938,7 +2938,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="slot_03_hdd_btn_6">
     <visual>
@@ -2949,7 +2949,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="slot_03_hdd_btn_3">
     <visual>
@@ -2960,7 +2960,7 @@
     </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
-    <self_collide>true</self_collide>
+    <self_collide>false</self_collide>
   </gazebo>
   <gazebo reference="slot_03_Hdd_1">
     <mu1>0.2</mu1>
@@ -3592,7 +3592,7 @@
     <child link="slot_03_hdd_btn_1" />
     <axis xyz="0.0 -0.0 1.0" />
     <limit effort="100" lower="-0.007" upper="0.0" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_03_Rigid_3" type="fixed">
     <origin rpy="0 0 0" xyz="0.00292 0.003661 0.0695" />
@@ -3630,7 +3630,7 @@
     <child link="slot_03_hdd_btn_2" />
     <axis xyz="-0.0 -0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.007" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_03_Slider_15" type="prismatic">
     <origin rpy="0 0 0" xyz="0.0095 0.0 0.06275" />
@@ -3638,7 +3638,7 @@
     <child link="slot_03_hdd_btn_4" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.007" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_03_Slider_16" type="prismatic">
     <origin rpy="0 0 0" xyz="0.0095 0.0 0.06275" />
@@ -3646,7 +3646,7 @@
     <child link="slot_03_hdd_btn_5" />
     <axis xyz="-0.0 -0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.007" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_03_Slider_17" type="prismatic">
     <origin rpy="0 0 0" xyz="0.0095 0.0 0.06275" />
@@ -3654,7 +3654,7 @@
     <child link="slot_03_hdd_btn_6" />
     <axis xyz="-0.0 -0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.007" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_03_Slider_18" type="prismatic">
     <origin rpy="0 0 0" xyz="0.0095 0.0 0.06275" />
@@ -3662,7 +3662,7 @@
     <child link="slot_03_hdd_btn_3" />
     <axis xyz="0.0 -0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.006" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_03_Slider_42" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.211879 0.03129 0.17775" />
@@ -3670,7 +3670,7 @@
     <child link="slot_03_Hdd_1" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_03_Slider_43" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.124379 0.03129 0.17775" />
@@ -3678,7 +3678,7 @@
     <child link="slot_03_Hdd_2" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_03_Slider_44" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.036879 0.03129 0.17775" />
@@ -3686,7 +3686,7 @@
     <child link="slot_03_Hdd_3" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_03_Slider_45" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.211879 0.01129 0.17775" />
@@ -3694,7 +3694,7 @@
     <child link="slot_03_Hdd_4" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_03_Slider_46" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.124379 0.01129 0.17775" />
@@ -3702,7 +3702,7 @@
     <child link="slot_03_Hdd_5" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_03_Slider_47" type="prismatic">
     <origin rpy="0 0 0" xyz="-0.036879 0.01129 0.17775" />
@@ -3710,7 +3710,7 @@
     <child link="slot_03_Hdd_6" />
     <axis xyz="0.0 0.0 1.0" />
     <limit effort="100" lower="0.0" upper="0.2" velocity="100" />
-    <dynamics damping="1.0" />
+    <dynamics damping="1.0" friction="0.001" />
   </joint>
   <joint name="slot_03_Rigid_48" type="fixed">
     <origin rpy="0 0 0" xyz="-0.241185 0.028517 0.2475" />
