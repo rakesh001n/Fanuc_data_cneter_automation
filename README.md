@@ -2,13 +2,13 @@
 
 > Autonomous server maintenance using vision-guided robotic manipulation and imitation learning.
 
-**Project status:** Mobile manipulator smoke-tested in simulation; HDD task integration next | **Framework:** ROS 2 Humble
+**Project status:** CRX-3iA mobile manipulator, shared AMR/server Gazebo scene and MoveIt arm planning are available; HDD task integration next | **Framework:** ROS 2 Humble
 
 ## 1. Project Overview
 
 Future Data Center is a robotics research and development project exploring the use of Physical AI to automate hardware maintenance inside data centers. The objective is to develop a robotic system capable of perceiving server components, understanding their spatial configuration, and autonomously performing removal and insertion tasks.
 
-The prototype uses a FANUC CRX-10iA/L collaborative arm fixed to the deck of a differential-drive autonomous mobile robot (AMR). A generic parallel gripper is mounted on the arm's flange. The custom Dell PowerEdge R260 server model is available as a separate description package; integrating it with the mobile manipulator for HDD servicing is the next simulation milestone.
+The prototype uses a FANUC CRX-3iA collaborative arm fixed to the deck of a differential-drive autonomous mobile robot (AMR). A generic parallel gripper is mounted on the arm's flange. The custom Dell PowerEdge R260 server model is available as a separate description package; integrating it with the mobile manipulator for HDD servicing is the next simulation milestone.
 
 Two manipulation approaches will be implemented and compared:
 
@@ -103,7 +103,7 @@ Both simulators will expose a common observation and action interface where prac
 
 | Layer | Proposed technology |
 |---|---|
-| Robot | FANUC CRX-10iA/L on a generic differential-drive AMR |
+| Robot | FANUC CRX-3iA on a generic differential-drive AMR |
 | Gripper | Simulated parallel gripper with a 10 mm closed gap and 80 mm maximum opening |
 | Server | Custom Dell PowerEdge R260 CAD model |
 | CAD | Autodesk Fusion 360 |
@@ -121,7 +121,7 @@ The arm description reuses FANUC's official meshes and kinematics. Mock arm cont
 
 ## 7. Server Digital Model
 
-The server is modeled in Fusion 360 using separate components for independently movable parts. The exported description is in `src/Dell_description/`. Its RViz launch displays the server upright with the rack at floor level and isolates the display's ROS topics from other joint-state and TF publishers. HDD latch and contact behavior still need simulation validation.
+The server is modeled in Fusion 360 using separate components for independently movable parts. The exported description is in `src/Dell_description/`. Its RViz launch displays the server upright with the rack at floor level and isolates the display's ROS topics from other joint-state and TF publishers. Collision geometry and basic contact behavior are validated; latch behavior is not implemented yet.
 
 The simulation asset should include:
 
@@ -169,7 +169,8 @@ Datacenter_ws/
 └── src/
     ├── Dell_description/             # Populated rack URDF, RViz viewer and Gazebo row
     ├── server_R260_1U_description/   # Reusable 1U chassis, drives and release buttons
-    └── datacenter_amr_description/   # AMR, CRX, gripper and controllers
+    ├── datacenter_amr_description/   # AMR, CRX, gripper and controllers
+    └── datacenter_moveit_config/     # CRX-3iA MoveIt arm planning configuration
 ```
 
 Follow the [AMR package build instructions](src/datacenter_amr_description/README.md#build-from-source-on-another-humble-machine) to install the FANUC dependencies and build the overlay. Then run from the workspace root:
@@ -181,6 +182,26 @@ ros2 launch datacenter_amr_description amr.launch.py
 ```
 
 The default launch opens RViz with joint sliders. Add `mode:=gazebo` for the Gazebo Classic simulation or `mode:=mock` for FANUC mock arm control.
+
+### Shared AMR and server maintenance scene
+
+Start the shared Gazebo scene with one centered Dell rack and the CRX-3iA AMR. The AMR defaults to `y=-0.55` m; override it with `amr_y:=...` when needed.
+
+```bash
+source /opt/ros/humble/setup.bash
+source .amr_install/setup.bash
+source install/setup.bash
+ros2 launch datacenter_amr_description maintenance_scene.launch.py gui:=true rviz:=false
+```
+
+Run MoveIt against that same scene in separate terminals:
+
+```bash
+ros2 launch datacenter_moveit_config move_group.launch.py
+ros2 launch datacenter_moveit_config moveit_rviz.launch.py
+```
+
+MoveIt currently plans and executes the six CRX-3iA arm joints through `/arm_controller/follow_joint_trajectory`. The gripper remains controlled separately through `/gripper_controller/commands`. Do not start `demo.launch.py`, `rsp.launch.py`, or `spawn_controllers.launch.py` with the shared Gazebo scene.
 
 ### Five-rack Gazebo scene
 
@@ -225,7 +246,7 @@ The chassis and drive trays use UV-mapped COLLADA visuals with a shared [texture
 - [x] Create initial server CAD model in Fusion 360.
 - [x] Define HDD carrier and release-button joints in CAD.
 - [x] Export the Dell server description and bring it up in RViz with the chassis upright at floor level.
-- [x] Create the differential-drive AMR description and mount the official CRX-10iA/L to its deck in a single URDF tree.
+- [x] Create the differential-drive AMR description and mount the official CRX-3iA to its deck in a single URDF tree.
 - [x] Add a flange-mounted parallel gripper with a centered `grasp_tcp`; measure the 10 mm closed and 80 mm open fingertip gaps from collision geometry.
 - [x] Validate the mobile manipulator URDF tree and FANUC mesh references, and bring it up in RViz.
 - [x] Execute a test arm trajectory with FANUC's Humble mock controller.
@@ -238,8 +259,10 @@ The chassis and drive trays use UV-mapped COLLADA visuals with a shared [texture
 
 ### Phase 2 — Vision-Guided Control in Gazebo
 
-- [ ] Build a shared Gazebo maintenance scene with the AMR and Dell server, and configure the camera and its TF frames.
-- [ ] Configure MoveIt 2 and collision objects.
+- [x] Build a shared Gazebo maintenance scene with the AMR and Dell server.
+- [ ] Add a camera and configure its TF frames.
+- [x] Configure MoveIt 2 arm planning for the CRX-3iA.
+- [ ] Add Dell server and HDD collision objects to the MoveIt planning scene.
 - [ ] Implement component detection and pose estimation.
 - [ ] Transform target poses into the robot base frame.
 - [ ] Implement approach, button press, grasp, extraction and insertion sequences.

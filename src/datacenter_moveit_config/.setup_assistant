@@ -1,0 +1,25 @@
+moveit_setup_assistant_config:
+  urdf:
+    package: datacenter_amr_description
+    relative_path: urdf/amr_crx.urdf.xacro
+  srdf:
+    relative_path: config/datacenter_amr_crx3ia.srdf
+  package_settings:
+    author_name: Rakesh_S_D
+    author_email: 2005.rakesh.sd@gmail.com
+    generated_timestamp: 1797500572
+  control_xacro:
+    command:
+      - position
+    state:
+      - position
+      - velocity
+  modified_urdf:
+    xacros:
+      - control_xacro
+  control_xacro:
+    command:
+      - position
+    state:
+      - position
+      - velocity
