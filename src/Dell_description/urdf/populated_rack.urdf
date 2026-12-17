@@ -950,162 +950,257 @@
     <parent link="rack_server_link" />
     <child link="rack_On_light_1" />
   </joint>
-  <material name="slot_01_silver">
-    <color rgba="0.700 0.700 0.700 1.000" />
-  </material>
   <gazebo reference="slot_01_base_link">
-    <material>Gazebo/Silver</material>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
     <gravity>true</gravity>
   </gazebo>
   <gazebo reference="slot_01_hdd_btn_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.025 0.24 0.48 1</ambient>
+        <diffuse>0.025 0.24 0.48 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_hdd_health_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_hdd_health_2">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_hdd_health_4">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_hdd_health_5">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_hdd_health_3">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_hdd_health_6">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_hdd_btn_2">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.025 0.24 0.48 1</ambient>
+        <diffuse>0.025 0.24 0.48 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_hdd_btn_4">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.025 0.24 0.48 1</ambient>
+        <diffuse>0.025 0.24 0.48 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_hdd_btn_5">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.025 0.24 0.48 1</ambient>
+        <diffuse>0.025 0.24 0.48 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_hdd_btn_6">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.025 0.24 0.48 1</ambient>
+        <diffuse>0.025 0.24 0.48 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_hdd_btn_3">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.025 0.24 0.48 1</ambient>
+        <diffuse>0.025 0.24 0.48 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_Hdd_1">
-    <material>Gazebo/Silver</material>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_Hdd_2">
-    <material>Gazebo/Silver</material>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_Hdd_3">
-    <material>Gazebo/Silver</material>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_Hdd_4">
-    <material>Gazebo/Silver</material>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_Hdd_5">
-    <material>Gazebo/Silver</material>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_Hdd_6">
-    <material>Gazebo/Silver</material>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_Temp_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.19 0.25 0.30 1</ambient>
+        <diffuse>0.19 0.25 0.30 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_Data_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.01 0.85 1 1</ambient>
+        <diffuse>0.01 0.85 1 1</diffuse>
+        <emissive>0.01 0.85 1 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_power_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_mem_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.19 0.25 0.30 1</ambient>
+        <diffuse>0.19 0.25 0.30 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_PCIE_board_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.19 0.25 0.30 1</ambient>
+        <diffuse>0.19 0.25 0.30 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_indication_blue_light_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.01 0.26 1 1</ambient>
+        <diffuse>0.01 0.26 1 1</diffuse>
+        <emissive>0.01 0.26 1 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_01_On_light_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
@@ -1119,9 +1214,8 @@
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="package://server_R260_1U_description/meshes/base_link.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://Dell_description/meshes/server_1u.dae" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
@@ -1141,7 +1235,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_btn_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
+      <material name="rack_release" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.202379 -0.03129 -0.2405" />
@@ -1161,7 +1255,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_health_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.208959 -0.034951 -0.24725" />
@@ -1181,7 +1275,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_health_2.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.122399 -0.034375 -0.24775" />
@@ -1201,7 +1295,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_health_4.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.210134 -0.014875 -0.24775" />
@@ -1221,7 +1315,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_health_5.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.122634 -0.014875 -0.24775" />
@@ -1241,7 +1335,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_health_3.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.034899 -0.034375 -0.248" />
@@ -1261,7 +1355,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_health_6.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.034899 -0.014375 -0.248" />
@@ -1281,7 +1375,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_btn_2.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
+      <material name="rack_release" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.114879 -0.03129 -0.2405" />
@@ -1301,7 +1395,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_btn_4.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
+      <material name="rack_release" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.202379 -0.01129 -0.2405" />
@@ -1321,7 +1415,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_btn_5.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
+      <material name="rack_release" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.114879 -0.01129 -0.2405" />
@@ -1341,7 +1435,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_btn_6.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
+      <material name="rack_release" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.027379 -0.01129 -0.2405" />
@@ -1361,7 +1455,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_btn_3.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
+      <material name="rack_release" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.027379 -0.03129 -0.2405" />
@@ -1379,9 +1473,8 @@
     <visual>
       <origin rpy="0 0 0" xyz="0.211879 -0.03129 -0.17775" />
       <geometry>
-        <mesh filename="package://server_R260_1U_description/meshes/Hdd_1.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://Dell_description/meshes/Hdd_1.dae" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.211879 -0.03129 -0.17775" />
@@ -1399,9 +1492,8 @@
     <visual>
       <origin rpy="0 0 0" xyz="0.124379 -0.03129 -0.17775" />
       <geometry>
-        <mesh filename="package://server_R260_1U_description/meshes/Hdd_2.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://Dell_description/meshes/Hdd_2.dae" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.124379 -0.03129 -0.17775" />
@@ -1419,9 +1511,8 @@
     <visual>
       <origin rpy="0 0 0" xyz="0.036879 -0.03129 -0.17775" />
       <geometry>
-        <mesh filename="package://server_R260_1U_description/meshes/Hdd_3.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://Dell_description/meshes/Hdd_3.dae" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.036879 -0.03129 -0.17775" />
@@ -1439,9 +1530,8 @@
     <visual>
       <origin rpy="0 0 0" xyz="0.211879 -0.01129 -0.17775" />
       <geometry>
-        <mesh filename="package://server_R260_1U_description/meshes/Hdd_4.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://Dell_description/meshes/Hdd_4.dae" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.211879 -0.01129 -0.17775" />
@@ -1459,9 +1549,8 @@
     <visual>
       <origin rpy="0 0 0" xyz="0.124379 -0.01129 -0.17775" />
       <geometry>
-        <mesh filename="package://server_R260_1U_description/meshes/Hdd_5.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://Dell_description/meshes/Hdd_5.dae" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.124379 -0.01129 -0.17775" />
@@ -1479,9 +1568,8 @@
     <visual>
       <origin rpy="0 0 0" xyz="0.036879 -0.01129 -0.17775" />
       <geometry>
-        <mesh filename="package://server_R260_1U_description/meshes/Hdd_6.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://Dell_description/meshes/Hdd_6.dae" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.036879 -0.01129 -0.17775" />
@@ -1501,7 +1589,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/Temp_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
+      <material name="rack_standby" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.241185 -0.028517 -0.2475" />
@@ -1521,7 +1609,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/Data_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
+      <material name="rack_led_cyan" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.241227 -0.036029 -0.2475" />
@@ -1541,7 +1629,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/power_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.241164 -0.023276 -0.2475" />
@@ -1561,7 +1649,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/mem_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
+      <material name="rack_standby" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.241289 -0.013587 -0.2475" />
@@ -1581,7 +1669,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/PCIE_board_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
+      <material name="rack_standby" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.240333 -0.006209 -0.2475" />
@@ -1601,7 +1689,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/indication_blue_light_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
+      <material name="rack_led_blue" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.229005 -0.021077 -0.2465" />
@@ -1621,7 +1709,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/On_light_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_01_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="-0.232814 -0.037273 -0.249" />
@@ -1796,162 +1884,257 @@
     <child link="slot_01_base_link" />
     <origin xyz="0 0.050 0" rpy="0 0 0" />
   </joint>
-  <material name="slot_02_silver">
-    <color rgba="0.700 0.700 0.700 1.000" />
-  </material>
   <gazebo reference="slot_02_base_link">
-    <material>Gazebo/Silver</material>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
     <gravity>true</gravity>
   </gazebo>
   <gazebo reference="slot_02_hdd_btn_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.025 0.24 0.48 1</ambient>
+        <diffuse>0.025 0.24 0.48 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_hdd_health_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_hdd_health_2">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_hdd_health_4">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_hdd_health_5">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_hdd_health_3">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_hdd_health_6">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_hdd_btn_2">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.025 0.24 0.48 1</ambient>
+        <diffuse>0.025 0.24 0.48 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_hdd_btn_4">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.025 0.24 0.48 1</ambient>
+        <diffuse>0.025 0.24 0.48 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_hdd_btn_5">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.025 0.24 0.48 1</ambient>
+        <diffuse>0.025 0.24 0.48 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_hdd_btn_6">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.025 0.24 0.48 1</ambient>
+        <diffuse>0.025 0.24 0.48 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_hdd_btn_3">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.025 0.24 0.48 1</ambient>
+        <diffuse>0.025 0.24 0.48 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_Hdd_1">
-    <material>Gazebo/Silver</material>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_Hdd_2">
-    <material>Gazebo/Silver</material>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_Hdd_3">
-    <material>Gazebo/Silver</material>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_Hdd_4">
-    <material>Gazebo/Silver</material>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_Hdd_5">
-    <material>Gazebo/Silver</material>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_Hdd_6">
-    <material>Gazebo/Silver</material>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_Temp_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.19 0.25 0.30 1</ambient>
+        <diffuse>0.19 0.25 0.30 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_Data_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.01 0.85 1 1</ambient>
+        <diffuse>0.01 0.85 1 1</diffuse>
+        <emissive>0.01 0.85 1 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_power_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_mem_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.19 0.25 0.30 1</ambient>
+        <diffuse>0.19 0.25 0.30 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_PCIE_board_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.19 0.25 0.30 1</ambient>
+        <diffuse>0.19 0.25 0.30 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_indication_blue_light_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.01 0.26 1 1</ambient>
+        <diffuse>0.01 0.26 1 1</diffuse>
+        <emissive>0.01 0.26 1 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_02_On_light_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
@@ -1965,9 +2148,8 @@
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="package://server_R260_1U_description/meshes/base_link.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://Dell_description/meshes/server_1u.dae" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
@@ -1987,7 +2169,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_btn_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
+      <material name="rack_release" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.202379 -0.03129 -0.2405" />
@@ -2007,7 +2189,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_health_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.208959 -0.034951 -0.24725" />
@@ -2027,7 +2209,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_health_2.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.122399 -0.034375 -0.24775" />
@@ -2047,7 +2229,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_health_4.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.210134 -0.014875 -0.24775" />
@@ -2067,7 +2249,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_health_5.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.122634 -0.014875 -0.24775" />
@@ -2087,7 +2269,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_health_3.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.034899 -0.034375 -0.248" />
@@ -2107,7 +2289,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_health_6.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.034899 -0.014375 -0.248" />
@@ -2127,7 +2309,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_btn_2.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
+      <material name="rack_release" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.114879 -0.03129 -0.2405" />
@@ -2147,7 +2329,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_btn_4.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
+      <material name="rack_release" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.202379 -0.01129 -0.2405" />
@@ -2167,7 +2349,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_btn_5.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
+      <material name="rack_release" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.114879 -0.01129 -0.2405" />
@@ -2187,7 +2369,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_btn_6.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
+      <material name="rack_release" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.027379 -0.01129 -0.2405" />
@@ -2207,7 +2389,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_btn_3.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
+      <material name="rack_release" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.027379 -0.03129 -0.2405" />
@@ -2225,9 +2407,8 @@
     <visual>
       <origin rpy="0 0 0" xyz="0.211879 -0.03129 -0.17775" />
       <geometry>
-        <mesh filename="package://server_R260_1U_description/meshes/Hdd_1.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://Dell_description/meshes/Hdd_1.dae" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.211879 -0.03129 -0.17775" />
@@ -2245,9 +2426,8 @@
     <visual>
       <origin rpy="0 0 0" xyz="0.124379 -0.03129 -0.17775" />
       <geometry>
-        <mesh filename="package://server_R260_1U_description/meshes/Hdd_2.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://Dell_description/meshes/Hdd_2.dae" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.124379 -0.03129 -0.17775" />
@@ -2265,9 +2445,8 @@
     <visual>
       <origin rpy="0 0 0" xyz="0.036879 -0.03129 -0.17775" />
       <geometry>
-        <mesh filename="package://server_R260_1U_description/meshes/Hdd_3.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://Dell_description/meshes/Hdd_3.dae" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.036879 -0.03129 -0.17775" />
@@ -2285,9 +2464,8 @@
     <visual>
       <origin rpy="0 0 0" xyz="0.211879 -0.01129 -0.17775" />
       <geometry>
-        <mesh filename="package://server_R260_1U_description/meshes/Hdd_4.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://Dell_description/meshes/Hdd_4.dae" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.211879 -0.01129 -0.17775" />
@@ -2305,9 +2483,8 @@
     <visual>
       <origin rpy="0 0 0" xyz="0.124379 -0.01129 -0.17775" />
       <geometry>
-        <mesh filename="package://server_R260_1U_description/meshes/Hdd_5.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://Dell_description/meshes/Hdd_5.dae" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.124379 -0.01129 -0.17775" />
@@ -2325,9 +2502,8 @@
     <visual>
       <origin rpy="0 0 0" xyz="0.036879 -0.01129 -0.17775" />
       <geometry>
-        <mesh filename="package://server_R260_1U_description/meshes/Hdd_6.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://Dell_description/meshes/Hdd_6.dae" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.036879 -0.01129 -0.17775" />
@@ -2347,7 +2523,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/Temp_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
+      <material name="rack_standby" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.241185 -0.028517 -0.2475" />
@@ -2367,7 +2543,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/Data_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
+      <material name="rack_led_cyan" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.241227 -0.036029 -0.2475" />
@@ -2387,7 +2563,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/power_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.241164 -0.023276 -0.2475" />
@@ -2407,7 +2583,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/mem_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
+      <material name="rack_standby" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.241289 -0.013587 -0.2475" />
@@ -2427,7 +2603,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/PCIE_board_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
+      <material name="rack_standby" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.240333 -0.006209 -0.2475" />
@@ -2447,7 +2623,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/indication_blue_light_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
+      <material name="rack_led_blue" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.229005 -0.021077 -0.2465" />
@@ -2467,7 +2643,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/On_light_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_02_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="-0.232814 -0.037273 -0.249" />
@@ -2642,162 +2818,257 @@
     <child link="slot_02_base_link" />
     <origin xyz="0 0.100 0" rpy="0 0 0" />
   </joint>
-  <material name="slot_03_silver">
-    <color rgba="0.700 0.700 0.700 1.000" />
-  </material>
   <gazebo reference="slot_03_base_link">
-    <material>Gazebo/Silver</material>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
     <gravity>true</gravity>
   </gazebo>
   <gazebo reference="slot_03_hdd_btn_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.025 0.24 0.48 1</ambient>
+        <diffuse>0.025 0.24 0.48 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_hdd_health_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_hdd_health_2">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_hdd_health_4">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_hdd_health_5">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_hdd_health_3">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_hdd_health_6">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_hdd_btn_2">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.025 0.24 0.48 1</ambient>
+        <diffuse>0.025 0.24 0.48 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_hdd_btn_4">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.025 0.24 0.48 1</ambient>
+        <diffuse>0.025 0.24 0.48 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_hdd_btn_5">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.025 0.24 0.48 1</ambient>
+        <diffuse>0.025 0.24 0.48 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_hdd_btn_6">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.025 0.24 0.48 1</ambient>
+        <diffuse>0.025 0.24 0.48 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_hdd_btn_3">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.025 0.24 0.48 1</ambient>
+        <diffuse>0.025 0.24 0.48 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_Hdd_1">
-    <material>Gazebo/Silver</material>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_Hdd_2">
-    <material>Gazebo/Silver</material>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_Hdd_3">
-    <material>Gazebo/Silver</material>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_Hdd_4">
-    <material>Gazebo/Silver</material>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_Hdd_5">
-    <material>Gazebo/Silver</material>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_Hdd_6">
-    <material>Gazebo/Silver</material>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_Temp_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.19 0.25 0.30 1</ambient>
+        <diffuse>0.19 0.25 0.30 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_Data_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.01 0.85 1 1</ambient>
+        <diffuse>0.01 0.85 1 1</diffuse>
+        <emissive>0.01 0.85 1 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_power_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_mem_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.19 0.25 0.30 1</ambient>
+        <diffuse>0.19 0.25 0.30 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_PCIE_board_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.19 0.25 0.30 1</ambient>
+        <diffuse>0.19 0.25 0.30 1</diffuse>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_indication_blue_light_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.01 0.26 1 1</ambient>
+        <diffuse>0.01 0.26 1 1</diffuse>
+        <emissive>0.01 0.26 1 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
   </gazebo>
   <gazebo reference="slot_03_On_light_1">
-    <material>Gazebo/Silver</material>
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
     <self_collide>true</self_collide>
@@ -2811,9 +3082,8 @@
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0" />
       <geometry>
-        <mesh filename="package://server_R260_1U_description/meshes/base_link.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://Dell_description/meshes/server_1u.dae" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0" />
@@ -2833,7 +3103,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_btn_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
+      <material name="rack_release" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.202379 -0.03129 -0.2405" />
@@ -2853,7 +3123,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_health_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.208959 -0.034951 -0.24725" />
@@ -2873,7 +3143,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_health_2.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.122399 -0.034375 -0.24775" />
@@ -2893,7 +3163,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_health_4.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.210134 -0.014875 -0.24775" />
@@ -2913,7 +3183,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_health_5.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.122634 -0.014875 -0.24775" />
@@ -2933,7 +3203,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_health_3.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.034899 -0.034375 -0.248" />
@@ -2953,7 +3223,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_health_6.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.034899 -0.014375 -0.248" />
@@ -2973,7 +3243,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_btn_2.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
+      <material name="rack_release" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.114879 -0.03129 -0.2405" />
@@ -2993,7 +3263,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_btn_4.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
+      <material name="rack_release" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.202379 -0.01129 -0.2405" />
@@ -3013,7 +3283,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_btn_5.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
+      <material name="rack_release" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.114879 -0.01129 -0.2405" />
@@ -3033,7 +3303,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_btn_6.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
+      <material name="rack_release" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.027379 -0.01129 -0.2405" />
@@ -3053,7 +3323,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/hdd_btn_3.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
+      <material name="rack_release" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.027379 -0.03129 -0.2405" />
@@ -3071,9 +3341,8 @@
     <visual>
       <origin rpy="0 0 0" xyz="0.211879 -0.03129 -0.17775" />
       <geometry>
-        <mesh filename="package://server_R260_1U_description/meshes/Hdd_1.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://Dell_description/meshes/Hdd_1.dae" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.211879 -0.03129 -0.17775" />
@@ -3091,9 +3360,8 @@
     <visual>
       <origin rpy="0 0 0" xyz="0.124379 -0.03129 -0.17775" />
       <geometry>
-        <mesh filename="package://server_R260_1U_description/meshes/Hdd_2.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://Dell_description/meshes/Hdd_2.dae" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.124379 -0.03129 -0.17775" />
@@ -3111,9 +3379,8 @@
     <visual>
       <origin rpy="0 0 0" xyz="0.036879 -0.03129 -0.17775" />
       <geometry>
-        <mesh filename="package://server_R260_1U_description/meshes/Hdd_3.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://Dell_description/meshes/Hdd_3.dae" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.036879 -0.03129 -0.17775" />
@@ -3131,9 +3398,8 @@
     <visual>
       <origin rpy="0 0 0" xyz="0.211879 -0.01129 -0.17775" />
       <geometry>
-        <mesh filename="package://server_R260_1U_description/meshes/Hdd_4.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://Dell_description/meshes/Hdd_4.dae" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.211879 -0.01129 -0.17775" />
@@ -3151,9 +3417,8 @@
     <visual>
       <origin rpy="0 0 0" xyz="0.124379 -0.01129 -0.17775" />
       <geometry>
-        <mesh filename="package://server_R260_1U_description/meshes/Hdd_5.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://Dell_description/meshes/Hdd_5.dae" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.124379 -0.01129 -0.17775" />
@@ -3171,9 +3436,8 @@
     <visual>
       <origin rpy="0 0 0" xyz="0.036879 -0.01129 -0.17775" />
       <geometry>
-        <mesh filename="package://server_R260_1U_description/meshes/Hdd_6.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://Dell_description/meshes/Hdd_6.dae" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.036879 -0.01129 -0.17775" />
@@ -3193,7 +3457,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/Temp_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
+      <material name="rack_standby" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.241185 -0.028517 -0.2475" />
@@ -3213,7 +3477,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/Data_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
+      <material name="rack_led_cyan" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.241227 -0.036029 -0.2475" />
@@ -3233,7 +3497,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/power_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.241164 -0.023276 -0.2475" />
@@ -3253,7 +3517,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/mem_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
+      <material name="rack_standby" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.241289 -0.013587 -0.2475" />
@@ -3273,7 +3537,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/PCIE_board_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
+      <material name="rack_standby" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.240333 -0.006209 -0.2475" />
@@ -3293,7 +3557,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/indication_blue_light_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
+      <material name="rack_led_blue" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.229005 -0.021077 -0.2465" />
@@ -3313,7 +3577,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/On_light_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="slot_03_silver" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="-0.232814 -0.037273 -0.249" />

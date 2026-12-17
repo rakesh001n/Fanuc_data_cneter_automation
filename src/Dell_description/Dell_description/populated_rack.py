@@ -1,6 +1,7 @@
 """Export one portable, articulated URDF from the two original CAD exports."""
 
 from argparse import ArgumentParser
+from copy import deepcopy
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -43,6 +44,37 @@ def add_export(assembly, package, filename, prefix):
         assembly.append(element)
 
 
+def apply_slot_finishes(rack, prefix):
+    """Share the original panel finishes without duplicating the rack frame."""
+    for link in rack.findall('link'):
+        name = link.get('name')
+        if not name.startswith(prefix):
+            continue
+        part = name.removeprefix(prefix)
+        visual = link.find('visual')
+        visual.remove(visual.find('material'))
+        gazebo = rack.find(f"gazebo[@reference='{name}']")
+        gazebo.remove(gazebo.find('material'))
+
+        if part == 'base_link':
+            # This mesh contains just the 1U case, unlike rack_server_link.
+            visual.find('geometry/mesh').set(
+                'filename', 'package://Dell_description/meshes/server_1u.dae')
+            continue
+
+        # Both CAD exports use the same carrier, button and indicator geometry.
+        original = rack.find(f"link[@name='rack_{part}']/visual")
+        if part.startswith('Hdd_'):
+            mesh = original.find('geometry/mesh')
+            visual.find('geometry/mesh').set('filename', mesh.get('filename'))
+        else:
+            visual.append(deepcopy(original.find('material')))
+            finish = rack.find(f"gazebo[@reference='rack_{part}']/visual")
+            gazebo.insert(0, deepcopy(finish))
+
+    rack.remove(rack.find(f"material[@name='{prefix}silver']"))
+
+
 def build_rack():
     rack = ET.Element('robot', name='populated_r260_rack')
     add_export(rack, 'Dell_description', 'Dell.xacro', 'rack_')
@@ -51,6 +83,7 @@ def build_rack():
     for slot in range(1, 4):
         prefix = f'slot_{slot:02d}_'
         add_export(rack, 'server_R260_1U_description', 'server_R260_1U.xacro', prefix)
+        apply_slot_finishes(rack, prefix)
         joint = ET.SubElement(rack, 'joint', name=prefix + 'mount', type='fixed')
         ET.SubElement(joint, 'parent', link='rack_server_link')
         ET.SubElement(joint, 'child', link=prefix + 'base_link')
