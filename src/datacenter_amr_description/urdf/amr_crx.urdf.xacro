@@ -1,9 +1,9 @@
 <?xml version="1.0"?>
-<robot name="datacenter_amr_crx10ia_l" xmlns:xacro="http://www.ros.org/wiki/xacro">
+<robot name="datacenter_amr_crx3ia" xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:arg name="control_mode" default="description"/>
-  <xacro:arg name="chassis_length" default="0.90"/>
+  <xacro:arg name="chassis_length" default="0.60"/>
   <xacro:arg name="chassis_width" default="0.60"/>
-  <xacro:arg name="chassis_height" default="0.24"/>
+  <xacro:arg name="chassis_height" default="0.15"/>
   <xacro:arg name="wheel_radius" default="0.125"/>
   <xacro:arg name="wheel_separation" default="0.70"/>
   <xacro:arg name="mount_x" default="0.0"/>
@@ -11,7 +11,7 @@
   <xacro:arg name="mount_yaw" default="0.0"/>
   <xacro:arg name="max_opening" default="0.080"/>
   <xacro:arg name="finger_length" default="0.050"/>
-  <xacro:include filename="$(find fanuc_crx_description)/urdf/crx10ia_l_urdf_macro.xacro"/>
+  <xacro:include filename="$(find fanuc_crx_description)/urdf/crx3ia_urdf_macro.xacro"/>
   <xacro:include filename="parallel_gripper.xacro"/>
   <xacro:include filename="gazebo_control.xacro"/>
 
@@ -99,14 +99,14 @@
   <link name="arm_mount_link"/>
   <xacro:fixed name="arm_mount_frame_joint" parent="arm_mount_plate" child="arm_mount_link" xyz="0 0 ${plate_height/2}"/>
   <link name="tool0"/>
-  <xacro:crx10ia_l parent="arm_mount_link" child="tool0" prefix="crx_">
+  <xacro:crx3ia parent="arm_mount_link" child="tool0" prefix="crx_">
     <origin xyz="0 0 0" rpy="0 0 0"/>
-  </xacro:crx10ia_l>
+  </xacro:crx3ia>
   <xacro:parallel_gripper parent="tool0" max_opening="$(arg max_opening)" finger_length="$(arg finger_length)"/>
 
   <xacro:if value="${mode == 'mock'}">
     <xacro:include filename="$(find fanuc_hardware_interface)/config/crx_mock_ros2_control_macro.xacro"/>
-    <xacro:crx_control name="crx10ia_l" prefix="crx_"/>
+    <xacro:crx_control name="crx3ia" prefix="crx_"/>
   </xacro:if>
   <xacro:if value="${mode == 'gazebo'}">
     <xacro:datacenter_gazebo_control/>

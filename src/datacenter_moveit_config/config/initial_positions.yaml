@@ -1,0 +1,10 @@
+# Default initial positions for datacenter_amr_crx3ia's ros2_control fake system
+
+initial_positions:
+  crx_J1: 0
+  crx_J2: 0
+  crx_J3: 0
+  crx_J4: 0
+  crx_J5: 0
+  crx_J6: 0
+  left_finger_joint: 0

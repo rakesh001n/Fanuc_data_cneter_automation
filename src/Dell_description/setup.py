@@ -28,6 +28,7 @@ setup(
     entry_points={
         'console_scripts': [
             'export_populated_rack = Dell_description.populated_rack:main',
+            'robot_control = datacenter_control.robot_control:main',
         ],
     },
 )

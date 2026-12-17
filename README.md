@@ -8,7 +8,7 @@
 
 Future Data Center is a robotics research and development project exploring the use of Physical AI to automate hardware maintenance inside data centers. The objective is to develop a robotic system capable of perceiving server components, understanding their spatial configuration, and autonomously performing removal and insertion tasks.
 
-The prototype uses a FANUC CRX-10iA/L collaborative arm fixed to the deck of a differential-drive autonomous mobile robot (AMR). A generic parallel gripper is mounted on the arm's flange. The custom Dell PowerEdge R260 server model is available as a separate description package; integrating it with the mobile manipulator for HDD servicing is the next simulation milestone.
+The prototype uses a FANUC CRX-3iA collaborative arm fixed to the deck of a differential-drive autonomous mobile robot (AMR). A generic parallel gripper is mounted on the arm's flange. The custom Dell PowerEdge R260 server model is available as a separate description package; integrating it with the mobile manipulator for HDD servicing is the next simulation milestone.
 
 Two manipulation approaches will be implemented and compared:
 
@@ -103,7 +103,7 @@ Both simulators will expose a common observation and action interface where prac
 
 | Layer | Proposed technology |
 |---|---|
-| Robot | FANUC CRX-10iA/L on a generic differential-drive AMR |
+| Robot | FANUC CRX-3iA on a generic differential-drive AMR |
 | Gripper | Simulated parallel gripper with a 10 mm closed gap and 80 mm maximum opening |
 | Server | Custom Dell PowerEdge R260 CAD model |
 | CAD | Autodesk Fusion 360 |
@@ -225,7 +225,7 @@ The chassis and drive trays use UV-mapped COLLADA visuals with a shared [texture
 - [x] Create initial server CAD model in Fusion 360.
 - [x] Define HDD carrier and release-button joints in CAD.
 - [x] Export the Dell server description and bring it up in RViz with the chassis upright at floor level.
-- [x] Create the differential-drive AMR description and mount the official CRX-10iA/L to its deck in a single URDF tree.
+- [x] Create the differential-drive AMR description and mount the official CRX-3iA to its deck in a single URDF tree.
 - [x] Add a flange-mounted parallel gripper with a centered `grasp_tcp`; measure the 10 mm closed and 80 mm open fingertip gaps from collision geometry.
 - [x] Validate the mobile manipulator URDF tree and FANUC mesh references, and bring it up in RViz.
 - [x] Execute a test arm trajectory with FANUC's Humble mock controller.

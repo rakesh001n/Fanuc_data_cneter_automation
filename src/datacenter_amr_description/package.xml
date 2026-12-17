@@ -2,7 +2,7 @@
 <package format="3">
   <name>datacenter_amr_description</name>
   <version>0.1.0</version>
-  <description>Differential-drive AMR with a FANUC CRX-10iA/L and parallel gripper.</description>
+  <description>Differential-drive AMR with a FANUC CRX-3iA and parallel gripper.</description>
   <maintainer email="2005.rakesh.sd@gmail.com">Rakesh</maintainer>
   <license>Apache-2.0</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
