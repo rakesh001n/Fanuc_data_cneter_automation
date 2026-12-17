@@ -205,13 +205,13 @@ In the joint slider window, move `slot_01_Slider_42` to extend the first added s
 
 To regenerate the URDF after changing the CAD descriptions, run `ros2 run Dell_description export_populated_rack src/Dell_description/urdf/populated_rack.urdf` against the updated installed packages, then rebuild `Dell_description`.
 
-For a close-up of the center server, run the following command in place of the default launch.
+For a close-up of the four servers in the center rack, run the following command in place of the default launch.
 
 ```bash
 ros2 launch Dell_description server_row.launch.py closeup:=true
 ```
 
-![Blender preview of the textured front panel with six numbered drive bays and illuminated indicators](docs/server-panel.jpg)
+![Blender preview of four textured R260 units with illuminated indicators](docs/populated-rack.jpg)
 
 The blue status strip, cyan data icon, green power indicators and six green drive-health icons use steady emissive materials. They remain lit independently of simulated activity. The image above is a Blender preview. Gazebo Classic lighting can differ.
 

@@ -1,5 +1,6 @@
 """Check the generated scene without starting Gazebo."""
 
+from collections import Counter
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -32,27 +33,24 @@ def test_panel_finishes():
     assert world.findtext('world/gui/camera/pose').split()[1] == '-0.84'
     lights = {'indication_blue_light_1', 'On_light_1', 'power_1', 'Data_1'}
     lights.update(f'hdd_health_{i}' for i in range(1, 7))
-    textured = {'server_link'} | {f'Hdd_{i}' for i in range(1, 7)}
+    textured = Counter(base_link=1, server_1u=3)
+    textured.update({f'Hdd_{i}': 4 for i in range(1, 7)})
     checked = set()
     for i in range(1, 6):
         model = world.find(f"world/model[@name='dell_server_{i}']")
-        lit = set()
-        mapped = set()
+        lit = Counter()
+        mapped = Counter()
         for visual in model.findall('link/visual'):
             uri = visual.findtext('geometry/mesh/uri')
-            if '/Dell_description/' not in uri:
-                continue
             name = Path(uri).stem
-            if name == 'base_link':
-                name = 'server_link'
             emission = visual.findtext('material/emissive')
             if emission:
                 assert max(map(float, emission.split()[:3])) > 0
-                lit.add(name)
+                lit[name] += 1
             uri = visual.findtext('geometry/mesh/uri')
             if uri.endswith('.dae'):
                 assert visual.find('material') is None
-                mapped.add(name)
+                mapped[name] += 1
                 if uri not in checked:
                     path = Path(uri.removeprefix('file://'))
                     doc = ET.parse(path)
@@ -60,7 +58,7 @@ def test_panel_finishes():
                     texture = doc.findtext('.//{*}image/{*}init_from')
                     assert (path.parent / texture).is_file()
                     checked.add(uri)
-        assert lit == lights
+        assert lit == {name: 4 for name in lights}
         assert mapped == textured
         for mesh in model.findall('link/collision/geometry/mesh'):
             assert mesh.findtext('uri').endswith('.stl')
@@ -80,3 +78,28 @@ def test_internal_slots_and_reproducible_export():
         bottom = .4572 + y  # rack CAD Y maps to world Z
         assert x == z == 0 and previous_top < bottom < bottom + .0428 < .900
         previous_top = bottom + .0428
+
+
+def test_slot_finishes():
+    """Each 1U slot shares the original panel materials and has its own chassis."""
+    rack = ET.parse(Path(__file__).resolve().parents[1] / 'urdf/populated_rack.urdf')
+    for slot in range(1, 4):
+        prefix = f'slot_{slot:02d}_'
+        chassis = rack.find(f"link[@name='{prefix}base_link']/visual/geometry/mesh")
+        assert chassis.get('filename') == 'package://Dell_description/meshes/server_1u.dae'
+        for link in rack.findall('link'):
+            name = link.get('name')
+            if not name.startswith(prefix) or name == prefix + 'base_link':
+                continue
+            ref = 'rack_' + name.removeprefix(prefix)
+            if ref.startswith('rack_Hdd_'):
+                mesh = link.find('visual/geometry/mesh')
+                original = rack.find(f"link[@name='{ref}']/visual/geometry/mesh")
+                assert mesh.attrib == original.attrib
+            else:
+                assert (link.find('visual/material').attrib ==
+                        rack.find(f"link[@name='{ref}']/visual/material").attrib)
+                for tag in ('ambient', 'diffuse', 'emissive'):
+                    path = f'visual/material/{tag}'
+                    assert (rack.findtext(f"gazebo[@reference='{name}']/{path}") ==
+                            rack.findtext(f"gazebo[@reference='{ref}']/{path}"))

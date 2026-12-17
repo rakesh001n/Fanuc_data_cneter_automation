@@ -11,7 +11,7 @@ from ament_index_python.packages import get_package_share_directory
 def build_world(dell_share, *, closeup=False):
     world = ET.parse(dell_share / 'worlds' / 'server_row.world')
     if closeup:
-        world.find('world/gui/camera/pose').text = '0 -0.84 0.57 0 0.15 1.57079632679'
+        world.find('world/gui/camera/pose').text = '0 -0.84 0.645 0 0.15 1.57079632679'
 
     # Use libsdformat to preserve link/joint frames, axes and inertias. Only
     # the rack base is anchored; setting the model static would freeze the drives.
