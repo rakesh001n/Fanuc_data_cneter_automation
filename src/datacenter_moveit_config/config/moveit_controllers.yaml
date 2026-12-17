@@ -5,10 +5,10 @@ moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControll
 moveit_simple_controller_manager:
   controller_names:
     - arm_controller
-    - gripper_controller
 
   arm_controller:
     type: FollowJointTrajectory
+    action_ns: follow_joint_trajectory
     joints:
       - crx_J1
       - crx_J2
@@ -16,7 +16,3 @@ moveit_simple_controller_manager:
       - crx_J4
       - crx_J5
       - crx_J6
-  gripper_controller:
-    type: FollowJointTrajectory
-    joints:
-      - left_finger_joint
