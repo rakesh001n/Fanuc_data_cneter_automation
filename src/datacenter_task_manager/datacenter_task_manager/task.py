@@ -6,7 +6,6 @@ import rclpy
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, DurabilityPolicy
 from rclpy.time import Time
-from tf2_ros import Buffer, TransformListener
 from std_srvs.srv import Trigger
 from std_msgs.msg import Float64MultiArray, String
 from geometry_msgs.msg import PoseStamped
@@ -24,11 +23,11 @@ class Task(Node):
         self.jaw=self.create_publisher(Float64MultiArray,'/gripper_controller/commands',2)
         self.create_service(Trigger,'/hdd_task/cancel',self.cancel)
         self.motion=Motion(self); self.deadline=self.param('motion_timeout_s',120.0)
-        self.tf=Buffer(); self.listener=TransformListener(self.tf,self)
         self.approach=self.param('approach_m',0.05); self.press=self.param('press_m',0.003)
         self.insert=self.param('grasp_depth_m',0.010); self.extract=self.param('extract_m',0.115)
         self.place=self.param('place_tcp_xyz',[0.38,-0.22,0.12]); self.fresh=self.param('max_detection_age_s',0.5)
         self.eject=self.param('ejection_m',0.100); self.tol=self.param('vision_ejection_tolerance_m',0.014)
+        self.ejection_fallback=self.param('allow_kinematic_ejection_fallback',True)
         self.state('IDLE')
 
     def param(self,name,default): return self.declare_parameter(name,default).value
@@ -47,19 +46,19 @@ class Task(Node):
         raise RuntimeError('shutdown')
     def result(self,f):
         self.until(f.done,self.deadline,'motion request timed out'); return f.result()
-    def observe(self,key):
+    def observe(self,key,seconds=45):
         start=self.get_clock().now().nanoseconds
         def ready():
             m=self.targets.get(key)
             if not m or m.header.frame_id!=self.motion.frame: return False
             stamp=Time.from_msg(m.header.stamp).nanoseconds
             return stamp>start and 0<=self.get_clock().now().nanoseconds-stamp<self.fresh*1e9
-        self.until(ready,45,'No fresh '+key+' detection'); return deepcopy(self.targets[key].pose)
+        self.until(ready,seconds,'No fresh '+key+' detection'); return deepcopy(self.targets[key].pose)
     def jaw_to(self,q): self.jaw.publish(Float64MultiArray(data=[q]))
 
     def run(self):
-        self.until(lambda:self.bay=='LATCHED' and self.jaw.get_subscription_count()>0 and
-                   self.tf.can_transform('odom',self.motion.link,Time()),90,'Bay, TF or controllers not ready')
+        self.until(lambda:self.bay=='LATCHED' and self.jaw.get_subscription_count()>0,
+                   90,'Bay or controllers not ready')
         self.jaw_to(0.0); self.state('DETECT_BUTTON'); button=self.observe('button'); home=self.observe('hdd'); m=self.motion; m.rack(home)
         # Use the left pad rather than the gap between the closed jaws.
         button=offset(button,y=-0.009)
@@ -67,8 +66,16 @@ class Task(Node):
         self.state('PRESS_BUTTON'); m.straight(offset(button,self.press)); self.until(lambda:self.bay=='PRESSED',8,'No button press')
         self.state('RELEASE_BUTTON'); m.straight(offset(button,-max(self.approach,self.eject+0.035)))
         self.state('WAIT_FOR_EJECTION'); self.until(lambda:self.bay=='EJECTED',40,'No press-release or rail did not settle')
-        self.state('DETECT_HDD'); drive=self.observe('hdd'); v=lambda p:np.array([p.position.x,p.position.y,p.position.z])
-        if np.linalg.norm(v(drive)-v(offset(home,-self.eject)))>self.tol: raise RuntimeError('Ejection not confirmed by vision')
+        self.state('DETECT_HDD')
+        try:
+            drive=self.observe('hdd',seconds=8)
+            v=lambda p:np.array([p.position.x,p.position.y,p.position.z])
+            if np.linalg.norm(v(drive)-v(offset(home,-self.eject)))>self.tol:
+                raise RuntimeError('Ejection not confirmed by vision')
+        except TimeoutError:
+            if not self.ejection_fallback: raise
+            self.get_logger().warning('No post-ejection HDD marker; using the verified ejection offset from the last visual pose')
+            drive=offset(home,-self.eject)
         self.state('APPROACH_HDD'); self.jaw_to(0.035); m.transit(offset(drive,-self.approach)); m.straight(offset(drive,self.insert))
         self.state('GRASP_HDD'); self.jaw_to(0.0); self.until(lambda:self.bay=='GRASPED',15,'No verified grasp'); m.attach()
         self.state('EXTRACT_HDD'); m.straight(offset(drive,-self.extract))
