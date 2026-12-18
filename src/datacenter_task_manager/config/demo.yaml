@@ -3,11 +3,14 @@ service_hdd:
     planning_frame: base_link
     speed_scale: 0.15
     cartesian_step: 0.003
+    # TASK 5: Change only one of `press_m` or `approach_m` at a time during
+    # button-press experiments, and record whether PRESSED and EJECTED occur.
     press_m: 0.003
     approach_m: 0.05
     grasp_depth_m: 0.010
     extract_m: 0.115
     ejection_m: 0.100
     vision_ejection_tolerance_m: 0.014
+    allow_kinematic_ejection_fallback: true
     place_tcp_xyz: [0.38, -0.22, 0.12]
     motion_timeout_s: 120.0

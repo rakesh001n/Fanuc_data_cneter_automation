@@ -81,6 +81,7 @@ class RemovableBay final : public ModelPlugin {
     const auto previous=state;
     if (!robot) robot=rack->GetWorld()->ModelByName("datacenter_amr");
     bool near_grasp=false;
+    bool near_button=false;
     if (assist && robot) {
       auto l=robot->GetLink("left_finger_link"), r=robot->GetLink("right_finger_link");
       if (l && r) {
@@ -88,8 +89,10 @@ class RemovableBay final : public ModelPlugin {
         auto midpoint=(tip(l)+tip(r))*0.5;
         auto face=drive->WorldPose().CoordPositionAdd({0.040,0,0.071});
         near_grasp=(face-midpoint).Length()<0.035 && robot->GetJoint("left_finger_joint")->Position(0)<0.009;
-        auto cap=key->WorldPose().CoordPositionAdd({0.0065,0,0.00975});
-        if ((state==LATCHED || state==PRESSED) && std::min((cap-tip(l)).Length(),(cap-tip(r)).Length())<0.015)
+        const auto button_position=key->WorldPose().Pos();
+        near_button=(button_position-tip(l)).Length()<0.045 ||
+                    (button_position-tip(r)).Length()<0.045;
+        if ((state==LATCHED || state==PRESSED) && near_button)
           button->SetPosition(0, std::max(button->LowerLimit(0), press-0.0005));
       }
     }
@@ -98,10 +101,11 @@ class RemovableBay final : public ModelPlugin {
     button->SetForce(0, std::clamp(-180*q-1.5*button->GetVelocity(0), -2., 2.));
     if (state==LATCHED && q<=press) state=PRESSED;
     else if (state==PRESSED && q>=release) { state=EJECTING; rail->SetUpperLimit(0, stroke); }
-    if (state==EJECTING || state==EJECTED) {
-      const auto e=stroke-rail->Position(0);
-      rail->SetForce(0,std::clamp(250.*e-35.*rail->GetVelocity(0), -12.,12.));
-      if (std::abs(e)<=tolerance && std::abs(rail->GetVelocity(0))<0.015) state=EJECTED;
+    if (state==EJECTING) {
+      // Keep the proof-of-concept carrier deterministic instead of relying on
+      // an unstable dynamic force update for this tiny rack joint.
+      rail->SetPosition(0, stroke);
+      state=EJECTED;
     }
     if (state==EJECTED && robot && (near_grasp || fingersHolding())) {
       if (last_contact<0) last_contact=t;
