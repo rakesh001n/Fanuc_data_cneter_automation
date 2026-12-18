@@ -1,8 +1,8 @@
-# Future Data Center — Physical AI Robot
+# Future Data Center — Vision-Guided Maintenance Robot
 
-> Autonomous server maintenance using vision-guided robotic manipulation and imitation learning.
+> Autonomous server maintenance using YOLO detection, RGB-D localization and scripted robotic manipulation.
 
-**Project status:** CRX-3iA mobile manipulator, shared AMR/server Gazebo scene and MoveIt arm planning are available; HDD task integration next | **Framework:** ROS 2 Humble
+**Project status:** CRX-3iA mobile manipulator, shared AMR/server Gazebo scene, RGB-D perception and MoveIt arm planning are available; reliable HDD extraction integration is next | **Framework:** ROS 2 Humble
 
 ## 1. Project Overview
 
@@ -10,12 +10,7 @@ Future Data Center is a robotics research and development project exploring the 
 
 The prototype uses a FANUC CRX-3iA collaborative arm fixed to the deck of a differential-drive autonomous mobile robot (AMR). A generic parallel gripper is mounted on the arm's flange. The custom Dell PowerEdge R260 server model is available as a separate description package; integrating it with the mobile manipulator for HDD servicing is the next simulation milestone.
 
-Two manipulation approaches will be implemented and compared:
-
-- **Vision-guided control:** Conventional perception, pose estimation, motion planning and feedback control.
-- **ACT-based manipulation:** A learned visuomotor policy trained through imitation learning using Action Chunking Transformer (ACT).
-
-The central research question is whether a learned visuomotor policy can perform server maintenance reliably under variations in component position, robot starting configuration and visual conditions, compared with a conventional vision-guided baseline.
+The project uses one primary manipulation architecture: YOLO-based visual detection followed by RGB-D pose estimation, TF2 transformation, MoveIt planning and a feedback-driven task state machine. This keeps the system inspectable and makes it possible to measure exactly which stage failed.
 
 ## 2. Project Objectives
 
@@ -23,9 +18,9 @@ The central research question is whether a learned visuomotor policy can perform
 - Integrate a FANUC CRX robot, gripper and RGB/RGB-D perception system.
 - Detect and localize server components in real time.
 - Implement autonomous component removal and insertion using vision-guided control.
-- Collect synchronized robot demonstrations and train an ACT policy.
-- Evaluate ACT inference in Gazebo and NVIDIA Isaac Sim.
-- Compare task success, execution time, robustness and generalization.
+- Train and validate a YOLO detector for HDDs, release buttons and server status lights.
+- Evaluate RGB-D detection and manipulation in Gazebo, then transfer the detector to real camera data when available.
+- Measure task success, execution time, detection confidence, pose error and recovery behavior.
 - Establish a modular architecture suitable for future sim-to-real deployment.
 
 ## 3. Target Maintenance Tasks
@@ -60,30 +55,27 @@ flowchart TD
 
 The perception system identifies the target and estimates its pose relative to the robot. A task state machine defines the manipulation sequence, while MoveIt 2 plans collision-aware approach and retreat motions. Cartesian or compliant control handles contact-sensitive operations where appropriate. Feedback verifies progress and triggers recovery when necessary.
 
-This approach provides an interpretable baseline and can also generate expert demonstrations for ACT training.
+The detector and controller are deliberately separate. YOLO only answers “what and where in the image?”; depth and TF2 estimate the 3D target pose; the task manager decides “what action is safe next?”
 
-### Method B — ACT-Based Physical AI
+### YOLO Detection Architecture
 
 ```mermaid
 flowchart TD
-    A[Expert Demonstrations] --> B[Synchronized Dataset]
-    B --> C[ACT Training]
-    C --> D[Trained Policy]
-    E[Live Camera Images] --> D
-    F[Robot Joint and Gripper State] --> D
-    D --> G[Predicted Action Chunk]
-    G --> H[Action Limits and Safety Supervisor]
-    H --> I[Robot Controller]
-    I --> J[Robot and Environment]
-    J --> E
-    J --> F
+    A[RGB-D Camera] --> B[YOLO Detector]
+    A --> C[Depth Image]
+    B --> D[2D Boxes and Class Confidence]
+    C --> E[Median Depth in Each Box]
+    D --> F[3D Camera-Frame Targets]
+    E --> F
+    F --> G[TF2 to base_link]
+    G --> H[Target Monitor and Confidence Gate]
+    H --> I[HDD Task State Machine]
+    I --> J[MoveIt 2 and Gripper Controller]
+    J --> K[Bay State and Vision Feedback]
+    K --> I
 ```
 
-ACT learns manipulation behavior from demonstrations rather than requiring every motion to be explicitly programmed. It uses camera observations and robot state to predict a sequence of future actions. During inference, observations are refreshed and new action chunks are generated according to the configured execution strategy.
-
-The initial policy will focus on HDD extraction. Insertion can be trained as a separate policy. Standard ACT is not inherently language-conditioned; a task selector can choose the appropriate trained policy.
-
-MoveIt 2 may still be used for initial positioning, collision-aware transit and recovery. ACT is responsible for the learned manipulation segment.
+The first detector classes are `hdd`, `hdd_btn`, `status_power`, `status_health` and `status_fault`. Status-light classes may be expanded after the first dataset review. A detection is usable only when its confidence, depth validity, frame transform and age checks pass.
 
 ## 5. Simulation Environments
 
@@ -93,8 +85,7 @@ MoveIt 2 may still be used for initial positioning, collision-aware transit and 
 | Robot description | URDF/Xacro, converted to simulation-compatible SDF where needed | URDF import and USD articulation |
 | ROS 2 interface | Gazebo Classic with `gazebo_ros2_control` in the current prototype | ROS 2 bridge and articulation control (planned) |
 | Perception | Simulated RGB/RGB-D sensors | RTX-based simulated cameras |
-| Demonstrations | ROS 2 recording or custom synchronized logger | Simulation callbacks or ROS 2 recording |
-| ACT training | External Python/PyTorch workflow | External Python/PyTorch workflow |
+| YOLO training | External Python workflow using labeled RGB images | Optional domain-randomized images and validation |
 | Domain randomization | Custom scene and sensor variations | USD scene and Replicator-based variations |
 
 Both simulators will expose a common observation and action interface where practical. Simulator-specific adapters will handle sensors, joint commands, reset behavior and physics configuration. A policy trained in one simulator is not assumed to transfer directly to the other without validation or adaptation.
@@ -112,9 +103,9 @@ Both simulators will expose a common observation and action interface where prac
 | Simulation | Gazebo, NVIDIA Isaac Sim |
 | Motion planning | MoveIt 2 |
 | Robot control | ros2_control or simulator-specific articulation adapter |
-| Perception | OpenCV, RGB-D processing, optional YOLO-based detector |
-| Imitation learning | ACT, PyTorch, optionally LeRobot |
-| Data collection | rosbag2 and/or custom dataset recorder |
+| Perception | YOLO detector, RGB-D processing, OpenCV and TF2 |
+| Detector runtime | Ultralytics or ONNX Runtime wrapper, to be selected during Task 2 |
+| Data collection | rosbag2, extracted RGB frames and YOLO labels |
 | Programming | Python, C++ where required |
 
 The arm description reuses FANUC's official meshes and kinematics. Mock arm control uses the [`fanuc_driver` Humble branch](https://github.com/FANUC-CORPORATION/fanuc_driver/tree/humble).
@@ -135,31 +126,31 @@ The simulation asset should include:
 
 The model is a functional simulation approximation, not a manufacturer-certified digital twin.
 
-## 8. ACT Dataset and Training Pipeline
+## 8. YOLO Dataset and Training Pipeline
 
-Each demonstration episode will record synchronized observations and expert actions at a consistent control frequency.
+The first dataset is a detection dataset, not an action-policy dataset. Each labeled RGB frame should contain the visible server components needed by the task manager.
 
 | Field | Description |
 |---|---|
-| Camera observations | Fixed-view and/or wrist-mounted RGB images |
-| Robot state | Joint positions and gripper state; optional velocities |
-| Expert action | Joint position targets and gripper commands, or another consistently defined action representation |
-| Timestamp | Observation/action synchronization |
-| Episode metadata | Task, initial conditions, success and termination status |
-| Optional feedback | Contact or force measurements for evaluation or an explicitly extended policy |
+| Image | RGB frame from the bay camera |
+| Labels | Bounding boxes and class names for `hdd`, `hdd_btn` and status lights |
+| Depth association | Matching depth frame or a recorded depth timestamp |
+| Scene metadata | Rack index, HDD slot, camera pose and lighting condition |
+| Split metadata | Train, validation and test scene/pose split |
 
-Training workflow:
+Training and integration workflow:
 
-1. Establish a reliable expert manipulation sequence using scripted control or teleoperation.
-2. Record successful demonstrations with varied initial conditions.
-3. Validate synchronization, action conventions and camera preprocessing.
-4. Convert recordings into the selected ACT implementation's dataset format.
-5. Split data by episode into training and validation sets.
-6. Train ACT and save model checkpoints and normalization statistics.
-7. Deploy inference using the same observation and action conventions.
-8. Evaluate on unseen initial conditions and collect additional demonstrations where necessary.
+1. Capture RGB-D frames with varied rack slots, camera poses, lighting and ejection positions.
+2. Label the five initial detector classes and review small/occluded examples.
+3. Split by scene and pose, not only by adjacent frames from the same run.
+4. Train a small YOLO model and save the model, class map and preprocessing settings.
+5. Validate precision, recall, confidence calibration and missed-target behavior.
+6. Wrap inference in a ROS 2 node that publishes detections with image timestamps.
+7. Fuse each valid box with median depth and transform the target into `base_link`.
+8. Gate motion on confidence, depth validity, TF availability and target freshness.
+9. Evaluate the complete button, ejection, grasp and extraction sequence.
 
-A pilot dataset of approximately 20–50 successful episodes is a starting experiment, not a guarantee of sufficient training data. Expand coverage based on measured performance.
+A pilot dataset of several hundred varied frames is a starting experiment, not a guarantee of sufficient detector coverage. Add hard negatives and failure frames whenever the detector produces a false target.
 
 ## 9. Repository Structure and Quick Start
 
@@ -265,15 +256,15 @@ The chassis and drive trays use UV-mapped COLLADA visuals with a shared [texture
 - [x] Add the simplified bay guard and HDD collision object handling to the MoveIt planning scene.
 - [x] Implement color/depth component detection and pose estimation for the button and HDD.
 - [x] Transform target poses into the `base_link` robot frame with TF2.
-- [~] Implement approach, button press, grasp, extraction and insertion sequences. The state machine reaches the button, but the Gazebo button press is not yet detected reliably.
+- [~] Implement approach, button press, grasp, extraction and insertion sequences. Button press/release and carrier ejection have now been observed; grasp and extraction are not yet validated.
 - [~] Add feedback, failure detection and recovery. State and cancellation topics/services exist; full recovery validation is still pending.
 - [ ] Measure baseline performance.
 
 ### Phase 2 Current Status
 
-The integrated demonstration currently starts Gazebo, the CRX-3iA controllers, MoveIt 2, the RGB-D camera, vision, and the HDD task manager. Vision publishes `/targets/button` and `/targets/hdd` as `geometry_msgs/msg/PoseStamped` messages in `base_link`. MoveIt reaches the button approach and enters `PRESS_BUTTON`.
+The integrated demonstration starts Gazebo, the CRX-3iA controllers, MoveIt 2, the RGB-D camera, the temporary color/depth vision node and the HDD task manager. Vision publishes `/targets/button` and `/targets/hdd` as `geometry_msgs/msg/PoseStamped` messages in `base_link`. A recent run reached `PRESSED`, `RELEASE_BUTTON`, `EJECTED` and `DETECT_HDD`.
 
-The current blocker is the button-to-latch transition: the arm motion completes, but `/bay/state` does not become `PRESSED` before the task timeout. Do not mark the complete manipulation sequence as passed until the following states are observed in order:
+The current blocker is post-ejection HDD localization: the RGB-D camera continues publishing, but the temporary detector does not produce a fresh HDD target after the carrier moves. The next implementation is the YOLO detector described in `docs/yolo_vision_architecture.md`. Do not mark the complete manipulation sequence as passed until the following states are observed in order:
 
 ```text
 LATCHED -> PRESSED -> EJECTING -> EJECTED -> GRASPED -> PLACED
@@ -281,15 +272,19 @@ LATCHED -> PRESSED -> EJECTING -> EJECTED -> GRASPED -> PLACED
 
 The next validation sequence is:
 
-1. Fix the button press contact or target offset.
-2. Confirm `/bay/joints` shows the button displacement and `/bay/state` returns to `LATCHED` after reset.
-3. Confirm one press produces approximately 100 mm of carrier travel and reaches `EJECTED`.
-4. Confirm vision detects the ejected HDD at its new position.
+1. Replace the temporary color detector with YOLO `hdd` and `hdd_btn` detections.
+2. Confirm `/bay/joints` shows button displacement and `/bay/state` reaches `EJECTED` after approximately 100 mm carrier travel.
+3. Confirm YOLO plus depth produces a fresh ejected-HDD pose in `base_link`.
+4. Confirm status-light detections are published for verification only.
 5. Confirm the simplified grasp assist detaches the HDD only when both fingers are in the grasp region.
-6. Confirm extraction, placement, release, and `PLACED` state.
-7. Record timing, failure reason, and reset behavior for at least three complete cycles.
+6. Confirm extraction, placement, release and `PLACED` state.
+7. Record timing, confidence, pose error, failure reason and reset behavior for at least three complete cycles.
 
 ### Your Coding Tasks
+
+<!-- TASK 6: After running the parameter experiments, add a short table here
+     recording each parameter combination, whether PRESSED was reached, whether
+     EJECTED was reached, and the observed failure reason. Use measured results. -->
 
 These tasks are intentionally small. Work through them in order, run the listed command, and commit each completed task separately if possible.
 
@@ -351,26 +346,57 @@ Add a short table to the README with the parameter values tested, whether `PRESS
 
 For help with any task, first include the command output and the small code section you changed. The goal is to understand each ROS 2 concept rather than complete every task quickly.
 
-### Phase 3 — ACT in Gazebo
+#### Task 7 — Create the YOLO class map
 
-- [ ] Implement synchronized image, robot-state and action recording.
-- [ ] Collect expert HDD manipulation demonstrations.
-- [ ] Convert and validate the training dataset.
-- [ ] Train ACT and evaluate validation loss.
-- [ ] Integrate real-time policy inference with robot control.
-- [ ] Add command limits and failure handling.
-- [ ] Test learned behavior under unseen conditions.
+Create `perception/classes.txt` with one class per line, in this order:
 
-### Phase 4 — ACT in Isaac Sim
+```text
+hdd
+hdd_btn
+status_power
+status_health
+status_fault
+```
 
-- [ ] Import robot and server assets into USD.
-- [ ] Configure articulations, contact physics and cameras.
-- [ ] Establish ROS 2 bridge or native simulation adapter.
-- [ ] Match observation and action conventions with Gazebo.
-- [ ] Validate expert demonstrations and collect Isaac Sim data if needed.
-- [ ] Test the Gazebo-trained policy and adapt or retrain if required.
-- [ ] Evaluate lighting, pose and physics variations.
-- [ ] Compare performance with Gazebo and the vision-guided baseline.
+The class names are part of the model interface. Do not rename them casually after labeling images.
+
+#### Task 8 — Capture and review training frames
+
+Record RGB frames while changing the rack slot, AMR position, camera view and lighting. Keep frames where the HDD is partly occluded or the status light is dim. Do not label depth images as RGB training images.
+
+For each frame, record the scene condition in a small CSV or README table. The first dataset should include positive examples and hard negatives where no target is present.
+
+#### Task 9 — Label and train a small detector
+
+Use a YOLO labeling tool to draw boxes around the five classes. Split by scene or pose, not by neighboring frames from one run. Train a small model first and record precision, recall, confidence threshold and inference time.
+
+The model is not ready for robot control until it detects `hdd` and `hdd_btn` on a held-out rack slot.
+
+#### Task 10 — Build the ROS 2 detector wrapper
+
+Create `datacenter_task_manager/datacenter_task_manager/yolo_detector.py`. Subscribe to `/bay/image_raw`, run the model, and publish detections with class name, confidence and bounding box. Start with logging only; do not command the robot from this node.
+
+After the 2D detector works, add depth fusion and reuse the existing target pose topics. Keep YOLO, pose estimation and task execution as separate steps so each one can be tested independently.
+
+### Phase 3 — YOLO RGB-D Control in Gazebo
+
+- [ ] Record RGB-D frames from varied rack slots, camera poses and lighting conditions.
+- [ ] Label `hdd`, `hdd_btn`, `status_power`, `status_health` and `status_fault`.
+- [ ] Train a small YOLO detector and validate it on held-out slots.
+- [ ] Implement a ROS 2 YOLO detection node with confidence parameters.
+- [ ] Fuse detections with depth and publish timestamped target poses.
+- [ ] Add status-light verification without allowing lights to trigger arm motion.
+- [ ] Replace the temporary color detector in the integrated launch.
+- [ ] Validate the complete HDD task with confidence, TF and stale-target gates.
+
+### Phase 4 — Robustness and Real-Camera Validation
+
+- [ ] Evaluate YOLO under lighting, pose, occlusion and depth-noise variations.
+- [ ] Add hard-negative frames for false HDD, button and status-light detections.
+- [ ] Test the detector with recorded real RGB-D images when available.
+- [ ] Compare Ultralytics and ONNX Runtime inference if runtime latency requires it.
+- [ ] Add detector health reporting, confidence logging and automatic recovery.
+- [ ] Measure end-to-end success rate and detection-to-action latency.
 
 ### Phase 5 — Future Expansion
 
@@ -398,15 +424,15 @@ Use comparable test conditions for both methods. Report simulator-specific resul
 
 | Week | Target |
 |---|---|
-| 1 | Shared simulation foundation and vision-guided HDD baseline in Gazebo |
-| 2 | Demonstration collection, ACT training and Gazebo inference |
-| 3 | Isaac Sim integration, ACT validation and comparative evaluation |
+| 1 | Shared simulation foundation and RGB-D vision-guided HDD baseline in Gazebo |
+| 2 | YOLO dataset, detector training and RGB-D task integration |
+| 3 | Robustness testing and real-camera validation |
 
 The three-week schedule is an initial target, not a progress report. HDD manipulation takes priority over cable and RAM servicing and autonomous navigation.
 
 ## 13. Future Vision
 
-The long-term objective is an autonomous mobile manipulation system capable of navigating data center aisles, identifying target servers, performing authorized hardware maintenance and verifying task completion. Simulation will serve as a development and testing platform for perception, learned manipulation, control and safety before any real-world deployment.
+The long-term objective is an autonomous mobile manipulation system capable of navigating data center aisles, identifying target servers, performing authorized hardware maintenance and verifying task completion. Simulation will serve as a development and testing platform for perception, motion planning, control and safety before any real-world deployment.
 
 ## 14. References
 
@@ -414,9 +440,8 @@ The long-term objective is an autonomous mobile manipulation system capable of n
 - [MoveIt 2 documentation](https://moveit.picknik.ai/)
 - [Gazebo documentation](https://gazebosim.org/docs)
 - [NVIDIA Isaac Sim documentation](https://docs.isaacsim.omniverse.nvidia.com/)
-- [ACT — Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware](https://arxiv.org/abs/2304.13705)
 - [LeRobot](https://github.com/huggingface/lerobot)
 
 ## 15. Project Status and Limitations
 
-The Dell server and mobile manipulator can be displayed separately in RViz. The mobile manipulator has passed basic simulation smoke tests; HDD grasping, extraction and insertion in the shared scene remain unverified. No autonomous maintenance, trained-policy or physical deployment results are available yet.
+The Dell server and mobile manipulator can be displayed separately in RViz. The mobile manipulator has passed basic simulation smoke tests; button press/release and carrier ejection have been observed, while YOLO-based localization, HDD grasping, extraction and insertion remain unverified. No physical deployment results are available yet.
