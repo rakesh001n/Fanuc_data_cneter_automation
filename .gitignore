@@ -2,3 +2,18 @@
 /.amr_deps/
 /.amr_build/
 /.amr_log/
+
+# ROS 2 and colcon generated output
+/build/
+/install/
+/log/
+**/__pycache__/
+*.py[cod]
+
+# Local editor and workspace metadata
+/.vscode/
+/.workspace-backup.*/
+
+# Generated archives and temporary validation artifacts
+/*.zip
+/tmp/

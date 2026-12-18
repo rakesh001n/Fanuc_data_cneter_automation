@@ -1,0 +1,13 @@
+service_hdd:
+  ros__parameters:
+    planning_frame: base_link
+    speed_scale: 0.15
+    cartesian_step: 0.003
+    press_m: 0.003
+    approach_m: 0.05
+    grasp_depth_m: 0.010
+    extract_m: 0.115
+    ejection_m: 0.100
+    vision_ejection_tolerance_m: 0.014
+    place_tcp_xyz: [0.38, -0.22, 0.12]
+    motion_timeout_s: 120.0
