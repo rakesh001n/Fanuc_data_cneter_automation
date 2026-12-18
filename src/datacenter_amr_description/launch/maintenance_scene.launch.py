@@ -37,7 +37,7 @@ def launch_setup(context):
         plugin = ET.SubElement(rack, 'plugin', name='removable_bay', filename='libhdd_bay.so')
         for name, value in dict(button_joint='slot_01_Slider_2', carrier_joint='slot_01_Slider_42',
                                 press='-0.004', release='-0.001', stroke='0.100', tolerance='0.003',
-                                contact_assist='true').items():
+                                contact_assist='true', max_press_force='5.0').items():
             ET.SubElement(plugin, name).text = value
         # Visual-only fiducials in the component's CAD frame. They move with the links.
         for link, xyz, size, color in [

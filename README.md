@@ -57,6 +57,16 @@ The perception system identifies the target and estimates its pose relative to t
 
 The detector and controller are deliberately separate. YOLO only answers “what and where in the image?”; depth and TF2 estimate the 3D target pose; the task manager decides “what action is safe next?”
 
+### Button Force Feedback
+
+The Gazebo proof of concept includes a simulated button-force sensor. The bay plugin publishes:
+
+```text
+/bay/press_force  geometry_msgs/msg/WrenchStamped
+```
+
+The current implementation reports the measured release-button joint effort as the normal force estimate. During `PRESS_BUTTON`, the task manager requires fresh force feedback and stops if `max_press_force` is exceeded. The demo limit is 5.0 N and can be changed in `src/datacenter_task_manager/config/demo.yaml`. This is a simulation safety gate, not a calibrated physical force sensor; a real robot version should replace it with wrist force/torque or gripper force feedback while keeping the same task-manager safety interface.
+
 ### YOLO Detection Architecture
 
 ```mermaid
@@ -257,7 +267,7 @@ The chassis and drive trays use UV-mapped COLLADA visuals with a shared [texture
 - [x] Implement color/depth component detection and pose estimation for the button and HDD.
 - [x] Transform target poses into the `base_link` robot frame with TF2.
 - [~] Implement approach, button press, grasp, extraction and insertion sequences. Button press/release and carrier ejection have now been observed; grasp and extraction are not yet validated.
-- [~] Add feedback, failure detection and recovery. State and cancellation topics/services exist; full recovery validation is still pending.
+- [~] Add feedback, failure detection and recovery. Bay state, simulated press force, cancellation and force-limit recovery are implemented; full recovery validation is still pending.
 - [ ] Measure baseline performance.
 
 ### Phase 2 Current Status
@@ -278,7 +288,8 @@ The next validation sequence is:
 4. Confirm status-light detections are published for verification only.
 5. Confirm the simplified grasp assist detaches the HDD only when both fingers are in the grasp region.
 6. Confirm extraction, placement, release and `PLACED` state.
-7. Record timing, confidence, pose error, failure reason and reset behavior for at least three complete cycles.
+7. Confirm an excessive button force stops the task without ejection.
+8. Record timing, confidence, pose error, force, failure reason and reset behavior for at least three complete cycles.
 
 ### Your Coding Tasks
 

@@ -6,6 +6,7 @@
 #include <gazebo/physics/physics.hh>
 #include <gazebo/physics/ContactManager.hh>
 #include <gazebo_ros/node.hpp>
+#include <geometry_msgs/msg/wrench_stamped.hpp>
 #include <sensor_msgs/msg/joint_state.hpp>
 #include <std_msgs/msg/string.hpp>
 #include <std_srvs/srv/trigger.hpp>
@@ -20,11 +21,12 @@ class RemovableBay final : public ModelPlugin {
   physics::LinkPtr drive, key, guide;
   ignition::math::Pose3d seated, seated_key;
   ignition::math::Vector3d axis;
-  double press, release, stroke, tolerance, last = -1, last_contact = -1;
+  double press, release, stroke, tolerance, max_press_force, last = -1, last_contact = -1;
   bool detached = false, assist = false;
   std::atomic<bool> reset{false};
   gazebo_ros::Node::SharedPtr node;
   rclcpp::Publisher<std_msgs::msg::String>::SharedPtr status;
+  rclcpp::Publisher<geometry_msgs::msg::WrenchStamped>::SharedPtr force;
   rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr joints;
   rclcpp::Service<Trigger>::SharedPtr reset_service;
   event::ConnectionPtr update;
@@ -35,6 +37,7 @@ class RemovableBay final : public ModelPlugin {
     button = rack->GetJoint(sdf->Get<std::string>("button_joint"));
     press = sdf->Get<double>("press"); release = sdf->Get<double>("release");
     stroke = sdf->Get<double>("stroke"); tolerance = sdf->Get<double>("tolerance");
+    max_press_force = sdf->Get<double>("max_press_force", 5.0).first;
     assist = sdf->Get<bool>("contact_assist", false).first;
     if (!rail || !button || !(button->LowerLimit(0) <= press && press < release && release <= 0 &&
         tolerance > 0 && tolerance < stroke && stroke <= rail->UpperLimit(0))) {
@@ -45,6 +48,7 @@ class RemovableBay final : public ModelPlugin {
     rail->SetUpperLimit(0, 0);
     node = gazebo_ros::Node::Get(sdf);
     status = node->create_publisher<std_msgs::msg::String>("/bay/state", rclcpp::QoS(1).transient_local());
+    force = node->create_publisher<geometry_msgs::msg::WrenchStamped>("/bay/press_force", 10);
     joints = node->create_publisher<sensor_msgs::msg::JointState>("/bay/joints", 5);
     reset_service = node->create_service<Trigger>("/bay/reset", [this](Trigger::Request::SharedPtr, Trigger::Response::SharedPtr res){
       reset.store(true); res->success = true; res->message = "Queued; wait for LATCHED";
@@ -97,6 +101,15 @@ class RemovableBay final : public ModelPlugin {
       }
     }
     double q=button->Position(0);
+    const double measured_force=std::abs(button->GetForce(0));
+    geometry_msgs::msg::WrenchStamped force_msg;
+    force_msg.header.stamp=node->now(); force_msg.header.frame_id=key->GetName();
+    force_msg.wrench.force.z=measured_force; force->publish(force_msg);
+    if (measured_force > max_press_force && (state==LATCHED || state==PRESSED)) {
+      button->SetForce(0, 0.0);
+      std_msgs::msg::String msg; msg.data="FORCE_LIMIT"; status->publish(msg);
+      return;
+    }
     // Return spring. Only physical displacement of the exported button arms the latch.
     button->SetForce(0, std::clamp(-180*q-1.5*button->GetVelocity(0), -2., 2.));
     if (state==LATCHED && q<=press) state=PRESSED;

@@ -12,5 +12,6 @@ service_hdd:
     ejection_m: 0.100
     vision_ejection_tolerance_m: 0.014
     allow_kinematic_ejection_fallback: true
+    max_press_force: 5.0
     place_tcp_xyz: [0.38, -0.22, 0.12]
     motion_timeout_s: 120.0
