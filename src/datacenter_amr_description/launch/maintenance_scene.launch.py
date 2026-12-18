@@ -2,6 +2,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import xacro
+from xml.etree import ElementTree as ET
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (
@@ -30,11 +31,28 @@ def launch_setup(context):
     world_file = Path(files.name) / 'maintenance.world'
     rack_index = int(LaunchConfiguration('rack_index').perform(context))
     world = build_world(dell_share, closeup=False, rack_indices=[rack_index])
+    demo = LaunchConfiguration('hdd_demo').perform(context) == 'true'
+    if demo:
+        rack = world.find(f"world/model[@name='dell_server_{rack_index}']")
+        plugin = ET.SubElement(rack, 'plugin', name='removable_bay', filename='libhdd_bay.so')
+        for name, value in dict(button_joint='slot_01_Slider_2', carrier_joint='slot_01_Slider_42',
+                                press='-0.004', release='-0.001', stroke='0.100', tolerance='0.003',
+                                contact_assist='true').items():
+            ET.SubElement(plugin, name).text = value
+        # Visual-only fiducials in the component's CAD frame. They move with the links.
+        for link, xyz, size, color in [
+                ('slot_01_hdd_btn_1','0.0065 0 0.010','0.010 0.010 0.001','1 0 1 1'),
+                ('slot_01_Hdd_1','0.040 0 0.072','0.023 0.013 0.001','1 1 0 1')]:
+            visual = ET.SubElement(rack.find(f"link[@name='{link}']"), 'visual', name='fiducial_'+link)
+            ET.SubElement(visual, 'pose').text = xyz+' 0 0 0'
+            ET.SubElement(ET.SubElement(ET.SubElement(visual,'geometry'),'box'),'size').text = size
+            mat = ET.SubElement(visual,'material')
+            for channel in ('ambient','diffuse','emissive'): ET.SubElement(mat,channel).text = color
     world.write(world_file, encoding='utf-8', xml_declaration=True)
 
     amr_model = amr_share / 'urdf' / 'amr_crx.urdf.xacro'
     urdf = xacro.process_file(
-        str(amr_model), mappings={'control_mode': 'gazebo'}
+        str(amr_model), mappings={'control_mode': 'gazebo', 'enable_rgbd': str(demo).lower()}
     ).toxml()
     fanuc_share = Path(get_package_share_directory('fanuc_crx_description'))
     urdf = urdf.replace(
@@ -122,6 +140,7 @@ def launch_setup(context):
 
 def generate_launch_description():
     return LaunchDescription([
+        DeclareLaunchArgument('hdd_demo', default_value='false', choices=['true','false']),
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('rviz', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('rack_index', default_value='3', choices=['1', '2', '3', '4', '5']),

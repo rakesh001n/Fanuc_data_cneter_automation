@@ -260,14 +260,96 @@ The chassis and drive trays use UV-mapped COLLADA visuals with a shared [texture
 ### Phase 2 — Vision-Guided Control in Gazebo
 
 - [x] Build a shared Gazebo maintenance scene with the AMR and Dell server.
-- [ ] Add a camera and configure its TF frames.
+- [x] Add an RGB-D camera and configure the `bay_camera` and `bay_optical` TF frames.
 - [x] Configure MoveIt 2 arm planning for the CRX-3iA.
-- [ ] Add Dell server and HDD collision objects to the MoveIt planning scene.
-- [ ] Implement component detection and pose estimation.
-- [ ] Transform target poses into the robot base frame.
-- [ ] Implement approach, button press, grasp, extraction and insertion sequences.
-- [ ] Add feedback, failure detection and recovery.
+- [x] Add the simplified bay guard and HDD collision object handling to the MoveIt planning scene.
+- [x] Implement color/depth component detection and pose estimation for the button and HDD.
+- [x] Transform target poses into the `base_link` robot frame with TF2.
+- [~] Implement approach, button press, grasp, extraction and insertion sequences. The state machine reaches the button, but the Gazebo button press is not yet detected reliably.
+- [~] Add feedback, failure detection and recovery. State and cancellation topics/services exist; full recovery validation is still pending.
 - [ ] Measure baseline performance.
+
+### Phase 2 Current Status
+
+The integrated demonstration currently starts Gazebo, the CRX-3iA controllers, MoveIt 2, the RGB-D camera, vision, and the HDD task manager. Vision publishes `/targets/button` and `/targets/hdd` as `geometry_msgs/msg/PoseStamped` messages in `base_link`. MoveIt reaches the button approach and enters `PRESS_BUTTON`.
+
+The current blocker is the button-to-latch transition: the arm motion completes, but `/bay/state` does not become `PRESSED` before the task timeout. Do not mark the complete manipulation sequence as passed until the following states are observed in order:
+
+```text
+LATCHED -> PRESSED -> EJECTING -> EJECTED -> GRASPED -> PLACED
+```
+
+The next validation sequence is:
+
+1. Fix the button press contact or target offset.
+2. Confirm `/bay/joints` shows the button displacement and `/bay/state` returns to `LATCHED` after reset.
+3. Confirm one press produces approximately 100 mm of carrier travel and reaches `EJECTED`.
+4. Confirm vision detects the ejected HDD at its new position.
+5. Confirm the simplified grasp assist detaches the HDD only when both fingers are in the grasp region.
+6. Confirm extraction, placement, release, and `PLACED` state.
+7. Record timing, failure reason, and reset behavior for at least three complete cycles.
+
+### Your Coding Tasks
+
+These tasks are intentionally small. Work through them in order, run the listed command, and commit each completed task separately if possible.
+
+#### Task 1 — Run and inspect the target monitor
+
+The starter node is `datacenter_task_manager/target_monitor.py`. It subscribes to `/targets/button` and `/targets/hdd`, prints each pose, and warns when a target has not updated for one second.
+
+Build and run it:
+
+```bash
+colcon build --packages-select datacenter_task_manager --symlink-install
+source install/setup.bash
+ros2 run datacenter_task_manager target_monitor
+```
+
+While the demo is running, inspect the inputs:
+
+```bash
+ros2 topic echo /targets/button
+ros2 topic echo /targets/hdd
+ros2 topic echo /hdd_task/state
+```
+
+Understand the subscription callback, `PoseStamped` fields, timer callback, and why this node uses wall-clock time for staleness.
+
+#### Task 2 — Add a configurable stale timeout
+
+Add a ROS parameter named `stale_after_s`, defaulting to `1.0`, and use it instead of the hard-coded `1.0` in `check_targets()`.
+
+Verify it with:
+
+```bash
+ros2 run datacenter_task_manager target_monitor --ros-args -p stale_after_s:=3.0
+```
+
+#### Task 3 — Add a target status topic
+
+Publish a `std_msgs/msg/String` message on `/targets/status` from `check_targets()`. The message should identify whether `button`, `hdd`, or both are stale. Keep the output simple, for example `button=ok hdd=stale`.
+
+#### Task 4 — Add a small unit test
+
+Create `test/test_target_monitor.py`. Test the callback without launching Gazebo: construct a `PoseStamped`, call `target_received('button', message)`, and assert that the button timestamp is no longer `None`.
+
+#### Task 5 — Investigate the button press
+
+Inspect `datacenter_server_control/src/bay.cpp` and `datacenter_task_manager/datacenter_task_manager/task.py`. Use these commands during a demo:
+
+```bash
+ros2 topic echo /bay/state
+ros2 topic echo /bay/joints
+ros2 topic echo /hdd_task/state
+```
+
+Change only one parameter at a time in `config/demo.yaml`, such as `press_m` or `approach_m`, and record which change affects the result. Do not increase force or add complex physics yet.
+
+#### Task 6 — Document one experiment
+
+Add a short table to the README with the parameter values tested, whether `PRESSED` was reached, whether `EJECTED` was reached, and the failure reason. This is the first baseline-performance record for Phase 2.
+
+For help with any task, first include the command output and the small code section you changed. The goal is to understand each ROS 2 concept rather than complete every task quickly.
 
 ### Phase 3 — ACT in Gazebo
 
