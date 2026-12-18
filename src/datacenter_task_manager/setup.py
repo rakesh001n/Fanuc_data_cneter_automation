@@ -1,0 +1,12 @@
+from glob import glob
+from setuptools import setup
+
+name = 'datacenter_task_manager'
+setup(name=name, version='0.1.0', packages=[name], data_files=[
+    ('share/ament_index/resource_index/packages', ['resource/'+name]),
+    ('share/'+name, ['package.xml']),
+    ('share/'+name+'/launch', glob('launch/*.py')),
+    ('share/'+name+'/config', glob('config/*.yaml'))],
+    entry_points={'console_scripts': ['vision = datacenter_task_manager.vision:main',
+                                       'service_hdd = datacenter_task_manager.task:main',
+                                       'target_monitor = datacenter_task_manager.target_monitor:main']})
