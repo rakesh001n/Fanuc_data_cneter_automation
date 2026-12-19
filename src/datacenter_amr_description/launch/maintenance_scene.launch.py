@@ -2,6 +2,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import xacro
+import cv2
 from xml.etree import ElementTree as ET
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
@@ -37,7 +38,7 @@ def launch_setup(context):
         plugin = ET.SubElement(rack, 'plugin', name='removable_bay', filename='libhdd_bay.so')
         for name, value in dict(button_joint='slot_01_Slider_2', carrier_joint='slot_01_Slider_42',
                                 press='-0.004', release='-0.001', stroke='0.100', tolerance='0.003',
-                                contact_assist='true').items():
+                                contact_assist='true', max_press_force='5.0').items():
             ET.SubElement(plugin, name).text = value
         # Visual-only fiducials in the component's CAD frame. They move with the links.
         for link, xyz, size, color in [
@@ -48,6 +49,39 @@ def launch_setup(context):
             ET.SubElement(ET.SubElement(ET.SubElement(visual,'geometry'),'box'),'size').text = size
             mat = ET.SubElement(visual,'material')
             for channel in ('ambient','diffuse','emissive'): ET.SubElement(mat,channel).text = color
+
+        def add_aruco_marker(link_name, marker_id, xyz):
+            """Add a small fixed, camera-visible ArUco board to a bay bezel."""
+            link = rack.find(f"link[@name='{link_name}']")
+            dictionary = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_1000)
+            if hasattr(cv2.aruco, 'generateImageMarker'):
+                bitmap = cv2.aruco.generateImageMarker(dictionary, marker_id, 120)
+            else:
+                bitmap = cv2.aruco.drawMarker(dictionary, marker_id, 120)
+            cells, cell = 6, 0.008
+            base = ET.SubElement(link, 'visual', name=f'aruco_{marker_id}_white')
+            ET.SubElement(base, 'pose').text = xyz + ' 0 0 0'
+            ET.SubElement(ET.SubElement(ET.SubElement(base, 'geometry'), 'box'), 'size').text = '0.048 0.048 0.001'
+            material = ET.SubElement(base, 'material')
+            for channel in ('ambient', 'diffuse', 'emissive'):
+                ET.SubElement(material, channel).text = '1 1 1 1'
+            x, y, z = map(float, xyz.split())
+            for row in range(cells):
+                for col in range(cells):
+                    if bitmap[(row * 120) // cells + 10, (col * 120) // cells + 10] >= 128:
+                        continue
+                    visual = ET.SubElement(link, 'visual', name=f'aruco_{marker_id}_{row}_{col}')
+                    px = x + (col - 2.5) * cell
+                    py = y + (row - 2.5) * cell
+                    ET.SubElement(visual, 'pose').text = f'{px} {py} {z + 0.0007} 0 0 0'
+                    ET.SubElement(ET.SubElement(ET.SubElement(visual, 'geometry'), 'box'), 'size').text = f'{cell} {cell} 0.001'
+                    material = ET.SubElement(visual, 'material')
+                    for channel in ('ambient', 'diffuse', 'emissive'):
+                        ET.SubElement(material, channel).text = '0 0 0 1'
+
+        # The first demo uses two selectable bays in slot_01.
+        add_aruco_marker('slot_01_base_link', 23, '-0.172 0.031 0.250')
+        add_aruco_marker('slot_01_base_link', 24, '-0.084 0.031 0.250')
     world.write(world_file, encoding='utf-8', xml_declaration=True)
 
     amr_model = amr_share / 'urdf' / 'amr_crx.urdf.xacro'

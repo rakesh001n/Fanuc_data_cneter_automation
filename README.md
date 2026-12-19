@@ -2,7 +2,33 @@
 
 > Autonomous server maintenance using YOLO detection, RGB-D localization and scripted robotic manipulation.
 
-**Project status:** CRX-3iA mobile manipulator, shared AMR/server Gazebo scene, RGB-D perception and MoveIt arm planning are available; reliable HDD extraction integration is next | **Framework:** ROS 2 Humble
+**Project status:** CRX-3iA mobile manipulator, shared AMR/server Gazebo scene, RGB-D perception, MoveIt arm planning, simulated HDD ejection, button-force feedback and ArUco bay references are available; reliable HDD extraction integration is next | **Framework:** ROS 2 Humble
+
+### Current Implementation Status
+
+Completed so far:
+
+- Shared AMR/server Gazebo maintenance scene with MoveIt control.
+- Stationary-base TF setup for the maintenance scene.
+- Simplified HDD bay ejection and post-ejection fallback behavior.
+- HDD service state machine with button pressing and ejection states.
+- Simulated button force feedback on `/bay/press_force` using `geometry_msgs/msg/WrenchStamped`.
+- Button force-limit safety gate with a configurable 5.0 N demo limit.
+- Fixed ArUco bay references for `slot_01` bay 1 (ID 23) and bay 2 (ID 24).
+- Selected-bay ArUco detection and TF-transformed marker output.
+- Empty `datacenter_vision_control` ROS 2 package with YOLO-ready `train` and `test` image/label folders.
+
+Validated so far:
+
+- `datacenter_amr_description`, `datacenter_task_manager` and `datacenter_vision_control` build successfully with `colcon`.
+- The earlier demo validation reached button press, release and ejection states.
+
+Still pending runtime validation:
+
+- ArUco visibility and pose accuracy in Gazebo.
+- Force-limit abort behavior during a live press.
+- Fresh post-ejection HDD detection, grasp, extraction and placement.
+- YOLO model training and integration.
 
 ## 1. Project Overview
 
@@ -56,6 +82,33 @@ flowchart TD
 The perception system identifies the target and estimates its pose relative to the robot. A task state machine defines the manipulation sequence, while MoveIt 2 plans collision-aware approach and retreat motions. Cartesian or compliant control handles contact-sensitive operations where appropriate. Feedback verifies progress and triggers recovery when necessary.
 
 The detector and controller are deliberately separate. YOLO only answers “what and where in the image?”; depth and TF2 estimate the 3D target pose; the task manager decides “what action is safe next?”
+
+### Button Force Feedback
+
+The Gazebo proof of concept includes a simulated button-force sensor. The bay plugin publishes:
+
+```text
+/bay/press_force  geometry_msgs/msg/WrenchStamped
+```
+
+The current implementation reports the measured release-button joint effort as the normal force estimate. During `PRESS_BUTTON`, the task manager requires fresh force feedback and stops if `max_press_force` is exceeded. The demo limit is 5.0 N and can be changed in `src/datacenter_task_manager/config/demo.yaml`. This is a simulation safety gate, not a calibrated physical force sensor; a real robot version should replace it with wrist force/torque or gripper force feedback while keeping the same task-manager safety interface.
+
+### ArUco Bay References
+
+The maintenance scene includes two fixed `DICT_4X4_1000` ArUco references on `slot_01`:
+
+| Bay | Marker ID | Target slot value |
+|---|---:|---|
+| 1 | 23 | `slot_01_bay_1` |
+| 2 | 24 | `slot_01_bay_2` |
+
+The RGB-D vision node detects the selected marker and publishes its TF-transformed pose on `/targets/bay_marker`, with the ID on `/targets/bay_marker_id`. Select the bay when launching the integrated demo:
+
+```bash
+ros2 launch datacenter_task_manager hdd_demo.launch.py target_slot:=slot_01_bay_2
+```
+
+The marker is a fixed bay reference, not an HDD pose. YOLO/RGB-D detection remains responsible for locating the movable HDD and release button relative to that reference.
 
 ### YOLO Detection Architecture
 
@@ -257,7 +310,7 @@ The chassis and drive trays use UV-mapped COLLADA visuals with a shared [texture
 - [x] Implement color/depth component detection and pose estimation for the button and HDD.
 - [x] Transform target poses into the `base_link` robot frame with TF2.
 - [~] Implement approach, button press, grasp, extraction and insertion sequences. Button press/release and carrier ejection have now been observed; grasp and extraction are not yet validated.
-- [~] Add feedback, failure detection and recovery. State and cancellation topics/services exist; full recovery validation is still pending.
+- [~] Add feedback, failure detection and recovery. Bay state, simulated press force, cancellation and force-limit recovery are implemented; full recovery validation is still pending.
 - [ ] Measure baseline performance.
 
 ### Phase 2 Current Status
@@ -278,7 +331,8 @@ The next validation sequence is:
 4. Confirm status-light detections are published for verification only.
 5. Confirm the simplified grasp assist detaches the HDD only when both fingers are in the grasp region.
 6. Confirm extraction, placement, release and `PLACED` state.
-7. Record timing, confidence, pose error, failure reason and reset behavior for at least three complete cycles.
+7. Confirm an excessive button force stops the task without ejection.
+8. Record timing, confidence, pose error, force, failure reason and reset behavior for at least three complete cycles.
 
 ### Your Coding Tasks
 
