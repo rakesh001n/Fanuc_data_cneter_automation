@@ -192,8 +192,9 @@
   <gazebo reference="rack_Temp_1">
     <visual>
       <material>
-        <ambient>0.19 0.25 0.30 1</ambient>
-        <diffuse>0.19 0.25 0.30 1</diffuse>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
       </material>
     </visual>
     <mu1>0.2</mu1>
@@ -227,8 +228,21 @@
   <gazebo reference="rack_mem_1">
     <visual>
       <material>
-        <ambient>0.19 0.25 0.30 1</ambient>
-        <diffuse>0.19 0.25 0.30 1</diffuse>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
+    <mu1>0.2</mu1>
+    <mu2>0.2</mu2>
+    <self_collide>true</self_collide>
+  </gazebo>
+  <gazebo reference="rack_power_thunder_1">
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
       </material>
     </visual>
     <mu1>0.2</mu1>
@@ -709,6 +723,26 @@
       </geometry>
     </collision>
   </link>
+  <link name="rack_power_thunder_1">
+    <inertial>
+      <origin rpy="0 0 0" xyz="3.8492899995246077e-07 -0.000499938916098952 0.0004999999999999727" />
+      <mass value="7.334137202095907e-05" />
+      <inertia ixx="1.2e-10" ixy="0" ixz="0" iyy="1.2e-10" iyz="0" izz="1.2e-10" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0.241164 -0.023276 -0.2475" />
+      <geometry>
+        <mesh filename="package://Dell_description/meshes/power_thunder_1.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="rack_led_green" />
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0.241164 -0.023276 -0.2475" />
+      <geometry>
+        <mesh filename="package://Dell_description/meshes/power_thunder_1.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
   <link name="rack_mem_1">
     <inertial>
       <origin rpy="0 0 0" xyz="1.7426697748734732e-07 -2.750228698042423e-07 0.0004999999999999727" />
@@ -930,6 +964,11 @@
     <parent link="rack_server_link" />
     <child link="rack_power_1" />
   </joint>
+  <joint name="rack_Rigid_50_thunder" type="fixed">
+    <origin rpy="0 0 0" xyz="-0.241164 0.023276 0.2475" />
+    <parent link="rack_server_link" />
+    <child link="rack_power_thunder_1" />
+  </joint>
   <joint name="rack_Rigid_51" type="fixed">
     <origin rpy="0 0 0" xyz="-0.241289 0.013587 0.2475" />
     <parent link="rack_server_link" />
@@ -1127,8 +1166,9 @@
   <gazebo reference="slot_01_Temp_1">
     <visual>
       <material>
-        <ambient>0.19 0.25 0.30 1</ambient>
-        <diffuse>0.19 0.25 0.30 1</diffuse>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
       </material>
     </visual>
     <mu1>0.2</mu1>
@@ -1162,8 +1202,21 @@
   <gazebo reference="slot_01_mem_1">
     <visual>
       <material>
-        <ambient>0.19 0.25 0.30 1</ambient>
-        <diffuse>0.19 0.25 0.30 1</diffuse>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
+    <mu1>0.2</mu1>
+    <mu2>0.2</mu2>
+    <self_collide>true</self_collide>
+  </gazebo>
+  <gazebo reference="slot_01_power_thunder_1">
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
       </material>
     </visual>
     <mu1>0.2</mu1>
@@ -1638,6 +1691,26 @@
       </geometry>
     </collision>
   </link>
+  <link name="slot_01_power_thunder_1">
+    <inertial>
+      <origin rpy="0 0 0" xyz="3.8492899995246077e-07 -0.000499938916098952 0.0004999999999999727" />
+      <mass value="7.334137202095907e-05" />
+      <inertia ixx="1.2e-10" ixy="0" ixz="0" iyy="1.2e-10" iyz="0" izz="1.2e-10" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0.241164 -0.023276 -0.2475" />
+      <geometry>
+        <mesh filename="package://server_R260_1U_description/meshes/power_thunder_1.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="rack_led_green" />
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0.241164 -0.023276 -0.2475" />
+      <geometry>
+        <mesh filename="package://server_R260_1U_description/meshes/power_thunder_1.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
   <link name="slot_01_mem_1">
     <inertial>
       <origin rpy="0 0 0" xyz="1.7426697748734732e-07 -2.750228698042423e-07 0.0004999999999999727" />
@@ -1859,6 +1932,11 @@
     <parent link="slot_01_base_link" />
     <child link="slot_01_power_1" />
   </joint>
+  <joint name="slot_01_Rigid_50_thunder" type="fixed">
+    <origin rpy="0 0 0" xyz="-0.241164 0.023276 0.2475" />
+    <parent link="slot_01_base_link" />
+    <child link="slot_01_power_thunder_1" />
+  </joint>
   <joint name="slot_01_Rigid_51" type="fixed">
     <origin rpy="0 0 0" xyz="-0.241289 0.013587 0.2475" />
     <parent link="slot_01_base_link" />
@@ -2061,8 +2139,9 @@
   <gazebo reference="slot_02_Temp_1">
     <visual>
       <material>
-        <ambient>0.19 0.25 0.30 1</ambient>
-        <diffuse>0.19 0.25 0.30 1</diffuse>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
       </material>
     </visual>
     <mu1>0.2</mu1>
@@ -2096,8 +2175,21 @@
   <gazebo reference="slot_02_mem_1">
     <visual>
       <material>
-        <ambient>0.19 0.25 0.30 1</ambient>
-        <diffuse>0.19 0.25 0.30 1</diffuse>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
+    <mu1>0.2</mu1>
+    <mu2>0.2</mu2>
+    <self_collide>true</self_collide>
+  </gazebo>
+  <gazebo reference="slot_02_power_thunder_1">
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
       </material>
     </visual>
     <mu1>0.2</mu1>
@@ -2572,6 +2664,26 @@
       </geometry>
     </collision>
   </link>
+  <link name="slot_02_power_thunder_1">
+    <inertial>
+      <origin rpy="0 0 0" xyz="3.8492899995246077e-07 -0.000499938916098952 0.0004999999999999727" />
+      <mass value="7.334137202095907e-05" />
+      <inertia ixx="1.2e-10" ixy="0" ixz="0" iyy="1.2e-10" iyz="0" izz="1.2e-10" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0.241164 -0.023276 -0.2475" />
+      <geometry>
+        <mesh filename="package://server_R260_1U_description/meshes/power_thunder_1.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="rack_led_green" />
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0.241164 -0.023276 -0.2475" />
+      <geometry>
+        <mesh filename="package://server_R260_1U_description/meshes/power_thunder_1.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
   <link name="slot_02_mem_1">
     <inertial>
       <origin rpy="0 0 0" xyz="1.7426697748734732e-07 -2.750228698042423e-07 0.0004999999999999727" />
@@ -2793,6 +2905,11 @@
     <parent link="slot_02_base_link" />
     <child link="slot_02_power_1" />
   </joint>
+  <joint name="slot_02_Rigid_50_thunder" type="fixed">
+    <origin rpy="0 0 0" xyz="-0.241164 0.023276 0.2475" />
+    <parent link="slot_02_base_link" />
+    <child link="slot_02_power_thunder_1" />
+  </joint>
   <joint name="slot_02_Rigid_51" type="fixed">
     <origin rpy="0 0 0" xyz="-0.241289 0.013587 0.2475" />
     <parent link="slot_02_base_link" />
@@ -2995,8 +3112,9 @@
   <gazebo reference="slot_03_Temp_1">
     <visual>
       <material>
-        <ambient>0.19 0.25 0.30 1</ambient>
-        <diffuse>0.19 0.25 0.30 1</diffuse>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
       </material>
     </visual>
     <mu1>0.2</mu1>
@@ -3030,8 +3148,21 @@
   <gazebo reference="slot_03_mem_1">
     <visual>
       <material>
-        <ambient>0.19 0.25 0.30 1</ambient>
-        <diffuse>0.19 0.25 0.30 1</diffuse>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
+    <mu1>0.2</mu1>
+    <mu2>0.2</mu2>
+    <self_collide>true</self_collide>
+  </gazebo>
+  <gazebo reference="slot_03_power_thunder_1">
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
       </material>
     </visual>
     <mu1>0.2</mu1>
@@ -3506,6 +3637,26 @@
       </geometry>
     </collision>
   </link>
+  <link name="slot_03_power_thunder_1">
+    <inertial>
+      <origin rpy="0 0 0" xyz="3.8492899995246077e-07 -0.000499938916098952 0.0004999999999999727" />
+      <mass value="7.334137202095907e-05" />
+      <inertia ixx="1.2e-10" ixy="0" ixz="0" iyy="1.2e-10" iyz="0" izz="1.2e-10" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0.241164 -0.023276 -0.2475" />
+      <geometry>
+        <mesh filename="package://server_R260_1U_description/meshes/power_thunder_1.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="rack_led_green" />
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0.241164 -0.023276 -0.2475" />
+      <geometry>
+        <mesh filename="package://server_R260_1U_description/meshes/power_thunder_1.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
   <link name="slot_03_mem_1">
     <inertial>
       <origin rpy="0 0 0" xyz="1.7426697748734732e-07 -2.750228698042423e-07 0.0004999999999999727" />
@@ -3726,6 +3877,11 @@
     <origin rpy="0 0 0" xyz="-0.241164 0.023276 0.2475" />
     <parent link="slot_03_base_link" />
     <child link="slot_03_power_1" />
+  </joint>
+  <joint name="slot_03_Rigid_50_thunder" type="fixed">
+    <origin rpy="0 0 0" xyz="-0.241164 0.023276 0.2475" />
+    <parent link="slot_03_base_link" />
+    <child link="slot_03_power_thunder_1" />
   </joint>
   <joint name="slot_03_Rigid_51" type="fixed">
     <origin rpy="0 0 0" xyz="-0.241289 0.013587 0.2475" />
