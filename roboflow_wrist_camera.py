@@ -13,6 +13,7 @@ import rclpy
 from cv_bridge import CvBridge, CvBridgeError
 from inference_sdk import InferenceConfiguration, InferenceHTTPClient
 from inference_sdk.webrtc import ManualSource, StreamConfig
+from rclpy.executors import ExternalShutdownException, SingleThreadedExecutor
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import Image
@@ -87,12 +88,17 @@ def main() -> int:
         return 2
 
     rclpy.init()
-    source = ManualSource()
     node = None
     session = None
+    executor = None
+    ros_thread = None
+    timeout_thread = None
+    stopping = threading.Event()
     response_seen = threading.Event()
+    missing_outputs = 0
 
     try:
+        source = ManualSource()
         client = InferenceHTTPClient(
             api_url=API_URL,
             api_key=api_key,
@@ -109,56 +115,87 @@ def main() -> int:
         )
 
         node = BayImageSource(source)
+        executor = SingleThreadedExecutor()
+        executor.add_node(node)
 
         @session.on_data
         def handle_workflow_output(data: Any, metadata: Any) -> None:
             """Print the actual output names returned by this workflow."""
+            nonlocal missing_outputs
+            if stopping.is_set():
+                return
+            if data is None:
+                # The SDK can deliver a frame with no paired workflow output.
+                missing_outputs += 1
+                return
+
+            frame_id = getattr(metadata, "frame_id", "unknown")
             if isinstance(data, dict):
                 keys = sorted(str(key) for key in data)
-                print(f"Workflow response frame={metadata.frame_id} output_keys={keys}")
+                print(f"Workflow response frame={frame_id} output_keys={keys}")
                 for key, value in data.items():
                     print(f"  {key}: {compact_summary(value)}")
             else:
                 print(
-                    f"Workflow response frame={metadata.frame_id} "
+                    f"Workflow response frame={frame_id} "
                     f"output_type={type(data).__name__} summary={compact_summary(data)}"
                 )
             response_seen.set()
+            stopping.set()
             session.close()
 
         @session.on_error
         def handle_workflow_error(errors: Any, metadata: Any) -> None:
-            print(f"Workflow frame error frame={metadata.frame_id}: {errors}")
+            frame_id = getattr(metadata, "frame_id", "unknown")
+            print(f"Workflow frame error frame={frame_id}: {errors}")
 
-        ros_thread = threading.Thread(target=rclpy.spin, args=(node,), daemon=True)
+        def spin_camera() -> None:
+            try:
+                while not stopping.is_set() and rclpy.ok():
+                    executor.spin_once(timeout_sec=0.1)
+            except ExternalShutdownException:
+                pass
+
+        ros_thread = threading.Thread(target=spin_camera, name="ros-camera")
         ros_thread.start()
 
         def stop_after_timeout() -> None:
-            if not response_seen.wait(RESPONSE_TIMEOUT_SECONDS):
+            if not stopping.wait(RESPONSE_TIMEOUT_SECONDS):
+                stopping.set()
                 print(
-                    f"No workflow response after {RESPONSE_TIMEOUT_SECONDS:.0f}s; "
+                    f"No workflow output after {RESPONSE_TIMEOUT_SECONDS:.0f}s; "
                     "closing the perception test."
                 )
                 session.close()
 
-        threading.Thread(target=stop_after_timeout, daemon=True).start()
+        timeout_thread = threading.Thread(target=stop_after_timeout, name="workflow-timeout")
+        timeout_thread.start()
         print(f"Streaming {IMAGE_TOPIC} to Roboflow workflow over WebRTC...")
         session.run()
-        print(
-            f"Camera frames seen={node.frames_seen}, "
-            f"frames sent={node.frames_sent}, response_received={response_seen.is_set()}"
-        )
-        return 0 if response_seen.is_set() else 1
     except Exception as error:
         print(f"Roboflow WebRTC test failed: {error}")
         return 1
     finally:
-        if session is not None:
-            session.close()
-        if node is not None:
-            node.destroy_node()
-        if rclpy.ok():
-            rclpy.shutdown()
+        stopping.set()
+        if ros_thread is not None and ros_thread.ident is not None:
+            ros_thread.join()
+        try:
+            if session is not None:
+                session.close()
+        finally:
+            if timeout_thread is not None and timeout_thread.ident is not None:
+                timeout_thread.join()
+            if executor is not None:
+                executor.shutdown()
+            if node is not None:
+                node.destroy_node()
+            rclpy.try_shutdown()
+
+    print(
+        f"Camera frames seen={node.frames_seen}, frames sent={node.frames_sent}, "
+        f"missing_outputs={missing_outputs}, response_received={response_seen.is_set()}"
+    )
+    return 0 if response_seen.is_set() else 1
 
 
 if __name__ == "__main__":
