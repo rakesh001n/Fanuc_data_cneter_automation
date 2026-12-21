@@ -145,7 +145,7 @@
 </gazebo>
 
 <gazebo reference="Temp_1">
-  <xacro:panel_finish rgba="${standby_rgba}"/>
+  <xacro:panel_finish rgba="${led_green_rgba}" lit="true"/>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>
@@ -166,7 +166,14 @@
 </gazebo>
 
 <gazebo reference="mem_1">
-  <xacro:panel_finish rgba="${standby_rgba}"/>
+  <xacro:panel_finish rgba="${led_green_rgba}" lit="true"/>
+  <mu1>0.2</mu1>
+  <mu2>0.2</mu2>
+  <self_collide>true</self_collide>
+</gazebo>
+
+<gazebo reference="power_thunder_1">
+  <xacro:panel_finish rgba="${led_green_rgba}" lit="true"/>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>

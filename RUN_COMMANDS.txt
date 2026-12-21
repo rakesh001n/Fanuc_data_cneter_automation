@@ -1,0 +1,51 @@
+# Gazebo + MoveIt + local RF-DETR detection (ROS 2 Humble)
+# Run each numbered block in a separate Bash terminal, in order.
+# Leave the previous terminals running. No Roboflow API key is needed.
+
+# TERMINAL 1 - Gazebo maintenance scene and wrist camera
+cd ~/Datacenter_ws
+source /opt/ros/humble/setup.bash
+source .amr_install/setup.bash
+source install/setup.bash
+ros2 launch datacenter_amr_description maintenance_scene.launch.py hdd_demo:=true gui:=true rviz:=false
+
+# Wait for the robot and controllers to load. Make sure Gazebo is unpaused.
+
+# TERMINAL 2 - MoveIt motion planning server
+cd ~/Datacenter_ws
+source /opt/ros/humble/setup.bash
+source .amr_install/setup.bash
+source install/setup.bash
+ros2 launch datacenter_moveit_config move_group.launch.py
+
+# TERMINAL 3 - RViz with the MoveIt MotionPlanning panel
+cd ~/Datacenter_ws
+source /opt/ros/humble/setup.bash
+source .amr_install/setup.bash
+source install/setup.bash
+ros2 launch datacenter_moveit_config moveit_rviz.launch.py
+
+# TERMINAL 4 - Local RF-DETR Medium detector and separate image viewer
+cd ~/Datacenter_ws
+source /opt/ros/humble/setup.bash
+source .amr_install/setup.bash
+source install/setup.bash
+source ~/.venv-bay-rfdetr/bin/activate
+export RFDETR_WEIGHTS="$PWD/src/datacenter_vision_control/datacenter_vision_control/models/weights.pt"
+ros2 launch datacenter_vision_control detection_view.launch.py
+
+# Viewer: select /bay/annotated if needed. Blue = HDD, lime = HDD_BTN.
+# RViz: Add > Image > Topic > /bay/annotated. Use /bay/image_raw for the raw view.
+# In MotionPlanning, set a goal, click Plan, review the path, then Execute in Gazebo.
+# Do not also launch demo.launch.py or hdd_demo.launch.py with these terminals.
+
+# TERMINAL 5 (optional) - Check controllers and image rates
+cd ~/Datacenter_ws
+source /opt/ros/humble/setup.bash
+source .amr_install/setup.bash
+source install/setup.bash
+ros2 control list_controllers
+timeout 10s ros2 topic hz /bay/image_raw
+timeout 15s ros2 topic hz /bay/annotated
+
+# To stop, press Ctrl+C in terminals 4, 3, 2, then 1.
