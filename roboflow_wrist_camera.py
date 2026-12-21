@@ -87,6 +87,14 @@ def main() -> int:
         )
         return 2
 
+    output_name = os.environ.get("ROBOFLOW_DATA_OUTPUT", "").strip()
+    if not output_name:
+        print(
+            "Set ROBOFLOW_DATA_OUTPUT to the exact bounding-box output name "
+            "from the Roboflow workflow editor."
+        )
+        return 2
+
     rclpy.init()
     node = None
     session = None
@@ -109,6 +117,7 @@ def main() -> int:
             workspace=WORKSPACE,
             image_input=IMAGE_INPUT,
             config=StreamConfig(
+                data_output=[output_name],
                 declared_fps=15.0,
                 realtime_processing=True,
             ),
@@ -120,26 +129,18 @@ def main() -> int:
 
         @session.on_data
         def handle_workflow_output(data: Any, metadata: Any) -> None:
-            """Print the actual output names returned by this workflow."""
+            """Wait for the selected detection output, even if its list is empty."""
             nonlocal missing_outputs
             if stopping.is_set():
                 return
-            if data is None:
-                # The SDK can deliver a frame with no paired workflow output.
+            if not isinstance(data, dict) or data.get(output_name) is None:
                 missing_outputs += 1
                 return
 
             frame_id = getattr(metadata, "frame_id", "unknown")
-            if isinstance(data, dict):
-                keys = sorted(str(key) for key in data)
-                print(f"Workflow response frame={frame_id} output_keys={keys}")
-                for key, value in data.items():
-                    print(f"  {key}: {compact_summary(value)}")
-            else:
-                print(
-                    f"Workflow response frame={frame_id} "
-                    f"output_type={type(data).__name__} summary={compact_summary(data)}"
-                )
+            keys = sorted(str(key) for key in data)
+            print(f"Workflow response frame={frame_id} output_keys={keys}")
+            print(f"  {output_name}: {compact_summary(data[output_name])}")
             response_seen.set()
             stopping.set()
             session.close()
@@ -163,7 +164,7 @@ def main() -> int:
             if not stopping.wait(RESPONSE_TIMEOUT_SECONDS):
                 stopping.set()
                 print(
-                    f"No workflow output after {RESPONSE_TIMEOUT_SECONDS:.0f}s; "
+                    f"No workflow output {output_name!r} after {RESPONSE_TIMEOUT_SECONDS:.0f}s; "
                     "closing the perception test."
                 )
                 session.close()
@@ -177,6 +178,7 @@ def main() -> int:
         return 1
     finally:
         stopping.set()
+        rclpy.try_shutdown()
         if ros_thread is not None and ros_thread.ident is not None:
             ros_thread.join()
         try:
@@ -189,7 +191,6 @@ def main() -> int:
                 executor.shutdown()
             if node is not None:
                 node.destroy_node()
-            rclpy.try_shutdown()
 
     print(
         f"Camera frames seen={node.frames_seen}, frames sent={node.frames_sent}, "
