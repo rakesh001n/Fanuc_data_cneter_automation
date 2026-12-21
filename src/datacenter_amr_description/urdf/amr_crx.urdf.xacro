@@ -16,6 +16,7 @@
   <xacro:include filename="$(find fanuc_crx_description)/urdf/crx3ia_urdf_macro.xacro"/>
   <xacro:include filename="parallel_gripper.xacro"/>
   <xacro:include filename="gazebo_control.xacro"/>
+  <xacro:include filename="wrist_rgbd.xacro"/>
 
   <xacro:property name="length" value="$(arg chassis_length)"/>
   <xacro:property name="width" value="$(arg chassis_width)"/>
@@ -114,4 +115,7 @@
   <xacro:if value="${mode == 'gazebo'}">
     <xacro:datacenter_gazebo_control/>
   </xacro:if>
+  <xacro:wrist_rgbd parent="tool0"
+                   xyz="0.06 0 0.03"
+                   rpy="0 ${-pi/2} 0"/>
 </robot>

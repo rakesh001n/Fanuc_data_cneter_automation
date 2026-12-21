@@ -9,7 +9,11 @@ setup(
     data_files=[
         ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
+        ('share/' + package_name + '/launch', ['launch/detection_view.launch.py']),
     ],
-    install_requires=['setuptools'],
+    install_requires=['setuptools', 'inference-sdk'],
+    entry_points={'console_scripts': [
+        'bay_yolo_detector = datacenter_vision_control.yolo_detector:main',
+    ]},
     zip_safe=True,
 )
