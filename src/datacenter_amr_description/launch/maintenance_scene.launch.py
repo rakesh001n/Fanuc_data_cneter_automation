@@ -89,7 +89,7 @@ def launch_setup(context):
 
     amr_model = amr_share / 'urdf' / 'amr_crx.urdf.xacro'
     urdf = xacro.process_file(
-        str(amr_model), mappings={'control_mode': 'gazebo', 'enable_rgbd': str(demo).lower()}
+        str(amr_model), mappings={'control_mode': 'gazebo', 'enable_rgbd': LaunchConfiguration('enable_rgbd').perform(context)}
     ).toxml()
     fanuc_share = Path(get_package_share_directory('fanuc_crx_description'))
     urdf = urdf.replace(
@@ -177,6 +177,7 @@ def launch_setup(context):
 
 def generate_launch_description():
     return LaunchDescription([
+        DeclareLaunchArgument('enable_rgbd', default_value='false', choices=['true', 'false']),
         DeclareLaunchArgument('hdd_demo', default_value='false', choices=['true','false']),
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('rviz', default_value='true', choices=['true', 'false']),
