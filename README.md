@@ -30,6 +30,32 @@ Still pending runtime validation:
 - Fresh post-ejection HDD detection, grasp, extraction and placement.
 - YOLO model training and integration.
 
+### Current Demo Test
+
+Build the workspace and launch the HDD demo without the Gazebo GUI first:
+
+```bash
+source /opt/ros/humble/setup.bash
+source .amr_install/setup.bash
+colcon build
+source install/setup.bash
+ros2 launch datacenter_task_manager hdd_demo.launch.py gui:=false
+```
+
+The launch should start `gzserver`, MoveIt, `vision` and `service_hdd`. The task initially reports `DETECT_BUTTON` while it waits for `/targets/button` and `/targets/hdd` messages. Monitor the task and bay states from another terminal:
+
+```bash
+source /opt/ros/humble/setup.bash
+source .amr_install/setup.bash
+source install/setup.bash
+ros2 topic echo /hdd_task/state
+ros2 topic echo /bay/state
+```
+
+The expected button/ejection sequence is `APPROACH_BUTTON`, `PRESS_BUTTON`, `RELEASE_BUTTON`, `WAIT_FOR_EJECTION`, followed by the bay state `LATCHED`, `PRESSED`, `EJECTED`. The temporary color-fiducial detector still supplies the HDD and button poses; ArUco identifies the selected bay but does not replace those target detections yet.
+
+If a previous launch is still running, stop it with `Ctrl+C` before starting another one. Otherwise Gazebo may report that `datacenter_amr` already exists or that controllers are already loaded. The MoveIt Octomap message about missing 3D sensor plugins is expected for this demo. OpenCV ArUco detection supports both the older ROS OpenCV API and the newer `DetectorParameters` API.
+
 ## 1. Project Overview
 
 Future Data Center is a robotics research and development project exploring the use of Physical AI to automate hardware maintenance inside data centers. The objective is to develop a robotic system capable of perceiving server components, understanding their spatial configuration, and autonomously performing removal and insertion tasks.

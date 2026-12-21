@@ -76,7 +76,10 @@ class Vision(Node):
         marker_id=self.marker_ids.get(self.target_slot)
         if marker_id is None: return
         dictionary=cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_1000)
-        parameters=cv2.aruco.DetectorParameters()
+        if hasattr(cv2.aruco, 'DetectorParameters'):
+            parameters=cv2.aruco.DetectorParameters()
+        else:
+            parameters=cv2.aruco.DetectorParameters_create()
         if hasattr(cv2.aruco, 'ArucoDetector'):
             corners, ids, _=cv2.aruco.ArucoDetector(dictionary, parameters).detectMarkers(image)
         else:
