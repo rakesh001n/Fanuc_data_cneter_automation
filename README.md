@@ -40,7 +40,7 @@ source install/setup.bash
 ros2 launch datacenter_amr_description maintenance_scene.launch.py hdd_demo:=true
 ```
 
-The rack has no ArUco boards or colored detection stickers. Use [the run commands](RUN_COMMANDS.txt) to view RF-DETR detections and plan manually in MoveIt. The older automatic HDD launch relied on the colored stickers. Automatic servicing needs RGB-D target poses on `/targets/button` and `/targets/hdd` from the new detection pipeline.
+The rack has a small ArUco label on each HDD release button. Use [the run commands](RUN_COMMANDS.txt) to view RF-DETR detections and plan manually in MoveIt. The older automatic HDD launch relied on the colored stickers. Automatic servicing needs RGB-D target poses on `/targets/button` and `/targets/hdd` from the new detection pipeline.
 
 Monitor the bay with `ros2 topic echo /bay/state` and the simulated button force with `ros2 topic echo /bay/press_force`. When `service_hdd` is running, `ros2 topic echo /hdd_task/state` shows task progress. The task waits in `DETECT_BUTTON` until the target poses are available.
 
@@ -107,9 +107,22 @@ The Gazebo proof of concept includes a simulated button-force sensor. The bay pl
 
 The current implementation reports the measured release-button joint effort as the normal force estimate. During `PRESS_BUTTON`, the task manager requires fresh force feedback and stops if `max_press_force` is exceeded. The demo limit is 5.0 N and can be changed in `src/datacenter_task_manager/config/demo.yaml`. This is a simulation safety gate, not a calibrated physical force sensor; a real robot version should replace it with wrist force/torque or gripper force feedback while keeping the same task-manager safety interface.
 
+### HDD button identification in Gazebo
+
+The center rack uses the supplied OpenCV `DICT_4X4_1000` patterns in order. The 9.6 mm labels include a white margin. For pose estimation, use the 7.68 mm black square as the marker size. The labels move with the buttons.
+
+| Server unit | Button 1 through 6 |
+| --- | --- |
+| Original | 23, 22, 21, 20, 19, 18 |
+| Slot 01 | 17, 16, 15, 14, 13, 12 |
+| Slot 02 | 11, 10, 9, 8, 7, 6 |
+| Slot 03 | 5, 4, 3, 2, 1, 0 |
+
+Racks 1, 2, 4, and 5 use ascending IDs in blocks of 24 starting at 24, 48, 72, and 96. Move the wrist close enough to resolve the cells. The vision node's `target_slot` parameter selects the center rack button. For example, `slot_01_bay_1` selects ID 17. The node publishes the observed ID on `/targets/bay_marker_id`. The marker pose follows the moving button.
+
 ### Wrist RGB-D camera
 
-The AMR + CRX uses one RGB-D camera mounted to `tool0`. The camera publishes `/bay/image_raw`, `/bay/depth/image_raw`, and `/bay/camera_info`. Its optical frame is `wrist_camera_optical`. The mounting pose is defined in `src/datacenter_amr_description/urdf/amr_crx.urdf.xacro`. Gazebo launches the rack without ArUco boards.
+The AMR + CRX uses one RGB-D camera mounted to `tool0`. The camera publishes `/bay/image_raw`, `/bay/depth/image_raw`, and `/bay/camera_info`. Its optical frame is `wrist_camera_optical`. The mounting pose is defined in `src/datacenter_amr_description/urdf/amr_crx.urdf.xacro`.
 
 ### RF-DETR Detection and Planned Depth Integration
 
