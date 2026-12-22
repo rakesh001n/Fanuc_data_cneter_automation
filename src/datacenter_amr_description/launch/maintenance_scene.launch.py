@@ -39,15 +39,6 @@ def launch_setup(context):
                                 press='-0.004', release='-0.001', stroke='0.100', tolerance='0.003',
                                 contact_assist='true', max_press_force='5.0').items():
             ET.SubElement(plugin, name).text = value
-        # Visual-only fiducials in the component's CAD frame. They move with the links.
-        for link, xyz, size, color in [
-                ('slot_01_hdd_btn_1','0.0065 0 0.010','0.010 0.010 0.001','1 0 1 1'),
-                ('slot_01_Hdd_1','0.040 0 0.072','0.023 0.013 0.001','1 1 0 1')]:
-            visual = ET.SubElement(rack.find(f"link[@name='{link}']"), 'visual', name='fiducial_'+link)
-            ET.SubElement(visual, 'pose').text = xyz+' 0 0 0'
-            ET.SubElement(ET.SubElement(ET.SubElement(visual,'geometry'),'box'),'size').text = size
-            mat = ET.SubElement(visual,'material')
-            for channel in ('ambient','diffuse','emissive'): ET.SubElement(mat,channel).text = color
 
     world.write(world_file, encoding='utf-8', xml_declaration=True)
 

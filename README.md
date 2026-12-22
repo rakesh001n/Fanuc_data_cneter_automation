@@ -29,29 +29,17 @@ Still pending runtime validation:
 
 ### Current Demo Test
 
-Build the workspace and launch the HDD demo without the Gazebo GUI first:
+Start the maintenance scene with the bay plugin enabled.
 
 ```bash
 source /opt/ros/humble/setup.bash
 source .amr_install/setup.bash
 colcon build
 source install/setup.bash
-ros2 launch datacenter_task_manager hdd_demo.launch.py gui:=false
+ros2 launch datacenter_amr_description maintenance_scene.launch.py hdd_demo:=true
 ```
 
-The launch should start `gzserver`, MoveIt, `vision` and `service_hdd`. The task initially reports `DETECT_BUTTON` while it waits for `/targets/button` and `/targets/hdd` messages. Monitor the task and bay states from another terminal:
-
-```bash
-source /opt/ros/humble/setup.bash
-source .amr_install/setup.bash
-source install/setup.bash
-ros2 topic echo /hdd_task/state
-ros2 topic echo /bay/state
-```
-
-The expected button/ejection sequence is `APPROACH_BUTTON`, `PRESS_BUTTON`, `RELEASE_BUTTON`, `WAIT_FOR_EJECTION`, followed by the bay state `LATCHED`, `PRESSED`, `EJECTED`. The temporary color-fiducial detector still supplies the HDD and button poses.
-
-If a previous launch is still running, stop it with `Ctrl+C` before starting another one. Otherwise Gazebo may report that `datacenter_amr` already exists or that controllers are already loaded. The MoveIt Octomap message about missing 3D sensor plugins is expected for this demo.
+The rack has no ArUco boards or colored detection stickers. Use [the run commands](RUN_COMMANDS.txt) to view RF-DETR detections and plan manually in MoveIt. The older automatic HDD launch relied on the colored stickers. Automatic servicing needs RGB-D target poses on `/targets/button` and `/targets/hdd` from the new detection pipeline.
 
 ## 1. Project Overview
 
