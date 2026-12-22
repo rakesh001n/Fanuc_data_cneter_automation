@@ -41,17 +41,32 @@ def test_server_row():
                 uri = mesh.findtext('geometry/mesh/uri')
                 assert Path(uri.removeprefix('file://')).is_file()
 
-        papers = [(link, visual) for link in model.findall('link')
-                  for visual in link.findall('visual')
-                  if visual.get('name').endswith('_paper')]
-        assert len(papers) == 24
-        assert len({link.get('name') for link, _ in papers}) == 24
-        for link, paper in papers:
-            assert '_hdd_btn_' in link.get('name')
-            tag_id = int(paper.get('name').split('_')[1])
-            assert tag_id not in tags
-            tags.add(tag_id)
+        check_hdd_markers(model, tags)
     assert tags == set(range(120))
+
+
+def check_hdd_markers(model, tags):
+    labels = [(link, visual) for link in model.findall('link')
+              for visual in link.findall('visual')
+              if visual.get('name', '').startswith('aruco_')]
+    assert len(labels) == 24
+    assert len({link.get('name') for link, _ in labels}) == 24
+    for link, label in labels:
+        assert '_Hdd_' in link.get('name')
+        x, y, z, roll, pitch, yaw = map(float, label.findtext('pose').split())
+        width, height = map(float, label.findtext('geometry/plane/size').split())
+        assert width == height == 0.0096
+        assert isclose(x - width / 2 - 0.0215, 0.010)
+        assert y == roll == pitch == yaw == 0
+        assert z == 0.0711
+        tag_id = int(label.get('name').split('_')[1])
+        assert tag_id not in tags
+        tags.add(tag_id)
+        script = label.find('material/script')
+        assert script.findtext('name') == f'Dell/HDDArUco_{tag_id}'
+        folder = Path(script.findtext('uri').removeprefix('file://'))
+        assert (folder / f'hdd_aruco_{tag_id}.png').is_file()
+        assert (folder / 'hdd_aruco.material').is_file()
 
 
 def test_selected_rack_instances_keep_original_row_positions():

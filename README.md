@@ -40,7 +40,7 @@ source install/setup.bash
 ros2 launch datacenter_amr_description maintenance_scene.launch.py hdd_demo:=true
 ```
 
-The rack has a small ArUco label on each HDD release button. Use [the run commands](RUN_COMMANDS.txt) to view RF-DETR detections and plan manually in MoveIt. The older automatic HDD launch relied on the colored stickers. Automatic servicing needs RGB-D target poses on `/targets/button` and `/targets/hdd` from the new detection pipeline.
+The rack has a small ArUco label beside each HDD release button. Use [the run commands](RUN_COMMANDS.txt) to view RF-DETR detections and plan manually in MoveIt. The older automatic HDD launch relied on the colored stickers. Automatic servicing needs RGB-D target poses on `/targets/button` and `/targets/hdd` from the new detection pipeline.
 
 Monitor the bay with `ros2 topic echo /bay/state` and the simulated button force with `ros2 topic echo /bay/press_force`. When `service_hdd` is running, `ros2 topic echo /hdd_task/state` shows task progress. The task waits in `DETECT_BUTTON` until the target poses are available.
 
@@ -109,7 +109,7 @@ The current implementation reports the measured release-button joint effort as t
 
 ### HDD button identification in Gazebo
 
-The center rack uses the supplied OpenCV `DICT_4X4_1000` patterns in order. The 9.6 mm labels include a white margin. For pose estimation, use the 7.68 mm black square as the marker size. The labels move with the buttons.
+The center rack uses the supplied OpenCV `DICT_4X4_1000` patterns in order. The 9.6 mm labels include a white margin. For pose estimation, use the 7.68 mm black square as the marker size. Each HDD carries its own PNG texture at the same height as the blue button. The gap from the button’s right edge to the label’s left edge is 10 mm (20.3 mm center to center).
 
 | Server unit | Button 1 through 6 |
 | --- | --- |
@@ -118,7 +118,7 @@ The center rack uses the supplied OpenCV `DICT_4X4_1000` patterns in order. The 
 | Slot 02 | 11, 10, 9, 8, 7, 6 |
 | Slot 03 | 5, 4, 3, 2, 1, 0 |
 
-Racks 1, 2, 4, and 5 use ascending IDs in blocks of 24 starting at 24, 48, 72, and 96. Move the wrist close enough to resolve the cells. The vision node's `target_slot` parameter selects the center rack button. For example, `slot_01_bay_1` selects ID 17. The node publishes the observed ID on `/targets/bay_marker_id`. The marker pose follows the moving button.
+Racks 1, 2, 4, and 5 use ascending IDs in blocks of 24 starting at 24, 48, 72, and 96. Move the wrist close enough to resolve the cells. The vision node's `target_slot` parameter selects the center rack button. For example, `slot_01_bay_1` selects ID 17. The node publishes the observed ID on `/targets/bay_marker_id`. The marker pose follows the HDD during ejection and stays fixed relative to the HDD when the button depresses.
 
 ### Wrist RGB-D camera
 
