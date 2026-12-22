@@ -36,7 +36,7 @@ source /opt/ros/humble/setup.bash
 source .amr_install/setup.bash
 colcon build
 source install/setup.bash
-ros2 launch datacenter_task_manager hdd_demo.launch.py gui:=false enable_rgbd:=true
+ros2 launch datacenter_task_manager hdd_demo.launch.py gui:=false
 ```
 
 The launch should start `gzserver`, MoveIt, `vision` and `service_hdd`. The task initially reports `DETECT_BUTTON` while it waits for `/targets/button` and `/targets/hdd` messages. Monitor the task and bay states from another terminal:
@@ -116,9 +116,9 @@ The Gazebo proof of concept includes a simulated button-force sensor. The bay pl
 
 The current implementation reports the measured release-button joint effort as the normal force estimate. During `PRESS_BUTTON`, the task manager requires fresh force feedback and stops if `max_press_force` is exceeded. The demo limit is 5.0 N and can be changed in `src/datacenter_task_manager/config/demo.yaml`. This is a simulation safety gate, not a calibrated physical force sensor; a real robot version should replace it with wrist force/torque or gripper force feedback while keeping the same task-manager safety interface.
 
-### Adding a custom RGB-D camera
+### Wrist RGB-D camera
 
-The built-in camera is off by default in the maintenance scene and HDD demo. Add your own camera and fixed mount in `src/datacenter_amr_description/urdf/amr_crx.urdf.xacro`. Give it a visual housing if you want to see it in Gazebo. The vision node needs aligned RGB and depth plus camera calibration and a TF path from the optical frame to `base_link`. Use `/bay/image_raw`, `/bay/depth/image_raw`, and `/bay/camera_info` for the existing vision node. Use `enable_rgbd:=true` to run the original camera.
+The AMR + CRX uses one RGB-D camera mounted to `tool0`. The camera publishes `/bay/image_raw`, `/bay/depth/image_raw`, and `/bay/camera_info`. Its optical frame is `wrist_camera_optical`. The mounting pose is defined in `src/datacenter_amr_description/urdf/amr_crx.urdf.xacro`. Gazebo launches the rack without ArUco boards.
 
 ### YOLO Detection Architecture
 
