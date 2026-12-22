@@ -314,7 +314,7 @@ The chassis and drive trays use UV-mapped COLLADA visuals with a shared [texture
 ### Phase 2 — Vision-Guided Control in Gazebo
 
 - [x] Build a shared Gazebo maintenance scene with the AMR and Dell server.
-- [x] Add an RGB-D camera and configure the `bay_camera` and `bay_optical` TF frames.
+- [x] Add an RGB-D camera and configure the `wrist_camera_link` and `wrist_camera_optical` TF frames.
 - [x] Configure MoveIt 2 arm planning for the CRX-3iA.
 - [x] Add the simplified bay guard and HDD collision object handling to the MoveIt planning scene.
 - [x] Implement color/depth component detection and pose estimation for the button and HDD.
