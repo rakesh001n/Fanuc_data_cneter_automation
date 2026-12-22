@@ -13,6 +13,10 @@
 # Local editor and workspace metadata
 /.vscode/
 /.workspace-backup.*/
+**/browse.vc.db*
+
+# Locally trained model checkpoints (keep weights out of Git)
+/src/datacenter_vision_control/datacenter_vision_control/models/
 
 # Generated archives and temporary validation artifacts
 /*.zip

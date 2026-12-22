@@ -1,0 +1,1800 @@
+material Dell/HDDArUco_0
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_0.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_1
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_1.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_2
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_2.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_3
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_3.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_4
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_4.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_5
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_5.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_6
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_6.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_7
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_7.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_8
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_8.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_9
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_9.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_10
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_10.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_11
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_11.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_12
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_12.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_13
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_13.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_14
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_14.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_15
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_15.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_16
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_16.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_17
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_17.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_18
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_18.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_19
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_19.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_20
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_20.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_21
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_21.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_22
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_22.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_23
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_23.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_24
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_24.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_25
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_25.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_26
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_26.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_27
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_27.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_28
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_28.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_29
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_29.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_30
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_30.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_31
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_31.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_32
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_32.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_33
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_33.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_34
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_34.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_35
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_35.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_36
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_36.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_37
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_37.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_38
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_38.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_39
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_39.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_40
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_40.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_41
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_41.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_42
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_42.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_43
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_43.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_44
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_44.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_45
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_45.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_46
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_46.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_47
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_47.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_48
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_48.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_49
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_49.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_50
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_50.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_51
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_51.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_52
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_52.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_53
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_53.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_54
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_54.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_55
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_55.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_56
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_56.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_57
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_57.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_58
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_58.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_59
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_59.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_60
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_60.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_61
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_61.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_62
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_62.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_63
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_63.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_64
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_64.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_65
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_65.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_66
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_66.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_67
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_67.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_68
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_68.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_69
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_69.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_70
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_70.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_71
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_71.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_72
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_72.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_73
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_73.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_74
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_74.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_75
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_75.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_76
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_76.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_77
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_77.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_78
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_78.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_79
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_79.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_80
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_80.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_81
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_81.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_82
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_82.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_83
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_83.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_84
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_84.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_85
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_85.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_86
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_86.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_87
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_87.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_88
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_88.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_89
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_89.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_90
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_90.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_91
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_91.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_92
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_92.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_93
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_93.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_94
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_94.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_95
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_95.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_96
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_96.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_97
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_97.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_98
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_98.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_99
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_99.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_100
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_100.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_101
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_101.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_102
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_102.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_103
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_103.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_104
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_104.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_105
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_105.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_106
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_106.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_107
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_107.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_108
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_108.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_109
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_109.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_110
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_110.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_111
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_111.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_112
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_112.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_113
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_113.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_114
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_114.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_115
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_115.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_116
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_116.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_117
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_117.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_118
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_118.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/HDDArUco_119
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture hdd_aruco_119.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
