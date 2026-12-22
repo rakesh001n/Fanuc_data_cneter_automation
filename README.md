@@ -2,7 +2,7 @@
 
 > Autonomous server maintenance using YOLO detection, RGB-D localization and scripted robotic manipulation.
 
-**Project status:** CRX-3iA mobile manipulator, shared AMR/server Gazebo scene, RGB-D perception, MoveIt arm planning, simulated HDD ejection, button-force feedback and ArUco bay references are available; reliable HDD extraction integration is next | **Framework:** ROS 2 Humble
+**Project status:** CRX-3iA mobile manipulator, shared AMR/server Gazebo scene, RGB-D perception, MoveIt arm planning, simulated HDD ejection, and button-force feedback are available; reliable HDD extraction integration is next | **Framework:** ROS 2 Humble
 
 ### Current Implementation Status
 
@@ -14,9 +14,7 @@ Completed so far:
 - HDD service state machine with button pressing and ejection states.
 - Simulated button force feedback on `/bay/press_force` using `geometry_msgs/msg/WrenchStamped`.
 - Button force-limit safety gate with a configurable 5.0 N demo limit.
-- Fixed ArUco bay references for `slot_01` bay 1 (ID 23) and bay 2 (ID 24).
-- Selected-bay ArUco detection and TF-transformed marker output.
-- Empty `datacenter_vision_control` ROS 2 package with YOLO-ready `train` and `test` image/label folders.
+- `datacenter_vision_control` publishes annotated RF-DETR images on `/bay/annotated` with `HDD` and `HDD_BTN` labels.
 
 Validated so far:
 
@@ -25,36 +23,25 @@ Validated so far:
 
 Still pending runtime validation:
 
-- ArUco visibility and pose accuracy in Gazebo.
 - Force-limit abort behavior during a live press.
 - Fresh post-ejection HDD detection, grasp, extraction and placement.
 - YOLO model training and integration.
 
 ### Current Demo Test
 
-Build the workspace and launch the HDD demo without the Gazebo GUI first:
+Start the maintenance scene with the bay plugin enabled.
 
 ```bash
 source /opt/ros/humble/setup.bash
 source .amr_install/setup.bash
 colcon build
 source install/setup.bash
-ros2 launch datacenter_task_manager hdd_demo.launch.py gui:=false
+ros2 launch datacenter_amr_description maintenance_scene.launch.py hdd_demo:=true
 ```
 
-The launch should start `gzserver`, MoveIt, `vision` and `service_hdd`. The task initially reports `DETECT_BUTTON` while it waits for `/targets/button` and `/targets/hdd` messages. Monitor the task and bay states from another terminal:
+The rack has no ArUco boards or colored detection stickers. Use [the run commands](RUN_COMMANDS.txt) to view RF-DETR detections and plan manually in MoveIt. The older automatic HDD launch relied on the colored stickers. Automatic servicing needs RGB-D target poses on `/targets/button` and `/targets/hdd` from the new detection pipeline.
 
-```bash
-source /opt/ros/humble/setup.bash
-source .amr_install/setup.bash
-source install/setup.bash
-ros2 topic echo /hdd_task/state
-ros2 topic echo /bay/state
-```
-
-The expected button/ejection sequence is `APPROACH_BUTTON`, `PRESS_BUTTON`, `RELEASE_BUTTON`, `WAIT_FOR_EJECTION`, followed by the bay state `LATCHED`, `PRESSED`, `EJECTED`. The temporary color-fiducial detector still supplies the HDD and button poses; ArUco identifies the selected bay but does not replace those target detections yet.
-
-If a previous launch is still running, stop it with `Ctrl+C` before starting another one. Otherwise Gazebo may report that `datacenter_amr` already exists or that controllers are already loaded. The MoveIt Octomap message about missing 3D sensor plugins is expected for this demo. OpenCV ArUco detection supports both the older ROS OpenCV API and the newer `DetectorParameters` API.
+Monitor the bay with `ros2 topic echo /bay/state` and the simulated button force with `ros2 topic echo /bay/press_force`. When `service_hdd` is running, `ros2 topic echo /hdd_task/state` shows task progress. The task waits in `DETECT_BUTTON` until the target poses are available.
 
 ## 1. Project Overview
 
@@ -119,22 +106,9 @@ The Gazebo proof of concept includes a simulated button-force sensor. The bay pl
 
 The current implementation reports the measured release-button joint effort as the normal force estimate. During `PRESS_BUTTON`, the task manager requires fresh force feedback and stops if `max_press_force` is exceeded. The demo limit is 5.0 N and can be changed in `src/datacenter_task_manager/config/demo.yaml`. This is a simulation safety gate, not a calibrated physical force sensor; a real robot version should replace it with wrist force/torque or gripper force feedback while keeping the same task-manager safety interface.
 
-### ArUco Bay References
+### Wrist RGB-D camera
 
-The maintenance scene includes two fixed `DICT_4X4_1000` ArUco references on `slot_01`:
-
-| Bay | Marker ID | Target slot value |
-|---|---:|---|
-| 1 | 23 | `slot_01_bay_1` |
-| 2 | 24 | `slot_01_bay_2` |
-
-The RGB-D vision node detects the selected marker and publishes its TF-transformed pose on `/targets/bay_marker`, with the ID on `/targets/bay_marker_id`. Select the bay when launching the integrated demo:
-
-```bash
-ros2 launch datacenter_task_manager hdd_demo.launch.py target_slot:=slot_01_bay_2
-```
-
-The marker is a fixed bay reference, not an HDD pose. YOLO/RGB-D detection remains responsible for locating the movable HDD and release button relative to that reference.
+The AMR + CRX uses one RGB-D camera mounted to `tool0`. The camera publishes `/bay/image_raw`, `/bay/depth/image_raw`, and `/bay/camera_info`. Its optical frame is `wrist_camera_optical`. The mounting pose is defined in `src/datacenter_amr_description/urdf/amr_crx.urdf.xacro`. Gazebo launches the rack without ArUco boards.
 
 ### YOLO Detection Architecture
 
@@ -330,7 +304,7 @@ The chassis and drive trays use UV-mapped COLLADA visuals with a shared [texture
 ### Phase 2 — Vision-Guided Control in Gazebo
 
 - [x] Build a shared Gazebo maintenance scene with the AMR and Dell server.
-- [x] Add an RGB-D camera and configure the `bay_camera` and `bay_optical` TF frames.
+- [x] Add an RGB-D camera and configure the `wrist_camera_link` and `wrist_camera_optical` TF frames.
 - [x] Configure MoveIt 2 arm planning for the CRX-3iA.
 - [x] Add the simplified bay guard and HDD collision object handling to the MoveIt planning scene.
 - [x] Implement color/depth component detection and pose estimation for the button and HDD.

@@ -10,7 +10,7 @@ from moveit_configs_utils import MoveItConfigsBuilder
 def generate_launch_description():
     amr = get_package_share_path('datacenter_amr_description')
     moveit = (MoveItConfigsBuilder('datacenter_amr_crx3ia', package_name='datacenter_moveit_config')
-              .robot_description(file_path=str(amr/'urdf/amr_crx.urdf.xacro'), mappings={'enable_rgbd':'true'})
+              .robot_description(file_path=str(amr/'urdf/amr_crx.urdf.xacro'))
               .planning_pipelines(pipelines=['ompl']).to_moveit_configs())
     clock = {'use_sim_time':True}
     return LaunchDescription([

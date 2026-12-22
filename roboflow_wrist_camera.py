@@ -9,8 +9,6 @@ import os
 import threading
 from typing import Any
 
-from matplotlib.pylab import rint
-
 import rclpy
 from cv_bridge import CvBridge, CvBridgeError
 from inference_sdk import InferenceConfiguration, InferenceHTTPClient
@@ -143,7 +141,12 @@ def main() -> int:
             keys = sorted(str(key) for key in data)
             print(f"Workflow response frame={frame_id} output_keys={keys}")
             print(f"  {output_name}: {compact_summary(data[output_name])}")
-            detections = data["predictions"].get("predictions", [])
+            detections = data[output_name]
+            if isinstance(detections, dict):
+                detections = detections.get("predictions")
+            if not isinstance(detections, list) or not all(isinstance(item, dict) for item in detections):
+                missing_outputs += 1
+                return
             print(f"Detections: {len(detections)}")
             for item in detections:
                 print(

@@ -1,8 +1,6 @@
 <?xml version="1.0"?>
 <robot name="datacenter_amr_crx3ia" xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:arg name="control_mode" default="description"/>
-  <xacro:arg name="enable_rgbd" default="false"/>
-  <xacro:include filename="rgbd.xacro"/>
   <xacro:arg name="chassis_length" default="0.60"/>
   <xacro:arg name="chassis_width" default="0.60"/>
   <xacro:arg name="chassis_height" default="0.15"/>
@@ -89,7 +87,6 @@
   </xacro:macro>
 
   <link name="base_footprint"/>
-  <xacro:if value="$(arg enable_rgbd)"><xacro:bay_camera/></xacro:if>
   <xacro:box_link name="base_link" x="${length}" y="${width}" z="${height}" mass="75.0" material="amr_blue"/>
   <xacro:fixed name="base_footprint_joint" parent="base_footprint" child="base_link" xyz="0 0 ${base_z}"/>
   <xacro:drive_wheel side="left" sign="1"/>
@@ -115,8 +112,7 @@
   <xacro:if value="${mode == 'gazebo'}">
     <xacro:datacenter_gazebo_control/>
   </xacro:if>
-    <xacro:wrist_rgbd parent="tool0"
+  <xacro:wrist_rgbd parent="tool0"
                    xyz="0.06 0 0.03"
                    rpy="0 ${-pi/2} 0"/>
 </robot>
-
