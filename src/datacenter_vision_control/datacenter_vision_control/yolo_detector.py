@@ -57,6 +57,11 @@ def annotate(frame, header, predictions, threshold):
         color = CLASS_COLORS.get(label, (0, 255, 0))
         cv2.rectangle(frame, (int(left), int(top)),
                       (math.ceil(right) - 1, math.ceil(bottom) - 1), color, 2)
+        center = (round(x), round(y))
+        cv2.circle(frame, center, 5, color, -1)
+        cv2.putText(frame, f'({center[0]}, {center[1]})',
+                    (center[0] + 7, center[1] - 7),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 1, cv2.LINE_AA)
         cv2.putText(frame, f'{label} {score:.0%}', (int(left), max(16, int(top) - 4)),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 1, cv2.LINE_AA)
     cv2.putText(frame, f'Detections: {count}', (8, height - 10),

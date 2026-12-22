@@ -114,5 +114,5 @@
   </xacro:if>
   <xacro:wrist_rgbd parent="tool0"
                    xyz="0.06 0 0.03"
-                   rpy="0 ${-pi/2} 0"/>
+                   rpy="0 0 0"/>
 </robot>

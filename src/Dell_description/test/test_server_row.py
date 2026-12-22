@@ -12,6 +12,7 @@ def test_server_row():
     """All five complete racks must have separate world poses."""
     world = build_world(Path(__file__).resolve().parents[1])
     models = {m.get('name'): m for m in world.findall('world/model')}
+    tags = set()
     for i, x in enumerate((-1.7, -0.85, 0, 0.85, 1.7), start=1):
         model = models[f'dell_server_{i}']
         assert model.findtext('static', 'false') == 'false'
@@ -33,11 +34,24 @@ def test_server_row():
             assert float(link.findtext('inertial/mass')) > 0
         assert list(map(float, model.findtext('pose').split())) == [x, 0, 0, 0, 0, 0]
         for kind in ('visual', 'collision'):
-            parts = model.findall(f'link/{kind}')
+            parts = [part for part in model.findall(f'link/{kind}')
+                     if part.find('geometry/mesh') is not None]
             assert len(parts) == len({part.get('name') for part in parts}) == 104
             for mesh in parts:
                 uri = mesh.findtext('geometry/mesh/uri')
                 assert Path(uri.removeprefix('file://')).is_file()
+
+        papers = [(link, visual) for link in model.findall('link')
+                  for visual in link.findall('visual')
+                  if visual.get('name').endswith('_paper')]
+        assert len(papers) == 24
+        assert len({link.get('name') for link, _ in papers}) == 24
+        for link, paper in papers:
+            assert '_hdd_btn_' in link.get('name')
+            tag_id = int(paper.get('name').split('_')[1])
+            assert tag_id not in tags
+            tags.add(tag_id)
+    assert tags == set(range(120))
 
 
 def test_selected_rack_instances_keep_original_row_positions():
@@ -67,6 +81,8 @@ def test_panel_finishes():
         mapped = Counter()
         for visual in model.findall('link/visual'):
             uri = visual.findtext('geometry/mesh/uri')
+            if uri is None:
+                continue
             name = Path(uri).stem
             emission = visual.findtext('material/emissive')
             if emission:

@@ -8,6 +8,7 @@ from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from rclpy.time import Time
 from cv_bridge import CvBridge
+from Dell_description.button_markers import CELL, marker_id
 from geometry_msgs.msg import PoseStamped
 from std_msgs.msg import Int32
 from sensor_msgs.msg import Image, CameraInfo
@@ -43,9 +44,13 @@ class Vision(Node):
         super().__init__('bay_vision'); self.bridge=CvBridge(); self.tf=Buffer(); self.listener=TransformListener(self.tf,self)
         self.frame=self.declare_parameter('planning_frame','base_link').value
         self.target_slot=self.declare_parameter('target_slot','slot_01_bay_1').value
-        self.marker_size=float(self.declare_parameter('aruco_marker_size_m',0.048).value)
-        self.marker_ids={'slot_01_bay_1':23,'slot_01_bay_2':24,
-                         'slot_01_hdd_1':23,'slot_01_hdd_2':24}
+        self.marker_size=float(self.declare_parameter('aruco_marker_size_m',6*CELL).value)
+        self.marker_ids = {
+            f'{prefix}_{kind}_{button}': marker_id(3, unit, button)
+            for unit, prefix in enumerate(('rack', 'slot_01', 'slot_02', 'slot_03'))
+            for kind in ('bay', 'hdd')
+            for button in range(1, 7)
+        }
         self.pubs={key:self.create_publisher(PoseStamped,'/targets/'+key,5) for key in ('button','hdd')}
         self.marker_pub=self.create_publisher(PoseStamped,'/targets/bay_marker',5)
         self.marker_id_pub=self.create_publisher(Int32,'/targets/bay_marker_id',5)

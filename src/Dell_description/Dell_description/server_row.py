@@ -8,6 +8,8 @@ from xml.etree import ElementTree as ET
 
 from ament_index_python.packages import get_package_share_directory
 
+from Dell_description.button_markers import add_button_markers
+
 
 def build_world(dell_share, *, closeup=False, rack_indices=range(1, 6)):
     world = ET.parse(dell_share / 'worlds' / 'server_row.world')
@@ -43,6 +45,7 @@ def build_world(dell_share, *, closeup=False, rack_indices=range(1, 6)):
         if i not in range(1, 6):
             raise ValueError(f'Rack index must be between 1 and 5, got {i}')
         instance = deepcopy(rack)
+        add_button_markers(instance, i)
         instance.set('name', f'dell_server_{i}')
         ET.SubElement(instance, 'pose').text = f'{(i - 3) * .85:.2f} 0 0 0 0 0'
         world.find('world').append(instance)
