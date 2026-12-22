@@ -27,7 +27,7 @@ WORKFLOW = (
 )
 IMAGE_INPUT = "image"
 IMAGE_TOPIC = "/bay/image_raw"
-RESPONSE_TIMEOUT_SECONDS = 30.0
+RESPONSE_TIMEOUT_SECONDS = 90.0
 
 
 def compact_summary(value: Any) -> str:
@@ -141,6 +141,19 @@ def main() -> int:
             keys = sorted(str(key) for key in data)
             print(f"Workflow response frame={frame_id} output_keys={keys}")
             print(f"  {output_name}: {compact_summary(data[output_name])}")
+            detections = data[output_name]
+            if isinstance(detections, dict):
+                detections = detections.get("predictions")
+            if not isinstance(detections, list) or not all(isinstance(item, dict) for item in detections):
+                missing_outputs += 1
+                return
+            print(f"Detections: {len(detections)}")
+            for item in detections:
+                print(
+                    f"{item.get('class')} confidence={item.get('confidence')} "
+                    f"center=({item.get('x')}, {item.get('y')}) "
+                    f"size=({item.get('width')}, {item.get('height')})"
+                )
             response_seen.set()
             stopping.set()
             session.close()

@@ -1,8 +1,8 @@
 # Future Data Center — Vision-Guided Maintenance Robot
 
-> Autonomous server maintenance using YOLO detection, RGB-D localization and scripted robotic manipulation.
+> Server maintenance in Gazebo with a wrist RGB-D camera, RF-DETR detection and MoveIt arm planning.
 
-**Project status:** CRX-3iA mobile manipulator, shared AMR/server Gazebo scene, RGB-D perception, MoveIt arm planning, simulated HDD ejection, and button-force feedback are available; reliable HDD extraction integration is next | **Framework:** ROS 2 Humble
+**Project status:** Live 2D detection works on the CRX-3iA wrist camera. The next step is to combine detections with depth and publish 3D targets in `base_link`. **Framework:** ROS 2 Humble.
 
 ### Current Implementation Status
 
@@ -14,18 +14,19 @@ Completed so far:
 - HDD service state machine with button pressing and ejection states.
 - Simulated button force feedback on `/bay/press_force` using `geometry_msgs/msg/WrenchStamped`.
 - Button force-limit safety gate with a configurable 5.0 N demo limit.
-- Empty `datacenter_vision_control` ROS 2 package with YOLO-ready `train` and `test` image/label folders.
+- `datacenter_vision_control` publishes annotated RF-DETR images on `/bay/annotated` with `HDD` and `HDD_BTN` labels.
 
 Validated so far:
 
 - `datacenter_amr_description`, `datacenter_task_manager` and `datacenter_vision_control` build successfully with `colcon`.
 - The earlier demo validation reached button press, release and ejection states.
+- The live Gazebo wrist-camera test showed **six or more detections in a frame**. This count includes both drives and buttons. It varies with the camera pose.
 
 Still pending runtime validation:
 
 - Force-limit abort behavior during a live press.
 - Fresh post-ejection HDD detection, grasp, extraction and placement.
-- YOLO model training and integration.
+- Detection accuracy on held-out rack slots and camera poses.
 
 ### Current Demo Test
 
@@ -41,13 +42,15 @@ ros2 launch datacenter_amr_description maintenance_scene.launch.py hdd_demo:=tru
 
 The rack has no ArUco boards or colored detection stickers. Use [the run commands](RUN_COMMANDS.txt) to view RF-DETR detections and plan manually in MoveIt. The older automatic HDD launch relied on the colored stickers. Automatic servicing needs RGB-D target poses on `/targets/button` and `/targets/hdd` from the new detection pipeline.
 
+Monitor the bay with `ros2 topic echo /bay/state` and the simulated button force with `ros2 topic echo /bay/press_force`. When `service_hdd` is running, `ros2 topic echo /hdd_task/state` shows task progress. The task waits in `DETECT_BUTTON` until the target poses are available.
+
 ## 1. Project Overview
 
 Future Data Center is a robotics research and development project exploring the use of Physical AI to automate hardware maintenance inside data centers. The objective is to develop a robotic system capable of perceiving server components, understanding their spatial configuration, and autonomously performing removal and insertion tasks.
 
 The prototype uses a FANUC CRX-3iA collaborative arm fixed to the deck of a differential-drive autonomous mobile robot (AMR). A generic parallel gripper is mounted on the arm's flange. The custom Dell PowerEdge R260 server model is available as a separate description package; integrating it with the mobile manipulator for HDD servicing is the next simulation milestone.
 
-The project uses one primary manipulation architecture: YOLO-based visual detection followed by RGB-D pose estimation, TF2 transformation, MoveIt planning and a feedback-driven task state machine. This keeps the system inspectable and makes it possible to measure exactly which stage failed.
+The planned pipeline connects RF-DETR detections to RGB-D pose estimation, TF2 transformation, MoveIt planning and a feedback-driven task state machine.
 
 ## 2. Project Objectives
 
@@ -55,7 +58,7 @@ The project uses one primary manipulation architecture: YOLO-based visual detect
 - Integrate a FANUC CRX robot, gripper and RGB/RGB-D perception system.
 - Detect and localize server components in real time.
 - Implement autonomous component removal and insertion using vision-guided control.
-- Train and validate a YOLO detector for HDDs, release buttons and server status lights.
+- Validate HDD and release-button detection across rack slots and extend it to server status lights.
 - Evaluate RGB-D detection and manipulation in Gazebo, then transfer the detector to real camera data when available.
 - Measure task success, execution time, detection confidence, pose error and recovery behavior.
 - Establish a modular architecture suitable for future sim-to-real deployment.
@@ -92,7 +95,7 @@ flowchart TD
 
 The perception system identifies the target and estimates its pose relative to the robot. A task state machine defines the manipulation sequence, while MoveIt 2 plans collision-aware approach and retreat motions. Cartesian or compliant control handles contact-sensitive operations where appropriate. Feedback verifies progress and triggers recovery when necessary.
 
-The detector and controller are deliberately separate. YOLO only answers “what and where in the image?”; depth and TF2 estimate the 3D target pose; the task manager decides “what action is safe next?”
+RF-DETR identifies components in the image. Depth and TF2 are needed to locate them in 3D before the task manager can request motion.
 
 ### Button Force Feedback
 
@@ -108,11 +111,15 @@ The current implementation reports the measured release-button joint effort as t
 
 The AMR + CRX uses one RGB-D camera mounted to `tool0`. The camera publishes `/bay/image_raw`, `/bay/depth/image_raw`, and `/bay/camera_info`. Its optical frame is `wrist_camera_optical`. The mounting pose is defined in `src/datacenter_amr_description/urdf/amr_crx.urdf.xacro`. Gazebo launches the rack without ArUco boards.
 
-### YOLO Detection Architecture
+### RF-DETR Detection and Planned Depth Integration
+
+Follow [RUN_COMMANDS.txt](RUN_COMMANDS.txt) to launch the scene, MoveIt and the viewer. Local inference requires a Python environment with `rfdetr` and the project's `weights.pt` checkpoint. Set `RFDETR_WEIGHTS` to its path. The checkpoint is stored separately from Git. No API key is required for local inference.
+
+The detector reads `/bay/image_raw`. View `/bay/annotated` in the separate viewer or an RViz **Image** display. Blue boxes mark `HDD` and lime boxes mark `HDD_BTN`. With `vision_msgs` installed, the node also publishes timestamped 2D boxes on `/detections`.
 
 ```mermaid
 flowchart TD
-    A[RGB-D Camera] --> B[YOLO Detector]
+    A[RGB-D Camera] --> B[RF-DETR Medium]
     A --> C[Depth Image]
     B --> D[2D Boxes and Class Confidence]
     C --> E[Median Depth in Each Box]
@@ -126,7 +133,7 @@ flowchart TD
     K --> I
 ```
 
-The first detector classes are `hdd`, `hdd_btn`, `status_power`, `status_health` and `status_fault`. Status-light classes may be expanded after the first dataset review. A detection is usable only when its confidence, depth validity, frame transform and age checks pass.
+The current model has two classes. Status lights are planned for verification only. A detection is usable for motion only when its confidence, depth validity, frame transform and age checks pass.
 
 ## 5. Simulation Environments
 
@@ -136,7 +143,7 @@ The first detector classes are `hdd`, `hdd_btn`, `status_power`, `status_health`
 | Robot description | URDF/Xacro, converted to simulation-compatible SDF where needed | URDF import and USD articulation |
 | ROS 2 interface | Gazebo Classic with `gazebo_ros2_control` in the current prototype | ROS 2 bridge and articulation control (planned) |
 | Perception | Simulated RGB/RGB-D sensors | RTX-based simulated cameras |
-| YOLO training | External Python workflow using labeled RGB images | Optional domain-randomized images and validation |
+| RF-DETR training | Roboflow with labeled RGB images | Optional domain-randomized images and validation |
 | Domain randomization | Custom scene and sensor variations | USD scene and Replicator-based variations |
 
 Both simulators will expose a common observation and action interface where practical. Simulator-specific adapters will handle sensors, joint commands, reset behavior and physics configuration. A policy trained in one simulator is not assumed to transfer directly to the other without validation or adaptation.
@@ -154,7 +161,7 @@ Both simulators will expose a common observation and action interface where prac
 | Simulation | Gazebo, NVIDIA Isaac Sim |
 | Motion planning | MoveIt 2 |
 | Robot control | ros2_control or simulator-specific articulation adapter |
-| Perception | YOLO detector, RGB-D processing, OpenCV and TF2 |
+| Perception | RF-DETR Medium, RGB-D processing, OpenCV and TF2 |
 | Detector runtime | Ultralytics or ONNX Runtime wrapper, to be selected during Task 2 |
 | Data collection | rosbag2, extracted RGB frames and YOLO labels |
 | Programming | Python, C++ where required |
@@ -177,7 +184,7 @@ The simulation asset should include:
 
 The model is a functional simulation approximation, not a manufacturer-certified digital twin.
 
-## 8. YOLO Dataset and Training Pipeline
+## 8. Detection Dataset and Training Pipeline
 
 The first dataset is a detection dataset, not an action-policy dataset. Each labeled RGB frame should contain the visible server components needed by the task manager.
 
@@ -192,9 +199,9 @@ The first dataset is a detection dataset, not an action-policy dataset. Each lab
 Training and integration workflow:
 
 1. Capture RGB-D frames with varied rack slots, camera poses, lighting and ejection positions.
-2. Label the five initial detector classes and review small/occluded examples.
+2. Label `HDD` and `HDD_BTN` and review small or occluded examples.
 3. Split by scene and pose, not only by adjacent frames from the same run.
-4. Train a small YOLO model and save the model, class map and preprocessing settings.
+4. Train RF-DETR Medium and save the model, class map and preprocessing settings.
 5. Validate precision, recall, confidence calibration and missed-target behavior.
 6. Wrap inference in a ROS 2 node that publishes detections with image timestamps.
 7. Fuse each valid box with median depth and transform the target into `base_link`.
@@ -313,9 +320,9 @@ The chassis and drive trays use UV-mapped COLLADA visuals with a shared [texture
 
 ### Phase 2 Current Status
 
-The integrated demonstration starts Gazebo, the CRX-3iA controllers, MoveIt 2, the RGB-D camera, the temporary color/depth vision node and the HDD task manager. Vision publishes `/targets/button` and `/targets/hdd` as `geometry_msgs/msg/PoseStamped` messages in `base_link`. A recent run reached `PRESSED`, `RELEASE_BUTTON`, `EJECTED` and `DETECT_HDD`.
+The earlier color-based demonstration reached `PRESSED`, `RELEASE_BUTTON`, `EJECTED` and `DETECT_HDD`. Those results predate removal of the colored stickers.
 
-The current blocker is post-ejection HDD localization: the RGB-D camera continues publishing, but the temporary detector does not produce a fresh HDD target after the carrier moves. The next implementation is the YOLO detector described in `docs/yolo_vision_architecture.md`. Do not mark the complete manipulation sequence as passed until the following states are observed in order:
+The current detector provides 2D boxes. The task needs fresh `geometry_msgs/msg/PoseStamped` targets in `base_link`, including after ejection. Validate the complete manipulation sequence in this order:
 
 ```text
 LATCHED -> PRESSED -> EJECTING -> EJECTED -> GRASPED -> PLACED
@@ -323,9 +330,9 @@ LATCHED -> PRESSED -> EJECTING -> EJECTED -> GRASPED -> PLACED
 
 The next validation sequence is:
 
-1. Replace the temporary color detector with YOLO `hdd` and `hdd_btn` detections.
+1. Fuse `HDD` and `HDD_BTN` detections with depth and publish `/targets/hdd` and `/targets/button`.
 2. Confirm `/bay/joints` shows button displacement and `/bay/state` reaches `EJECTED` after approximately 100 mm carrier travel.
-3. Confirm YOLO plus depth produces a fresh ejected-HDD pose in `base_link`.
+3. Confirm the ejected HDD has a fresh pose in `base_link`.
 4. Confirm status-light detections are published for verification only.
 5. Confirm the simplified grasp assist detaches the HDD only when both fingers are in the grasp region.
 6. Confirm extraction, placement, release and `PLACED` state.
@@ -398,19 +405,9 @@ Add a short table to the README with the parameter values tested, whether `PRESS
 
 For help with any task, first include the command output and the small code section you changed. The goal is to understand each ROS 2 concept rather than complete every task quickly.
 
-#### Task 7 — Create the YOLO class map
+#### Task 7 — Map the trained classes (completed)
 
-Create `perception/classes.txt` with one class per line, in this order:
-
-```text
-hdd
-hdd_btn
-status_power
-status_health
-status_fault
-```
-
-The class names are part of the model interface. Do not rename them casually after labeling images.
+`CLASS_NAMES` in [the detector](src/datacenter_vision_control/datacenter_vision_control/yolo_detector.py) maps ID 1 to `HDD` and ID 2 to `HDD_BTN`.
 
 #### Task 8 — Capture and review training frames
 
@@ -418,24 +415,24 @@ Record RGB frames while changing the rack slot, AMR position, camera view and li
 
 For each frame, record the scene condition in a small CSV or README table. The first dataset should include positive examples and hard negatives where no target is present.
 
-#### Task 9 — Label and train a small detector
+#### Task 9 — Train RF-DETR Medium (completed)
 
-Use a YOLO labeling tool to draw boxes around the five classes. Split by scene or pose, not by neighboring frames from one run. Train a small model first and record precision, recall, confidence threshold and inference time.
+The two-class Roboflow checkpoint runs locally. Measure precision, recall and latency on held-out scenes before using detections for control.
 
-The model is not ready for robot control until it detects `hdd` and `hdd_btn` on a held-out rack slot.
+#### Task 10 — Build the ROS 2 detector wrapper (completed)
 
-#### Task 10 — Build the ROS 2 detector wrapper
+`bay_yolo_detector` publishes the annotated image with the source frame timestamp. The detector runs independently of the motion controller.
 
-Create `datacenter_task_manager/datacenter_task_manager/yolo_detector.py`. Subscribe to `/bay/image_raw`, run the model, and publish detections with class name, confidence and bounding box. Start with logging only; do not command the robot from this node.
+### Phase 3 — RGB-D Control in Gazebo
 
-After the 2D detector works, add depth fusion and reuse the existing target pose topics. Keep YOLO, pose estimation and task execution as separate steps so each one can be tested independently.
-
-### Phase 3 — YOLO RGB-D Control in Gazebo
+- [x] Mount the wrist RGB-D camera on `tool0` and correct its orientation.
+- [x] Remove ArUco boards and colored stickers while retaining the HDD bay plugin.
+- [x] Use Gazebo simulation time by default in MoveIt, RViz and the detector launch.
+- [x] Train RF-DETR Medium for `HDD` and `HDD_BTN` and run local inference.
+- [x] Verify live bounding boxes, labels, confidence scores and detection count.
 
 - [ ] Record RGB-D frames from varied rack slots, camera poses and lighting conditions.
-- [ ] Label `hdd`, `hdd_btn`, `status_power`, `status_health` and `status_fault`.
-- [ ] Train a small YOLO detector and validate it on held-out slots.
-- [ ] Implement a ROS 2 YOLO detection node with confidence parameters.
+- [ ] Label status lights and validate the detector on held-out slots.
 - [ ] Fuse detections with depth and publish timestamped target poses.
 - [ ] Add status-light verification without allowing lights to trigger arm motion.
 - [ ] Replace the temporary color detector in the integrated launch.
@@ -443,7 +440,7 @@ After the 2D detector works, add depth fusion and reuse the existing target pose
 
 ### Phase 4 — Robustness and Real-Camera Validation
 
-- [ ] Evaluate YOLO under lighting, pose, occlusion and depth-noise variations.
+- [ ] Evaluate RF-DETR under lighting, pose, occlusion and depth-noise variations.
 - [ ] Add hard-negative frames for false HDD, button and status-light detections.
 - [ ] Test the detector with recorded real RGB-D images when available.
 - [ ] Compare Ultralytics and ONNX Runtime inference if runtime latency requires it.
@@ -477,7 +474,7 @@ Use comparable test conditions for both methods. Report simulator-specific resul
 | Week | Target |
 |---|---|
 | 1 | Shared simulation foundation and RGB-D vision-guided HDD baseline in Gazebo |
-| 2 | YOLO dataset, detector training and RGB-D task integration |
+| 2 | Detection dataset, RF-DETR training and RGB-D task integration |
 | 3 | Robustness testing and real-camera validation |
 
 The three-week schedule is an initial target, not a progress report. HDD manipulation takes priority over cable and RAM servicing and autonomous navigation.
@@ -496,4 +493,4 @@ The long-term objective is an autonomous mobile manipulation system capable of n
 
 ## 15. Project Status and Limitations
 
-The Dell server and mobile manipulator can be displayed separately in RViz. The mobile manipulator has passed basic simulation smoke tests; button press/release and carrier ejection have been observed, while YOLO-based localization, HDD grasping, extraction and insertion remain unverified. No physical deployment results are available yet.
+Live 2D detection has been demonstrated in Gazebo. Depth-based localization, HDD grasping, extraction and insertion using RF-DETR remain unverified. No physical deployment results are available yet.

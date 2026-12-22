@@ -137,7 +137,7 @@ def generate_launch_description():
         DeclareLaunchArgument('rviz', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('rack_index', default_value='3', choices=['1', '2', '3', '4', '5']),
         DeclareLaunchArgument('amr_x', default_value='0.0'),
-        DeclareLaunchArgument('amr_y', default_value='-0.55'),
+        DeclareLaunchArgument('amr_y', default_value='-0.85'),
         DeclareLaunchArgument('amr_yaw', default_value='1.57079632679'),
         OpaqueFunction(function=launch_setup),
     ])
