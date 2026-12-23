@@ -14,6 +14,7 @@ setup(
     install_requires=['setuptools', 'inference-sdk'],
     entry_points={'console_scripts': [
         'bay_yolo_detector = datacenter_vision_control.yolo_detector:main',
+        'vision_coord = datacenter_vision_control.vision_coord_runner:main',
     ]},
     zip_safe=True,
 )

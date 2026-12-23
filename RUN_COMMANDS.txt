@@ -1,15 +1,20 @@
-# Gazebo + MoveIt + local RF-DETR detection (ROS 2 Humble)
+# Gazebo + MoveIt + local RF-DETR / ArUco bay detection (ROS 2 Humble)
 # Run each numbered block in a separate Bash terminal, in order.
-# Leave the previous terminals running. No Roboflow API key is needed.
+# No Roboflow API key is needed. Set bay_id to an ArUco ID from 0 to 23.
 
-# TERMINAL 1 - Gazebo maintenance scene and wrist camera
+# TERMINAL 1 - Gazebo, wrist camera, and one local RF-DETR detector
 cd ~/Datacenter_ws
 source /opt/ros/humble/setup.bash
 source .amr_install/setup.bash
 source install/setup.bash
-ros2 launch datacenter_amr_description maintenance_scene.launch.py hdd_demo:=true gui:=true rviz:=false
+source ~/.venv-bay-rfdetr/bin/activate
+export RFDETR_WEIGHTS="$PWD/src/datacenter_vision_control/datacenter_vision_control/models/weights.pt"
+test -f "$RFDETR_WEIGHTS" || { echo "RF-DETR weights not found: $RFDETR_WEIGHTS"; exit 1; }
+ros2 launch datacenter_amr_description maintenance_scene.launch.py \
+  hdd_demo:=true gui:=true rviz:=false bay_id:=3
 
 # Wait for the robot and controllers to load. Make sure Gazebo is unpaused.
+# Change bay_id:=3 to any marker ID from 0 through 23.
 
 # TERMINAL 2 - MoveIt motion planning server
 cd ~/Datacenter_ws
@@ -25,27 +30,40 @@ source .amr_install/setup.bash
 source install/setup.bash
 ros2 launch datacenter_moveit_config moveit_rviz.launch.py
 
-# TERMINAL 4 - Local RF-DETR Medium detector and separate image viewer
+# TERMINAL 4 - View annotated camera image (does not start a second detector)
 cd ~/Datacenter_ws
 source /opt/ros/humble/setup.bash
 source .amr_install/setup.bash
 source install/setup.bash
-source ~/.venv-bay-rfdetr/bin/activate
-export RFDETR_WEIGHTS="$PWD/src/datacenter_vision_control/datacenter_vision_control/models/weights.pt"
-ros2 launch datacenter_vision_control detection_view.launch.py
+ros2 run rqt_image_view rqt_image_view /bay/annotated
 
 # Viewer: select /bay/annotated if needed. Blue = HDD, lime = HDD_BTN.
 # RViz: Add > Image > Topic > /bay/annotated. Use /bay/image_raw for the raw view.
+# /hdd_btn_center is a PointStamped: x=u and y=v in pixels, z unused,
+# stamped at RGB capture. /hdd_bay_center retains the [u, v] array.
+# ros2 param get /bay_yolo_detector bay_id
 # In MotionPlanning, set a goal, click Plan, review the path, then Execute in Gazebo.
-# Do not also launch demo.launch.py or hdd_demo.launch.py with these terminals.
+# Do not also launch detection_view.launch.py; maintenance_scene already starts the detector.
 
-# TERMINAL 5 (optional) - Check controllers and image rates
+# TERMINAL 5 - Locate the button in the CRX arm base frame
+# Keep the wrist stationary during observation: RGB and depth are not time-matched.
 cd ~/Datacenter_ws
 source /opt/ros/humble/setup.bash
 source .amr_install/setup.bash
 source install/setup.bash
+ros2 run datacenter_vision_control vision_coord --ros-args -p use_sim_time:=true
+
+# TERMINAL 6 (optional) - Verify the vision pipeline, controllers and image rates
+cd ~/Datacenter_ws
+source /opt/ros/humble/setup.bash
+source .amr_install/setup.bash
+source install/setup.bash
+ros2 topic echo /hdd_btn_center --once
+# Expect frame_id: crx_base_link and XYZ in metres, stamped at depth capture.
+ros2 topic echo /hdd_btn_target --once
+timeout 10s ros2 run tf2_ros tf2_echo crx_base_link wrist_camera_optical
 ros2 control list_controllers
 timeout 10s ros2 topic hz /bay/image_raw
 timeout 15s ros2 topic hz /bay/annotated
 
-# To stop, press Ctrl+C in terminals 4, 3, 2, then 1.
+# To stop, press Ctrl+C in any active terminals, from 6 back to 1.
