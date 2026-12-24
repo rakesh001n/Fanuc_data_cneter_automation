@@ -1,104 +1,227 @@
-# Gazebo + MoveIt + local RF-DETR / ArUco bay detection (ROS 2 Humble)
-# Run each numbered block in a separate Bash terminal, in order.
-# No Roboflow API key is needed. Set bay_id to an ArUco ID from 0 to 23.
+# Autonomous HDD removal: Gazebo + MoveIt 2 + RGB-D vision
+# ROS 2 Humble / FANUC CRX-3iA proof of concept
+#
+# Use the SAME BAY_ID everywhere. BAY_ID is the ArUco/bay index, 0..23.
+# The default example below uses bay 3. Change it consistently if required.
+#
+# The autonomous task sequence is:
+# LATCHED -> button detection -> press/release -> EJECTED ->
+# HDD confirmation -> TCP retract -> 90 degree wrist rotation ->
+# HDD detection -> pre-grasp -> GRASPED -> extraction ->
+# placement -> release -> retreat -> COMPLETE.
 
-# TERMINAL 1 - Gazebo, wrist camera, and one local RF-DETR detector
+###############################################################################
+# 0 - Build the workspace
+###############################################################################
+
+# Run this once after cloning, or again after source changes.
 cd ~/Datacenter_ws
 source /opt/ros/humble/setup.bash
-source .amr_install/setup.bash
+
+# Source this only if it exists in the workspace/environment.
+test -f .amr_install/setup.bash && source .amr_install/setup.bash
+
+colcon build --symlink-install \
+  --packages-select \
+  Dell_description \
+  datacenter_amr_description \
+  datacenter_server_control \
+  datacenter_moveit_config \
+  datacenter_vision_control \
+  datacenter_task_manager
+
+source install/setup.bash
+
+###############################################################################
+# 1 - Configure the local RF-DETR detector
+###############################################################################
+
+# Required when using local inference. Do not use a second detector launch.
+export RFDETR_WEIGHTS="$HOME/Datacenter_ws/src/datacenter_vision_control/datacenter_vision_control/models/weights.pt"
+test -f "$RFDETR_WEIGHTS" || {
+  echo "RF-DETR weights not found: $RFDETR_WEIGHTS"
+  exit 1
+}
+
+# If using hosted Roboflow inference instead, do not set RFDETR_WEIGHTS.
+# Set these instead:
+# export INFERENCE_API_KEY="your-key"
+# export ROBOFLOW_MODEL_ID="your-model-id"
+
+###############################################################################
+# 2 - TERMINAL 1: start the complete autonomous task
+###############################################################################
+
+# Start a NEW terminal and run:
+cd ~/Datacenter_ws
+source /opt/ros/humble/setup.bash
+test -f .amr_install/setup.bash && source .amr_install/setup.bash
 source install/setup.bash
 source ~/.venv-bay-rfdetr/bin/activate
+
+export BAY_ID=3
 export RFDETR_WEIGHTS="$PWD/src/datacenter_vision_control/datacenter_vision_control/models/weights.pt"
-test -f "$RFDETR_WEIGHTS" || { echo "RF-DETR weights not found: $RFDETR_WEIGHTS"; exit 1; }
-ros2 launch datacenter_amr_description maintenance_scene.launch.py \
-  hdd_demo:=true gui:=true rviz:=false bay_id:=3
 
-# Wait for the robot and controllers to load. Make sure Gazebo is unpaused.
-# Change bay_id:=3 to any marker ID from 0 through 23.
+ros2 launch datacenter_task_manager hdd_demo.launch.py \
+  gui:=true \
+  bay_id:=${BAY_ID} \
+  target_slot:=slot_01_bay_1
 
-# TERMINAL 2 - MoveIt motion planning server
+# For headless Gazebo:
+# ros2 launch datacenter_task_manager hdd_demo.launch.py \
+#   gui:=false bay_id:=${BAY_ID} target_slot:=slot_01_bay_1
+#
+# This launch starts:
+# - Gazebo maintenance scene and AMR/CRX controllers
+# - RF-DETR/ArUco detector
+# - RGB-D PoseStamped vision node
+# - MoveIt move_group
+# - autonomous service_hdd task manager
+#
+# Do NOT separately launch maintenance_scene.launch.py, another detector,
+# another service_hdd node, or another controller set.
+
+###############################################################################
+# 3 - TERMINAL 2: monitor the autonomous task
+###############################################################################
+
 cd ~/Datacenter_ws
 source /opt/ros/humble/setup.bash
-source .amr_install/setup.bash
+test -f .amr_install/setup.bash && source .amr_install/setup.bash
 source install/setup.bash
-ros2 launch datacenter_moveit_config move_group.launch.py
+export BAY_ID=3
 
-# TERMINAL 3 - RViz with the MoveIt MotionPlanning panel
+# Main task state. Expected final state: COMPLETE.
+ros2 topic echo /hdd_task/state
+
+# The selected bay state. Expected:
+# LATCHED -> PRESSED -> EJECTING -> EJECTED -> GRASPED -> PLACED
+ros2 topic echo /bay/id_${BAY_ID}/state
+
+# Button force safety feedback.
+ros2 topic echo /bay/id_${BAY_ID}/press_force
+
+# HDD/button target poses in base_link.
+ros2 topic echo /targets/hdd
+ros2 topic echo /targets/button
+
+# Controller status:
+ros2 control list_controllers
+
+###############################################################################
+# 4 - TERMINAL 3: optional RViz and camera view
+###############################################################################
+
 cd ~/Datacenter_ws
 source /opt/ros/humble/setup.bash
-source .amr_install/setup.bash
+test -f .amr_install/setup.bash && source .amr_install/setup.bash
 source install/setup.bash
+export BAY_ID=3
+
+# Optional MoveIt/RViz view. The complete launch above uses rviz:=false
+# internally, so use this only if visual inspection is needed.
 ros2 launch datacenter_moveit_config moveit_rviz.launch.py
 
-# TERMINAL 4 - View annotated camera image (does not start a second detector)
-cd ~/Datacenter_ws
-source /opt/ros/humble/setup.bash
-source .amr_install/setup.bash
-source install/setup.bash
+# Optional camera image viewer in another terminal:
 ros2 run rqt_image_view rqt_image_view /bay/annotated
 
-# Viewer: select /bay/annotated if needed. Blue = HDD, lime = HDD_BTN.
-# RViz: Add > Image > Topic > /bay/annotated. Use /bay/image_raw for the raw view.
-# /hdd_btn_center is a PointStamped: x=u and y=v in pixels, z unused,
-# stamped at RGB capture. /hdd_bay_center retains the [u, v] array.
-# ros2 param get /bay_yolo_detector bay_id
-# In MotionPlanning, set a goal, click Plan, review the path, then Execute in Gazebo.
-# Do not also launch detection_view.launch.py; maintenance_scene already starts the detector.
+###############################################################################
+# 5 - Verify the required inputs before running a real task
+###############################################################################
 
-# TERMINAL 5 - Locate the button in the CRX arm base frame
-# Keep the AMR and target stationary. Depth and RGB detections must share a capture stamp.
-cd ~/Datacenter_ws
-source /opt/ros/humble/setup.bash
-source .amr_install/setup.bash
-source install/setup.bash
-ros2 run datacenter_vision_control vision_coord --ros-args -p use_sim_time:=true -p bay_id:=3
-
-# TERMINAL 6 (optional) - Verify the vision pipeline, controllers and image rates
-cd ~/Datacenter_ws
-source /opt/ros/humble/setup.bash
-source .amr_install/setup.bash
-source install/setup.bash
-ros2 topic echo /hdd_btn_center --once
-# Expect frame_id: crx_base_link and XYZ in metres, stamped at depth capture.
-ros2 topic echo /hdd_btn_target --once
-timeout 10s ros2 run tf2_ros tf2_echo crx_base_link wrist_camera_optical
-ros2 control list_controllers
+# Confirm fresh RGB-D frames:
 timeout 10s ros2 topic hz /bay/image_raw
-timeout 15s ros2 topic hz /bay/annotated
+timeout 10s ros2 topic hz /bay/depth/image_raw
 
-# TERMINAL 7 - One-shot perpendicular pre-press approach (Gazebo only)
-# After updating, rebuild datacenter_task_manager and datacenter_vision_control
-# and restart both detector and vision_coord to use the capture-matched face data.
+# Confirm camera-to-planning TF:
+timeout 10s ros2 run tf2_ros tf2_echo base_link wrist_camera_optical
+
+# Confirm PoseStamped targets are being published:
+ros2 topic echo /targets/button --once
+ros2 topic echo /targets/hdd --once
+
+# Confirm the selected bay plugin is publishing feedback:
+ros2 topic echo /bay/id_${BAY_ID}/state --once
+
+###############################################################################
+# 6 - Optional parameter overrides
+###############################################################################
+
+# The defaults are in:
+# src/datacenter_task_manager/config/demo.yaml
+#
+# Important defaults:
+# wrist_rotation_angle_rad: 1.57079632679  # 90 degrees
+# tcp_retraction_m: 0.025
+# grasp_depth_m: 0.010
+# extract_m: 0.115
+# gripper_opening_m: 0.035
+# gripper_closing_m: 0.0
+# approach_speed_scale: 0.08
+# extraction_speed_scale: 0.06
+# placement_region_min_xyz: [0.30, -0.30, 0.0]
+# placement_region_max_xyz: [0.48, -0.12, 0.0]
+# placement_surface_height_m: 0.12
+# placement_tcp_clearance_m: 0.065
+#
+# To override a parameter without editing YAML, add arguments to the
+# service_hdd node in a custom launch or use a parameter file.
+# Example:
+# ros2 param get /service_hdd wrist_rotation_angle_rad
+# ros2 param get /service_hdd extract_m
+
+###############################################################################
+# 7 - Stop, cancel, or recover safely
+###############################################################################
+
+# Cancel the current task. The node stops the active MoveIt action and holds
+# the current position; it does not blindly open the gripper.
+ros2 service call /hdd_task/cancel std_srvs/srv/Trigger '{}'
+
+# Reset the selected Gazebo bay only after the robot and gripper are clear.
+# Do not reset while the HDD is being held.
+ros2 service call /bay/id_${BAY_ID}/reset std_srvs/srv/Trigger '{}'
+
+# Stop all launch processes with Ctrl+C, starting with the task launch.
+# If a prior Gazebo instance remains, identify it before starting again:
+ps -ef | grep -E 'gzserver|move_group|service_hdd|bay_yolo_detector' | grep -v grep
+
+###############################################################################
+# 8 - Automated test/build checks
+###############################################################################
+
 cd ~/Datacenter_ws
 source /opt/ros/humble/setup.bash
-source .amr_install/setup.bash
+test -f .amr_install/setup.bash && source .amr_install/setup.bash
 source install/setup.bash
-# Preview only, three stable observations required. Default standoff: 0.05 m.
-ros2 run datacenter_task_manager hdd_prepress --ros-args -p use_sim_time:=true
-# To move once, run this instead. Review the planned path in RViz, then type MOVE.
-# ros2 run datacenter_task_manager hdd_prepress --ros-args -p use_sim_time:=true -p execute:=true
-# Stops at standoff; no press or gripper closure.
 
-# Selected-bay press demo (alternative to the approach-only command):
-# Rebuild once, then RESTART Terminal 1 (the plugin and locked rails load at world creation):
-# colcon build --packages-select Dell_description datacenter_amr_description datacenter_server_control datacenter_vision_control datacenter_task_manager
-# Use rack_index:=3, hdd_demo:=true and the SAME bay_id in Terminals 1, 5 and 7.
-# Preview the fingertip approach first; add -p execute:=true to enable the full cycle.
-# ros2 run datacenter_task_manager hdd_prepress --ros-args -p use_sim_time:=true -p press:=true -p bay_id:=3 -p execute:=true
-# Type PRESS 3 after inspecting the approach. Keep the AMR and jaws stationary.
-# Verify in separate sourced terminals:
-# ros2 topic echo /bay/id_3/state
-# ros2 topic echo /bay/id_3/press_force
-# ros2 topic echo /bay/id_3/contact_status
-# ros2 topic echo /bay/id_3/joints
-# Expected: LATCHED -> PRESSED -> EJECTED, rail position about 0.100 m after withdrawal.
-# Only the left pad on the selected button may make contact. Gazebo View > Collisions
-# shows the physical geometry. contact_status identifies the collision pair on CONTACT_STOP.
-# If the opposite finger fouls the bezel, preview with e.g. -p press_roll_deg:=90.0
-# (rotation about the inward axis); only execute after reviewing the changed approach.
-# During the final advance: 2 mm button travel arms the latch; 0.8 N before that,
-# or other robot/rack contact, requests a stop and withdrawal without arming the latch.
-# CONTACT_STOP/FORCE_LIMIT stays latched until reset. Separate the colliders before reset.
-# To reseat for another trial, with the arm clear: ros2 service call /bay/id_3/reset std_srvs/srv/Trigger '{}'
+python3 -m py_compile \
+  src/datacenter_task_manager/datacenter_task_manager/task.py \
+  src/datacenter_task_manager/datacenter_task_manager/motion.py \
+  src/datacenter_task_manager/launch/hdd_demo.launch.py
 
-# To stop, press Ctrl+C in any active terminals, from 7 back to 1.
+colcon test --packages-select datacenter_task_manager \
+  --event-handlers console_direct+
+
+colcon test-result --verbose
+
+###############################################################################
+# Troubleshooting
+###############################################################################
+
+# If the detector reports missing weights:
+#   export RFDETR_WEIGHTS="$PWD/src/datacenter_vision_control/datacenter_vision_control/models/weights.pt"
+#
+# If /targets/hdd is stale:
+#   verify /bay/depth/image_raw, camera TF, and the detector overlay.
+#
+# If the task waits before EJECTED:
+#   verify /bay/id_${BAY_ID}/state and that the launch BAY_ID matches the
+#   configured target bay.
+#
+# If the task stops at GRASP_HDD:
+#   inspect the HDD pose, gripper orientation, and /bay/id_${BAY_ID}/state.
+#
+# If an old simulation is running:
+#   stop it cleanly with Ctrl+C before launching another world. Do not start
+#   duplicate Gazebo, MoveIt, detector, controller, or task-manager processes.

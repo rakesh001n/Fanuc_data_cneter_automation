@@ -90,6 +90,19 @@ class Motion:
         goal=ExecuteTrajectory.Goal(); goal.trajectory=path.solution
         self.action(self.execute,goal,stop_requested=stop_requested)
 
+    def rotate_tcp(self, p, angle_rad, axis='x'):
+        """Return *p* with a relative rotation about a TCP-local axis."""
+        axes = {'x': [1., 0., 0.], 'y': [0., 1., 0.], 'z': [0., 0., 1.]}
+        if axis not in axes:
+            raise ValueError('TCP rotation axis must be x, y, or z')
+        result = deepcopy(p)
+        current = Rotation.from_quat(
+            [p.orientation.x, p.orientation.y, p.orientation.z, p.orientation.w])
+        rotated = current * Rotation.from_rotvec(np.asarray(axes[axis]) * angle_rad)
+        result.orientation.x, result.orientation.y, result.orientation.z, result.orientation.w = \
+            map(float, rotated.as_quat())
+        return result
+
     def update(self,objects=(),attached=()):
         req=ApplyPlanningScene.Request(); req.scene.is_diff=True; req.scene.robot_state.is_diff=True
         req.scene.world.collision_objects=list(objects); req.scene.robot_state.attached_collision_objects=list(attached)
