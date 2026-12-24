@@ -5,4 +5,8 @@
   <color rgba="0.700 0.700 0.700 1.000"/>
 </material>
 
+<material name="led_green">
+  <color rgba="0.03 1 0.19 1"/>
+</material>
+
 </robot>

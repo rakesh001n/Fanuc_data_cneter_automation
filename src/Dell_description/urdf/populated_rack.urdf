@@ -204,9 +204,9 @@
   <gazebo reference="rack_Data_1">
     <visual>
       <material>
-        <ambient>0.01 0.85 1 1</ambient>
-        <diffuse>0.01 0.85 1 1</diffuse>
-        <emissive>0.01 0.85 1 1</emissive>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
       </material>
     </visual>
     <mu1>0.2</mu1>
@@ -252,9 +252,21 @@
   <gazebo reference="rack_PCIE_board_1">
     <visual>
       <material>
-        <ambient>0.01 0.85 1 1</ambient>
-        <diffuse>0.01 0.85 1 1</diffuse>
-        <emissive>0.01 0.85 1 1</emissive>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
+    <mu1>0.2</mu1>
+    <mu2>0.2</mu2>
+    <self_collide>true</self_collide>
+  </gazebo>
+  <gazebo reference="rack_Pcie_pin_1">
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
       </material>
     </visual>
     <mu1>0.2</mu1>
@@ -264,9 +276,9 @@
   <gazebo reference="rack_indication_blue_light_1">
     <visual>
       <material>
-        <ambient>0.01 0.26 1 1</ambient>
-        <diffuse>0.01 0.26 1 1</diffuse>
-        <emissive>0.01 0.26 1 1</emissive>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
       </material>
     </visual>
     <mu1>0.2</mu1>
@@ -695,7 +707,7 @@
       <geometry>
         <mesh filename="package://Dell_description/meshes/Data_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="rack_led_cyan" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.241227 -0.036029 -0.2475" />
@@ -775,12 +787,32 @@
       <geometry>
         <mesh filename="package://Dell_description/meshes/PCIE_board_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="rack_led_cyan" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.240333 -0.006209 -0.2475" />
       <geometry>
         <mesh filename="package://Dell_description/meshes/PCIE_board_1.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="rack_Pcie_pin_1">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0 0 0.0005" />
+      <mass value="0.00001" />
+      <inertia ixx="1.7e-11" ixy="0" ixz="0" iyy="1.7e-11" iyz="0" izz="1.7e-11" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0.243766 -0.005952 -0.2475" />
+      <geometry>
+        <mesh filename="package://Dell_description/meshes/Pcie_pin_1.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="rack_led_green" />
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0.243766 -0.005952 -0.2475" />
+      <geometry>
+        <mesh filename="package://Dell_description/meshes/Pcie_pin_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </collision>
   </link>
@@ -795,7 +827,7 @@
       <geometry>
         <mesh filename="package://Dell_description/meshes/indication_blue_light_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="rack_led_blue" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.229005 -0.021077 -0.2465" />
@@ -980,6 +1012,11 @@
     <parent link="rack_server_link" />
     <child link="rack_PCIE_board_1" />
   </joint>
+  <joint name="rack_Rigid_52_pcie_pin" type="fixed">
+    <origin rpy="0 0 0" xyz="-0.243766 0.005952 0.2475" />
+    <parent link="rack_server_link" />
+    <child link="rack_Pcie_pin_1" />
+  </joint>
   <joint name="rack_Rigid_53" type="fixed">
     <origin rpy="0 0 0" xyz="-0.229005 0.021077 0.2465" />
     <parent link="rack_server_link" />
@@ -990,6 +1027,9 @@
     <parent link="rack_server_link" />
     <child link="rack_On_light_1" />
   </joint>
+  <material name="slot_01_led_green">
+    <color rgba="0.03 1 0.19 1" />
+  </material>
   <gazebo reference="slot_01_base_link">
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
@@ -1179,9 +1219,9 @@
   <gazebo reference="slot_01_Data_1">
     <visual>
       <material>
-        <ambient>0.01 0.85 1 1</ambient>
-        <diffuse>0.01 0.85 1 1</diffuse>
-        <emissive>0.01 0.85 1 1</emissive>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
       </material>
     </visual>
     <mu1>0.2</mu1>
@@ -1227,9 +1267,21 @@
   <gazebo reference="slot_01_PCIE_board_1">
     <visual>
       <material>
-        <ambient>0.01 0.85 1 1</ambient>
-        <diffuse>0.01 0.85 1 1</diffuse>
-        <emissive>0.01 0.85 1 1</emissive>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
+    <mu1>0.2</mu1>
+    <mu2>0.2</mu2>
+    <self_collide>true</self_collide>
+  </gazebo>
+  <gazebo reference="slot_01_Pcie_pin_1">
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
       </material>
     </visual>
     <mu1>0.2</mu1>
@@ -1239,9 +1291,9 @@
   <gazebo reference="slot_01_indication_blue_light_1">
     <visual>
       <material>
-        <ambient>0.01 0.26 1 1</ambient>
-        <diffuse>0.01 0.26 1 1</diffuse>
-        <emissive>0.01 0.26 1 1</emissive>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
       </material>
     </visual>
     <mu1>0.2</mu1>
@@ -1664,7 +1716,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/Data_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="rack_led_cyan" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.241227 -0.036029 -0.2475" />
@@ -1744,12 +1796,32 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/PCIE_board_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="rack_led_cyan" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.240333 -0.006209 -0.2475" />
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/PCIE_board_1.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="slot_01_Pcie_pin_1">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0 0 0.0005" />
+      <mass value="0.00001" />
+      <inertia ixx="1.7e-11" ixy="0" ixz="0" iyy="1.7e-11" iyz="0" izz="1.7e-11" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0.243766 -0.005952 -0.2475" />
+      <geometry>
+        <mesh filename="package://server_R260_1U_description/meshes/Pcie_pin_1.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="rack_led_green" />
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0.243766 -0.005952 -0.2475" />
+      <geometry>
+        <mesh filename="package://server_R260_1U_description/meshes/Pcie_pin_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </collision>
   </link>
@@ -1764,7 +1836,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/indication_blue_light_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="rack_led_blue" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.229005 -0.021077 -0.2465" />
@@ -1949,6 +2021,11 @@
     <parent link="slot_01_base_link" />
     <child link="slot_01_PCIE_board_1" />
   </joint>
+  <joint name="slot_01_Rigid_52_pcie_pin" type="fixed">
+    <origin rpy="0 0 0" xyz="-0.243766 0.005952 0.2475" />
+    <parent link="slot_01_base_link" />
+    <child link="slot_01_Pcie_pin_1" />
+  </joint>
   <joint name="slot_01_Rigid_53" type="fixed">
     <origin rpy="0 0 0" xyz="-0.229005 0.021077 0.2465" />
     <parent link="slot_01_base_link" />
@@ -1964,6 +2041,9 @@
     <child link="slot_01_base_link" />
     <origin xyz="0 0.050 0" rpy="0 0 0" />
   </joint>
+  <material name="slot_02_led_green">
+    <color rgba="0.03 1 0.19 1" />
+  </material>
   <gazebo reference="slot_02_base_link">
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
@@ -2153,9 +2233,9 @@
   <gazebo reference="slot_02_Data_1">
     <visual>
       <material>
-        <ambient>0.01 0.85 1 1</ambient>
-        <diffuse>0.01 0.85 1 1</diffuse>
-        <emissive>0.01 0.85 1 1</emissive>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
       </material>
     </visual>
     <mu1>0.2</mu1>
@@ -2201,9 +2281,21 @@
   <gazebo reference="slot_02_PCIE_board_1">
     <visual>
       <material>
-        <ambient>0.01 0.85 1 1</ambient>
-        <diffuse>0.01 0.85 1 1</diffuse>
-        <emissive>0.01 0.85 1 1</emissive>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
+    <mu1>0.2</mu1>
+    <mu2>0.2</mu2>
+    <self_collide>true</self_collide>
+  </gazebo>
+  <gazebo reference="slot_02_Pcie_pin_1">
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
       </material>
     </visual>
     <mu1>0.2</mu1>
@@ -2213,9 +2305,9 @@
   <gazebo reference="slot_02_indication_blue_light_1">
     <visual>
       <material>
-        <ambient>0.01 0.26 1 1</ambient>
-        <diffuse>0.01 0.26 1 1</diffuse>
-        <emissive>0.01 0.26 1 1</emissive>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
       </material>
     </visual>
     <mu1>0.2</mu1>
@@ -2638,7 +2730,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/Data_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="rack_led_cyan" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.241227 -0.036029 -0.2475" />
@@ -2718,12 +2810,32 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/PCIE_board_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="rack_led_cyan" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.240333 -0.006209 -0.2475" />
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/PCIE_board_1.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="slot_02_Pcie_pin_1">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0 0 0.0005" />
+      <mass value="0.00001" />
+      <inertia ixx="1.7e-11" ixy="0" ixz="0" iyy="1.7e-11" iyz="0" izz="1.7e-11" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0.243766 -0.005952 -0.2475" />
+      <geometry>
+        <mesh filename="package://server_R260_1U_description/meshes/Pcie_pin_1.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="rack_led_green" />
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0.243766 -0.005952 -0.2475" />
+      <geometry>
+        <mesh filename="package://server_R260_1U_description/meshes/Pcie_pin_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </collision>
   </link>
@@ -2738,7 +2850,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/indication_blue_light_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="rack_led_blue" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.229005 -0.021077 -0.2465" />
@@ -2923,6 +3035,11 @@
     <parent link="slot_02_base_link" />
     <child link="slot_02_PCIE_board_1" />
   </joint>
+  <joint name="slot_02_Rigid_52_pcie_pin" type="fixed">
+    <origin rpy="0 0 0" xyz="-0.243766 0.005952 0.2475" />
+    <parent link="slot_02_base_link" />
+    <child link="slot_02_Pcie_pin_1" />
+  </joint>
   <joint name="slot_02_Rigid_53" type="fixed">
     <origin rpy="0 0 0" xyz="-0.229005 0.021077 0.2465" />
     <parent link="slot_02_base_link" />
@@ -2938,6 +3055,9 @@
     <child link="slot_02_base_link" />
     <origin xyz="0 0.100 0" rpy="0 0 0" />
   </joint>
+  <material name="slot_03_led_green">
+    <color rgba="0.03 1 0.19 1" />
+  </material>
   <gazebo reference="slot_03_base_link">
     <mu1>0.2</mu1>
     <mu2>0.2</mu2>
@@ -3127,9 +3247,9 @@
   <gazebo reference="slot_03_Data_1">
     <visual>
       <material>
-        <ambient>0.01 0.85 1 1</ambient>
-        <diffuse>0.01 0.85 1 1</diffuse>
-        <emissive>0.01 0.85 1 1</emissive>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
       </material>
     </visual>
     <mu1>0.2</mu1>
@@ -3175,9 +3295,21 @@
   <gazebo reference="slot_03_PCIE_board_1">
     <visual>
       <material>
-        <ambient>0.01 0.85 1 1</ambient>
-        <diffuse>0.01 0.85 1 1</diffuse>
-        <emissive>0.01 0.85 1 1</emissive>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
+      </material>
+    </visual>
+    <mu1>0.2</mu1>
+    <mu2>0.2</mu2>
+    <self_collide>true</self_collide>
+  </gazebo>
+  <gazebo reference="slot_03_Pcie_pin_1">
+    <visual>
+      <material>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
       </material>
     </visual>
     <mu1>0.2</mu1>
@@ -3187,9 +3319,9 @@
   <gazebo reference="slot_03_indication_blue_light_1">
     <visual>
       <material>
-        <ambient>0.01 0.26 1 1</ambient>
-        <diffuse>0.01 0.26 1 1</diffuse>
-        <emissive>0.01 0.26 1 1</emissive>
+        <ambient>0.03 1 0.19 1</ambient>
+        <diffuse>0.03 1 0.19 1</diffuse>
+        <emissive>0.03 1 0.19 1</emissive>
       </material>
     </visual>
     <mu1>0.2</mu1>
@@ -3612,7 +3744,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/Data_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="rack_led_cyan" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.241227 -0.036029 -0.2475" />
@@ -3692,12 +3824,32 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/PCIE_board_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="rack_led_cyan" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.240333 -0.006209 -0.2475" />
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/PCIE_board_1.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="slot_03_Pcie_pin_1">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0 0 0.0005" />
+      <mass value="0.00001" />
+      <inertia ixx="1.7e-11" ixy="0" ixz="0" iyy="1.7e-11" iyz="0" izz="1.7e-11" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0.243766 -0.005952 -0.2475" />
+      <geometry>
+        <mesh filename="package://server_R260_1U_description/meshes/Pcie_pin_1.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="rack_led_green" />
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0.243766 -0.005952 -0.2475" />
+      <geometry>
+        <mesh filename="package://server_R260_1U_description/meshes/Pcie_pin_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </collision>
   </link>
@@ -3712,7 +3864,7 @@
       <geometry>
         <mesh filename="package://server_R260_1U_description/meshes/indication_blue_light_1.stl" scale="0.001 0.001 0.001" />
       </geometry>
-      <material name="rack_led_blue" />
+      <material name="rack_led_green" />
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0.229005 -0.021077 -0.2465" />
@@ -3896,6 +4048,11 @@
     <origin rpy="0 0 0" xyz="-0.240333 0.006209 0.2475" />
     <parent link="slot_03_base_link" />
     <child link="slot_03_PCIE_board_1" />
+  </joint>
+  <joint name="slot_03_Rigid_52_pcie_pin" type="fixed">
+    <origin rpy="0 0 0" xyz="-0.243766 0.005952 0.2475" />
+    <parent link="slot_03_base_link" />
+    <child link="slot_03_Pcie_pin_1" />
   </joint>
   <joint name="slot_03_Rigid_53" type="fixed">
     <origin rpy="0 0 0" xyz="-0.229005 0.021077 0.2465" />

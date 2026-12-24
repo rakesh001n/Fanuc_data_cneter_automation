@@ -148,7 +148,13 @@
 </gazebo>
 
 <gazebo reference="Data_1">
-  <material>${body_color}</material>
+  <visual>
+    <material>
+      <ambient>0.03 1 0.19 1</ambient>
+      <diffuse>0.03 1 0.19 1</diffuse>
+      <emissive>0.03 1 0.19 1</emissive>
+    </material>
+  </visual>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>
@@ -176,14 +182,39 @@
 </gazebo>
 
 <gazebo reference="PCIE_board_1">
-  <material>${body_color}</material>
+  <visual>
+    <material>
+      <ambient>0.03 1 0.19 1</ambient>
+      <diffuse>0.03 1 0.19 1</diffuse>
+      <emissive>0.03 1 0.19 1</emissive>
+    </material>
+  </visual>
+  <mu1>0.2</mu1>
+  <mu2>0.2</mu2>
+  <self_collide>true</self_collide>
+</gazebo>
+
+<gazebo reference="Pcie_pin_1">
+  <visual>
+    <material>
+      <ambient>0.03 1 0.19 1</ambient>
+      <diffuse>0.03 1 0.19 1</diffuse>
+      <emissive>0.03 1 0.19 1</emissive>
+    </material>
+  </visual>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>
 </gazebo>
 
 <gazebo reference="indication_blue_light_1">
-  <material>${body_color}</material>
+  <visual>
+    <material>
+      <ambient>0.03 1 0.19 1</ambient>
+      <diffuse>0.03 1 0.19 1</diffuse>
+      <emissive>0.03 1 0.19 1</emissive>
+    </material>
+  </visual>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>

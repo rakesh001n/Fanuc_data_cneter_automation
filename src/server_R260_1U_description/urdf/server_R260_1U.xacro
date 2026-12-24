@@ -435,7 +435,7 @@
     <geometry>
       <mesh filename="file://$(find server_R260_1U_description)/meshes/Data_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
+    <material name="led_green"/>
   </visual>
   <collision>
     <origin xyz="0.241227 -0.036029 -0.2475" rpy="0 0 0"/>
@@ -519,12 +519,33 @@
     <geometry>
       <mesh filename="file://$(find server_R260_1U_description)/meshes/PCIE_board_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
+    <material name="led_green"/>
   </visual>
   <collision>
     <origin xyz="0.240333 -0.006209 -0.2475" rpy="0 0 0"/>
     <geometry>
       <mesh filename="file://$(find server_R260_1U_description)/meshes/PCIE_board_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="Pcie_pin_1">
+  <inertial>
+    <origin xyz="0 0 0.0005" rpy="0 0 0"/>
+    <mass value="0.00001"/>
+    <inertia ixx="1.7e-11" iyy="1.7e-11" izz="1.7e-11" ixy="0" iyz="0" ixz="0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.243766 -0.005952 -0.2475" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find server_R260_1U_description)/meshes/Pcie_pin_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="led_green"/>
+  </visual>
+  <collision>
+    <origin xyz="0.243766 -0.005952 -0.2475" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find server_R260_1U_description)/meshes/Pcie_pin_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
   </collision>
 </link>
@@ -540,7 +561,7 @@
     <geometry>
       <mesh filename="file://$(find server_R260_1U_description)/meshes/indication_blue_light_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="silver"/>
+    <material name="led_green"/>
   </visual>
   <collision>
     <origin xyz="0.229005 -0.021077 -0.2465" rpy="0 0 0"/>
@@ -737,6 +758,12 @@
   <origin xyz="-0.240333 0.006209 0.2475" rpy="0 0 0"/>
   <parent link="base_link"/>
   <child link="PCIE_board_1"/>
+</joint>
+
+<joint name="Rigid 52 pcie pin" type="fixed">
+  <origin xyz="-0.243766 0.005952 0.2475" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="Pcie_pin_1"/>
 </joint>
 
 <joint name="Rigid 53" type="fixed">

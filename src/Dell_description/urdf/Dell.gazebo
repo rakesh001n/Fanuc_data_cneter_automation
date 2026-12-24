@@ -152,7 +152,7 @@
 </gazebo>
 
 <gazebo reference="Data_1">
-  <xacro:panel_finish rgba="${led_cyan_rgba}" lit="true"/>
+  <xacro:panel_finish rgba="${led_green_rgba}" lit="true"/>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>
@@ -180,14 +180,21 @@
 </gazebo>
 
 <gazebo reference="PCIE_board_1">
-  <xacro:panel_finish rgba="${led_cyan_rgba}" lit="true"/>
+  <xacro:panel_finish rgba="${led_green_rgba}" lit="true"/>
+  <mu1>0.2</mu1>
+  <mu2>0.2</mu2>
+  <self_collide>true</self_collide>
+</gazebo>
+
+<gazebo reference="Pcie_pin_1">
+  <xacro:panel_finish rgba="${led_green_rgba}" lit="true"/>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>
 </gazebo>
 
 <gazebo reference="indication_blue_light_1">
-  <xacro:panel_finish rgba="${led_blue_rgba}" lit="true"/>
+  <xacro:panel_finish rgba="${led_green_rgba}" lit="true"/>
   <mu1>0.2</mu1>
   <mu2>0.2</mu2>
   <self_collide>true</self_collide>

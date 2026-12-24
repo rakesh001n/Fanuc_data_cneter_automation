@@ -66,7 +66,11 @@ def apply_slot_finishes(rack, prefix):
         visual = link.find('visual')
         visual.remove(visual.find('material'))
         gazebo = rack.find(f"gazebo[@reference='{name}']")
-        gazebo.remove(gazebo.find('material'))
+        finish = gazebo.find('visual')
+        if finish is not None:
+            gazebo.remove(finish)
+        else:
+            gazebo.remove(gazebo.find('material'))
 
         if part == 'base_link':
             # This mesh contains just the 1U case, unlike rack_server_link.

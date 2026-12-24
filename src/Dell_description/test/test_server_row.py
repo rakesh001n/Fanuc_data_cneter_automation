@@ -38,7 +38,7 @@ def test_server_row():
         for kind in ('visual', 'collision'):
             parts = [part for part in model.findall(f'link/{kind}')
                      if part.find('geometry/mesh') is not None]
-            assert len(parts) == len({part.get('name') for part in parts}) == 104
+            assert len(parts) == len({part.get('name') for part in parts}) == 112
             for mesh in parts:
                 uri = mesh.findtext('geometry/mesh/uri')
                 assert Path(uri.removeprefix('file://')).is_file()
@@ -112,7 +112,8 @@ def test_panel_finishes():
     share = Path(__file__).resolve().parents[1]
     world = build_world(share, closeup=True)
     assert world.findtext('world/gui/camera/pose').split()[1] == '-0.84'
-    lights = {'indication_blue_light_1', 'On_light_1', 'power_1', 'Data_1', 'PCIE_board_1'}
+    lights = {'indication_blue_light_1', 'On_light_1', 'power_1', 'Data_1',
+              'PCIE_board_1', 'Pcie_pin_1'}
     lights.update(f'hdd_health_{i}' for i in range(1, 7))
     textured = Counter(base_link=1, server_1u=3)
     textured.update({f'Hdd_{i}': 4 for i in range(1, 7)})
