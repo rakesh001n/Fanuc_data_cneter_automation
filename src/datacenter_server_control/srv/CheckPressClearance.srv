@@ -1,0 +1,7 @@
+# Desired center of the left fingertip face at the undepressed button.
+# Pose is relative to the stationary AMR's base_footprint (Gazebo model frame).
+geometry_msgs/Pose pad_contact
+float64 standoff
+---
+bool clear
+string detail

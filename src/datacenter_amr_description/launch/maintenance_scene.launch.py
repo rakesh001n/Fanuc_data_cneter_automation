@@ -1,8 +1,8 @@
 from pathlib import Path
+import os
 from tempfile import TemporaryDirectory
 
 import xacro
-from xml.etree import ElementTree as ET
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (
@@ -17,9 +17,10 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
 
-from Dell_description.server_row import build_world
+from Dell_description.server_row import build_world, configure_press_demo
 
 
 def launch_setup(context):
@@ -34,11 +35,7 @@ def launch_setup(context):
     demo = LaunchConfiguration('hdd_demo').perform(context) == 'true'
     if demo:
         rack = world.find(f"world/model[@name='dell_server_{rack_index}']")
-        plugin = ET.SubElement(rack, 'plugin', name='removable_bay', filename='libhdd_bay.so')
-        for name, value in dict(button_joint='slot_01_Slider_2', carrier_joint='slot_01_Slider_42',
-                                press='-0.004', release='-0.001', stroke='0.100', tolerance='0.003',
-                                contact_assist='true', max_press_force='5.0').items():
-            ET.SubElement(plugin, name).text = value
+        configure_press_demo(rack, int(LaunchConfiguration('bay_id').perform(context)))
 
     world.write(world_file, encoding='utf-8', xml_declaration=True)
 
@@ -120,6 +117,18 @@ def launch_setup(context):
         ])],
     )
 
+    detector = Node(
+        package='datacenter_vision_control',
+        executable='bay_yolo_detector',
+        name='bay_yolo_detector',
+        output='screen',
+        parameters=[{
+            'bay_id': ParameterValue(LaunchConfiguration('bay_id'), value_type=int),
+            'use_sim_time': True,
+        }],
+        prefix='python3' if os.getenv('RFDETR_WEIGHTS') else '',
+    )
+
     return [
         RegisterEventHandler(OnShutdown(on_shutdown=[OpaqueFunction(function=cleanup)])),
         gazebo,
@@ -127,6 +136,7 @@ def launch_setup(context):
         spawn_amr,
         start_controllers,
         rviz,
+        detector,
     ]
 
 
@@ -136,6 +146,8 @@ def generate_launch_description():
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('rviz', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('rack_index', default_value='3', choices=['1', '2', '3', '4', '5']),
+        DeclareLaunchArgument('bay_id', default_value='6',
+                              choices=[str(value) for value in range(24)]),
         DeclareLaunchArgument('amr_x', default_value='0.0'),
         DeclareLaunchArgument('amr_y', default_value='-0.85'),
         DeclareLaunchArgument('amr_yaw', default_value='1.57079632679'),

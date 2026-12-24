@@ -46,12 +46,12 @@ ros2 run rqt_image_view rqt_image_view /bay/annotated
 # Do not also launch detection_view.launch.py; maintenance_scene already starts the detector.
 
 # TERMINAL 5 - Locate the button in the CRX arm base frame
-# Keep the wrist stationary during observation: RGB and depth are not time-matched.
+# Keep the AMR and target stationary. Depth and RGB detections must share a capture stamp.
 cd ~/Datacenter_ws
 source /opt/ros/humble/setup.bash
 source .amr_install/setup.bash
 source install/setup.bash
-ros2 run datacenter_vision_control vision_coord --ros-args -p use_sim_time:=true
+ros2 run datacenter_vision_control vision_coord --ros-args -p use_sim_time:=true -p bay_id:=3
 
 # TERMINAL 6 (optional) - Verify the vision pipeline, controllers and image rates
 cd ~/Datacenter_ws
@@ -66,4 +66,39 @@ ros2 control list_controllers
 timeout 10s ros2 topic hz /bay/image_raw
 timeout 15s ros2 topic hz /bay/annotated
 
-# To stop, press Ctrl+C in any active terminals, from 6 back to 1.
+# TERMINAL 7 - One-shot perpendicular pre-press approach (Gazebo only)
+# After updating, rebuild datacenter_task_manager and datacenter_vision_control
+# and restart both detector and vision_coord to use the capture-matched face data.
+cd ~/Datacenter_ws
+source /opt/ros/humble/setup.bash
+source .amr_install/setup.bash
+source install/setup.bash
+# Preview only, three stable observations required. Default standoff: 0.05 m.
+ros2 run datacenter_task_manager hdd_prepress --ros-args -p use_sim_time:=true
+# To move once, run this instead. Review the planned path in RViz, then type MOVE.
+# ros2 run datacenter_task_manager hdd_prepress --ros-args -p use_sim_time:=true -p execute:=true
+# Stops at standoff; no press or gripper closure.
+
+# Selected-bay press demo (alternative to the approach-only command):
+# Rebuild once, then RESTART Terminal 1 (the plugin and locked rails load at world creation):
+# colcon build --packages-select Dell_description datacenter_amr_description datacenter_server_control datacenter_vision_control datacenter_task_manager
+# Use rack_index:=3, hdd_demo:=true and the SAME bay_id in Terminals 1, 5 and 7.
+# Preview the fingertip approach first; add -p execute:=true to enable the full cycle.
+# ros2 run datacenter_task_manager hdd_prepress --ros-args -p use_sim_time:=true -p press:=true -p bay_id:=3 -p execute:=true
+# Type PRESS 3 after inspecting the approach. Keep the AMR and jaws stationary.
+# Verify in separate sourced terminals:
+# ros2 topic echo /bay/id_3/state
+# ros2 topic echo /bay/id_3/press_force
+# ros2 topic echo /bay/id_3/contact_status
+# ros2 topic echo /bay/id_3/joints
+# Expected: LATCHED -> PRESSED -> EJECTED, rail position about 0.100 m after withdrawal.
+# Only the left pad on the selected button may make contact. Gazebo View > Collisions
+# shows the physical geometry. contact_status identifies the collision pair on CONTACT_STOP.
+# If the opposite finger fouls the bezel, preview with e.g. -p press_roll_deg:=90.0
+# (rotation about the inward axis); only execute after reviewing the changed approach.
+# During the final advance: 2 mm button travel arms the latch; 0.8 N before that,
+# or other robot/rack contact, requests a stop and withdrawal without arming the latch.
+# CONTACT_STOP/FORCE_LIMIT stays latched until reset. Separate the colliders before reset.
+# To reseat for another trial, with the arm clear: ros2 service call /bay/id_3/reset std_srvs/srv/Trigger '{}'
+
+# To stop, press Ctrl+C in any active terminals, from 7 back to 1.

@@ -7,13 +7,20 @@
 /build/
 /install/
 /log/
+**/build/
+**/install/
+**/log/
 **/__pycache__/
 *.py[cod]
 
 # Local editor and workspace metadata
 /.vscode/
+**/.vscode/
 /.workspace-backup.*/
+**/.workspace-backup.*/
 **/browse.vc.db*
+*.db
+*.db-*
 
 # Locally trained model checkpoints (keep weights out of Git)
 /src/datacenter_vision_control/datacenter_vision_control/models/
@@ -21,3 +28,5 @@
 # Generated archives and temporary validation artifacts
 /*.zip
 /tmp/
+/frames_*.gv
+/frames_*.pdf

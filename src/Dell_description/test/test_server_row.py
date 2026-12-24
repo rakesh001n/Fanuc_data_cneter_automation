@@ -5,7 +5,9 @@ from math import isclose, pi
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from Dell_description.server_row import build_world
+from Dell_description.server_row import build_world, configure_press_demo
+from copy import deepcopy
+import pytest
 
 
 def test_server_row():
@@ -67,6 +69,31 @@ def check_hdd_markers(model, tags):
         folder = Path(script.findtext('uri').removeprefix('file://'))
         assert (folder / f'hdd_aruco_{tag_id}.png').is_file()
         assert (folder / 'hdd_aruco.material').is_file()
+
+
+def test_only_the_marker_selected_slider_pair_can_travel():
+    world = build_world(Path(__file__).resolve().parents[1], rack_indices=[3])
+    model = world.find("world/model[@name='dell_server_3']")
+    for bay_id in range(24):
+        rack = deepcopy(model)
+        configure_press_demo(rack, bay_id)
+        plugin, = rack.findall("plugin[@filename='libhdd_bay.so']")
+        assert int(plugin.findtext('bay_id')) == bay_id
+        press = float(plugin.findtext('press'))
+        assert press == -0.002
+        assert press < float(plugin.findtext('release')) < 0
+        drive, = [link.get('name') for link in rack.findall('link')
+                  if link.find(f"visual[@name='aruco_{bay_id}']") is not None]
+        for joint in rack.findall("joint[@type='prismatic']"):
+            lo, hi = (float(joint.findtext('axis/limit/'+k)) for k in ('lower', 'upper'))
+            if joint.get('name') == plugin.findtext('carrier_joint'):
+                assert joint.findtext('child') == drive and lo == 0 and hi >= 0.10
+            elif joint.get('name') == plugin.findtext('button_joint'):
+                assert joint.findtext('parent') == drive and lo <= press and hi == 0
+            else:
+                assert lo == hi == 0
+    with pytest.raises(ValueError):
+        configure_press_demo(model, 24)
 
 
 def test_selected_rack_instances_keep_original_row_positions():

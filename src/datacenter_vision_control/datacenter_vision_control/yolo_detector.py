@@ -8,7 +8,7 @@ import time
 import cv2
 import numpy as np
 from cv_bridge import CvBridge, CvBridgeError
-from geometry_msgs.msg import PointStamped
+from geometry_msgs.msg import Point32, PointStamped, PolygonStamped
 import rclpy
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, ReliabilityPolicy
@@ -136,6 +136,9 @@ class BayDetector(Node):
         self.overlay = self.create_publisher(Image, '/bay/annotated', 1)
         self.hdd_btn_center_pub = self.create_publisher(
             PointStamped, '/hdd_btn_center', 1)
+        self.face_corners_pub = self.create_publisher(PolygonStamped, '/hdd_face_pixels', 1)
+        self.selected_center = self.create_publisher(PointStamped, f'/bay/id_{self.bay_id}/center', 1)
+        self.selected_face = self.create_publisher(PolygonStamped, f'/bay/id_{self.bay_id}/pixels', 1)
         # Compatibility alias for tools expecting the bay-oriented topic name.
         self.hdd_bay_center_pub = self.create_publisher(
             Float32MultiArray, '/hdd_bay_center', 1)
@@ -171,6 +174,7 @@ class BayDetector(Node):
         message.point.x = u
         message.point.y = v
         self.hdd_btn_center_pub.publish(message)
+        self.selected_center.publish(message)
         self.hdd_bay_center_pub.publish(Float32MultiArray(data=[u, v]))
 
     def annotate_target(self, frame, marker, center):
@@ -229,6 +233,11 @@ class BayDetector(Node):
                 frame.shape[1], frame.shape[0])
             self.annotate_target(frame, marker, center)
             self.publish_hdd_btn_center(center, msg.header)
+            if center is not None:
+                face = PolygonStamped(header=msg.header)
+                face.polygon.points = [Point32(x=float(u), y=float(v)) for u, v in marker[1]]
+                self.face_corners_pub.publish(face)
+                self.selected_face.publish(face)
             for item in predictions:
                 self.get_logger().info(
                     f'Center point: x={float(item["x"]):.2f}, '

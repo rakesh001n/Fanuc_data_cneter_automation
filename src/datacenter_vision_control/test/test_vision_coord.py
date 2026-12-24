@@ -7,7 +7,7 @@ import rclpy
 from geometry_msgs.msg import PointStamped, TransformStamped
 from sensor_msgs.msg import CameraInfo
 
-from datacenter_vision_control.vision_coord import VisionCoord
+from datacenter_vision_control.vision_coord import VisionCoord, face_normal
 
 
 @pytest.fixture
@@ -23,11 +23,12 @@ def node():
 
 
 def observe(node):
-    node.camera_info_callback(CameraInfo(k=[2., 0., 1., 0., 4., 1., 0., 0., 1.]))
     image = node.bridge.cv2_to_imgmsg(np.full((3, 3), 2, dtype=np.float32), '32FC1')
     image.header.frame_id = 'wrist_camera_optical'
     image.header.stamp.sec = 4
     image.header.stamp.nanosec = 123
+    node.camera_info_callback(CameraInfo(header=image.header, width=3, height=3,
+                                         k=[2., 0., 1., 0., 4., 1., 0., 0., 1.]))
     node.image_callback(image)
     return image
 
@@ -85,6 +86,17 @@ def test_invalid_measurements(node):
     for focal in (0., -1., np.nan, np.inf):
         k[0, 0] = focal
         assert node.get_coord(k, depth, [1, 1]) is None
+
+
+def test_tilted_marker_normal_ignores_surrounding_depth():
+    k = np.array([[300., 0., 10.], [0., 300., 10.], [0., 0., 1.]])
+    corners = np.array([[3., 3.], [17., 3.], [17., 17.], [3., 17.]])
+    _, u = np.indices((21, 21))
+    normal = np.array([0.6, 0., 0.8])
+    depth = 0.4 / (normal[2] + normal[0] * (u - 10) / 300)
+    depth[:3] = np.nan
+    assert face_normal(depth, corners, k) == pytest.approx(normal)
+    assert face_normal(np.zeros_like(depth), corners, k) is None
 
 
 def test_missing_data_and_tf(node):

@@ -11,6 +11,39 @@ from ament_index_python.packages import get_package_share_directory
 from Dell_description.button_markers import add_button_markers
 
 
+def configure_press_demo(rack, bay_id):
+    """Enable one labeled carrier in the generated SDF, leaving the CAD unchanged."""
+    carriers = [link for link in rack.findall('link') if '_Hdd_' in link.get('name')]
+    matches = [link for link in carriers
+               if link.find(f"visual[@name='aruco_{bay_id}']") is not None]
+    if len(carriers) != 24 or len(matches) != 1:
+        raise ValueError(f'Expected exactly one ArUco {bay_id} on this 24-bay rack')
+    for link in carriers:
+        name = link.get('name')
+        button_name = name.replace('_Hdd_', '_hdd_btn_')
+        sliders = rack.findall("joint[@type='prismatic']")
+        rail, = [j for j in sliders if j.findtext('child') == name]
+        button, = [j for j in sliders if j.findtext('parent') == name
+                   and j.findtext('child') == button_name]
+        if link is not matches[0]:
+            for joint in (rail, button):
+                for limit in ('lower', 'upper'):
+                    joint.find(f'axis/limit/{limit}').text = '0'
+            continue
+        # The CAD gives some outward-pointing button axes positive-only travel.
+        # Permit an inward press of the same magnitude for the selected instance.
+        travel = max(abs(float(button.findtext(f'axis/limit/{key}')))
+                     for key in ('lower', 'upper'))
+        button.find('axis/limit/lower').text = str(-travel)
+        button.find('axis/limit/upper').text = '0'
+        plugin = ET.SubElement(rack, 'plugin', name='removable_bay', filename='libhdd_bay.so')
+        for key, value in dict(bay_id=bay_id, button_joint=button.get('name'),
+                               carrier_joint=rail.get('name'), press=-0.002, release=-0.0005,
+                               stroke=0.100, tolerance=0.003, retract_force=0.8,
+                               max_press_force=5.0).items():
+            ET.SubElement(plugin, key).text = str(value)
+
+
 def build_world(dell_share, *, closeup=False, rack_indices=range(1, 6)):
     world = ET.parse(dell_share / 'worlds' / 'server_row.world')
     if closeup:

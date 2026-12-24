@@ -22,30 +22,43 @@ def box(name, frame, pose, dims):
 
 
 class Motion:
-    def __init__(self,n):
+    def __init__(self,n,default_frame='base_link'):
         self.n=n
         self.plan=ActionClient(n,MoveGroup,'/move_action'); self.execute=ActionClient(n,ExecuteTrajectory,'/execute_trajectory')
         self.ik=n.create_client(GetPositionIK,'/compute_ik'); self.cart=n.create_client(GetCartesianPath,'/compute_cartesian_path'); self.scene=n.create_client(ApplyPlanningScene,'/apply_planning_scene')
-        self.link='grasp_tcp'; self.frame=n.param('planning_frame','base_link'); self.speed=n.param('speed_scale',0.15)
+        self.link='grasp_tcp'; self.frame=n.param('planning_frame',default_frame); self.speed=n.param('speed_scale',0.15)
         self.step=n.param('cartesian_step',0.003); self.active=None
 
     def call(self,client,req):
         self.n.until(client.service_is_ready,30,'service unavailable: '+client.srv_name)
         return self.n.result(client.call_async(req))
 
-    def action(self,client,goal):
+    def action(self,client,goal, *, stop_requested=None):
         self.n.until(client.server_is_ready,30,'trajectory server unavailable')
+        if stop_requested and stop_requested():
+            return
         future=client.send_goal_async(goal)
         try: self.active=self.n.result(future)
         except Exception:
             future.add_done_callback(lambda f: f.result().cancel_goal_async() if f.result() and f.result().accepted else None)
             raise
         if not self.active.accepted: raise RuntimeError('trajectory rejected')
-        result=self.n.result(self.active.get_result_async()).result
+        future=self.active.get_result_async()
+        if stop_requested is not None:
+            response=self.n.execution_result(future, stop_requested)
+            self.active=None
+            if response is None:  # Inward goal canceled and terminal result confirmed.
+                return
+            result=response.result
+        elif client is self.execute and hasattr(self.n, 'execution_result'):
+            result=self.n.execution_result(future).result
+        else:
+            result=self.n.result(future).result
         self.active=None
         if result.error_code.val!=1: raise RuntimeError('MoveIt error '+str(result.error_code.val))
+        return result
 
-    def transit(self,p):
+    def transit(self,p, *, plan_only=False, obstacles=()):
         req=GetPositionIK.Request(); ik=req.ik_request; ik.group_name='arm'; ik.ik_link_name=self.link
         ik.robot_state.is_diff=True; ik.avoid_collisions=True; ik.timeout.sec=1
         ik.pose_stamped=PoseStamped(pose=p); ik.pose_stamped.header.frame_id=self.frame
@@ -58,16 +71,24 @@ class Motion:
             if j in ['crx_J'+str(i) for i in range(1,7)]:
                 constraints.joint_constraints.append(JointConstraint(joint_name=j,position=v,tolerance_above=0.002,tolerance_below=0.002,weight=1.))
         if len(constraints.joint_constraints)!=6: raise RuntimeError('Incomplete IK solution')
-        g.goal_constraints=[constraints]; self.action(self.plan,goal)
+        g.goal_constraints=[constraints]
+        goal.planning_options.plan_only=plan_only
+        if obstacles:
+            scene=goal.planning_options.planning_scene_diff
+            scene.is_diff=True; scene.robot_state.is_diff=True
+            scene.world.collision_objects=list(obstacles)
+        return self.action(self.plan,goal)
 
-    def straight(self,p):
+    def straight(self,p, *, speed=None, stop_requested=None):
         req=GetCartesianPath.Request(); req.header.frame_id=self.frame; req.group_name='arm'; req.link_name=self.link
         req.start_state.is_diff=True; req.waypoints=[p]; req.max_step=self.step; req.revolute_jump_threshold=0.4
-        req.avoid_collisions=True; req.max_velocity_scaling_factor=self.speed; req.max_acceleration_scaling_factor=self.speed
+        scale=self.speed if speed is None else min(speed,self.speed)
+        req.avoid_collisions=True; req.max_velocity_scaling_factor=scale; req.max_acceleration_scaling_factor=scale
         path=self.call(self.cart,req)
         if path.error_code.val!=1 or path.fraction<0.999 or not path.solution.joint_trajectory.points:
             raise RuntimeError(f'Incomplete Cartesian path: {path.fraction:.3f} ({path.error_code.val})')
-        goal=ExecuteTrajectory.Goal(); goal.trajectory=path.solution; self.action(self.execute,goal)
+        goal=ExecuteTrajectory.Goal(); goal.trajectory=path.solution
+        self.action(self.execute,goal,stop_requested=stop_requested)
 
     def update(self,objects=(),attached=()):
         req=ApplyPlanningScene.Request(); req.scene.is_diff=True; req.scene.robot_state.is_diff=True
