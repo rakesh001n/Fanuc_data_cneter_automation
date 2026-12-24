@@ -69,7 +69,16 @@ def build_world(dell_share, *, closeup=False, rack_indices=range(1, 6)):
         package, path = uri.text.removeprefix('model://').split('/', 1)
         uri.text = (Path(get_package_share_directory(package)) / path).as_uri()
     for visual in rack.findall('link/visual'):
-        if visual.findtext('geometry/mesh/uri', '').endswith('.dae'):
+        mesh = Path(visual.findtext('geometry/mesh/uri', ''))
+        if mesh.suffix.lower() == '.stl' and 'pcie' in mesh.stem.lower():
+            material = visual.find('material')
+            if material is None:
+                material = ET.SubElement(visual, 'material')
+            emission = material.find('emissive')
+            if emission is None:
+                emission = ET.SubElement(material, 'emissive')
+            emission.text = '0.01 0.85 1 1'
+        elif mesh.suffix == '.dae':
             material = visual.find('material')
             if material is not None:
                 visual.remove(material)

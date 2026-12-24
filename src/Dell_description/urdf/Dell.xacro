@@ -521,7 +521,7 @@
     <geometry>
       <mesh filename="file://$(find Dell_description)/meshes/PCIE_board_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
-    <material name="standby"/>
+    <material name="led_cyan"/>
   </visual>
   <collision>
     <origin xyz="0.240333 -0.006209 -0.2475" rpy="0 0 0"/>

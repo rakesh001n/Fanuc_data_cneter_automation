@@ -298,7 +298,7 @@ ros2 launch Dell_description server_row.launch.py closeup:=true
 
 ![Blender preview of four textured R260 units with illuminated indicators](docs/populated-rack.jpg)
 
-The blue status strip, cyan data icon, green power indicators and six green drive-health icons use steady emissive materials. They remain lit independently of simulated activity. The image above is a Blender preview. Gazebo Classic lighting can differ.
+The blue status strip, cyan data and PCIe icons, green power indicators and six green drive-health icons use steady emissive materials. They remain lit independently of simulated activity. The image above is a Blender preview. Gazebo Classic lighting can differ.
 
 The chassis and drive trays use UV-mapped COLLADA visuals with a shared [texture atlas](src/Dell_description/meshes/r260.png). Keep the PNG alongside the DAE files. The original STL meshes still define collisions.
 

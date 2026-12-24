@@ -112,7 +112,7 @@ def test_panel_finishes():
     share = Path(__file__).resolve().parents[1]
     world = build_world(share, closeup=True)
     assert world.findtext('world/gui/camera/pose').split()[1] == '-0.84'
-    lights = {'indication_blue_light_1', 'On_light_1', 'power_1', 'Data_1'}
+    lights = {'indication_blue_light_1', 'On_light_1', 'power_1', 'Data_1', 'PCIE_board_1'}
     lights.update(f'hdd_health_{i}' for i in range(1, 7))
     textured = Counter(base_link=1, server_1u=3)
     textured.update({f'Hdd_{i}': 4 for i in range(1, 7)})
@@ -127,6 +127,9 @@ def test_panel_finishes():
                 continue
             name = Path(uri).stem
             emission = visual.findtext('material/emissive')
+            if 'pcie' in name.lower() and uri.lower().endswith('.stl'):
+                assert emission
+                lights.add(name)
             if emission:
                 assert max(map(float, emission.split()[:3])) > 0
                 lit[name] += 1
