@@ -1,5 +1,7 @@
 service_hdd:
   ros__parameters:
+    # Select any configured bay in the active rack (0..23). The launch file
+    # overrides this value with its bay_id argument when supplied.
     bay_id: 6
     planning_frame: base_link
     speed_scale: 0.50
@@ -27,4 +29,5 @@ service_hdd:
     placement_region_max_xyz: [0.48, -0.12, 0.0]
     placement_surface_height_m: 0.12
     placement_tcp_clearance_m: 0.065
+    marker_to_grasp_xyz: [0.0, 0.0, 0.0]
     motion_timeout_s: 120.0

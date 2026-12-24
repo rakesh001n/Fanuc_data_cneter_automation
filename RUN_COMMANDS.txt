@@ -225,3 +225,29 @@ colcon test-result --verbose
 # If an old simulation is running:
 #   stop it cleanly with Ctrl+C before launching another world. Do not start
 #   duplicate Gazebo, MoveIt, detector, controller, or task-manager processes.
+
+###############################################################################
+# Post-ejection HDD grasp using the existing hdd_prepress workflow
+###############################################################################
+
+# Keep Gazebo, MoveIt, the detector, and vision_coord running. Run this only
+# after hdd_prepress has reported that the selected bay reached EJECTED.
+# vision_coord must be publishing /bay/id_<BAY_ID>/target and /inward.
+cd ~/Datacenter_ws
+source /opt/ros/humble/setup.bash
+test -f .amr_install/setup.bash && source .amr_install/setup.bash
+source install/setup.bash
+export BAY_ID=1
+
+ros2 run datacenter_task_manager hdd_grasp \
+  --ros-args -p use_sim_time:=true -p bay_id:=${BAY_ID}
+
+# Expected output:
+#   ejection confirmed
+#   HDD pre-grasp pose reached
+#   closing gripper
+#   HDD GRASPED successfully
+#
+# Monitor the Gazebo attachment state in another terminal:
+# ros2 topic echo /bay/id_${BAY_ID}/state
+# The state must change from EJECTED to GRASPED.

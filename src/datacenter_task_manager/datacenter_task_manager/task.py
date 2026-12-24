@@ -20,6 +20,8 @@ class Task(Node):
         qos=QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.states=self.create_publisher(String,'/hdd_task/state',qos)
         self.bay_id=self.param('bay_id',6)
+        if self.bay_id < 0 or self.bay_id > 23:
+            raise ValueError('bay_id must be between 0 and 23')
         bay_prefix='/bay' if self.bay_id < 0 else f'/bay/id_{self.bay_id}'
         self.create_subscription(String,bay_prefix+'/state',lambda m:setattr(self,'bay',m.data),qos)
         self.create_subscription(WrenchStamped,bay_prefix+'/press_force',self.force_received,10)

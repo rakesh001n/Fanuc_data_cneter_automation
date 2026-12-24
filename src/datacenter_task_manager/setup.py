@@ -8,6 +8,7 @@ setup(name=name, version='0.1.0', packages=[name], tests_require=['pytest'], dat
     ('share/'+name+'/launch', glob('launch/*.py')),
     ('share/'+name+'/config', glob('config/*.yaml'))],
     entry_points={'console_scripts': ['vision = datacenter_task_manager.vision:main',
-                                       'hdd_prepress = datacenter_task_manager.prepress:main',
-                                       'service_hdd = datacenter_task_manager.task:main',
+                                        'hdd_prepress = datacenter_task_manager.prepress:main',
+                                        'hdd_grasp = datacenter_task_manager.grasp:main',
+                                        'service_hdd = datacenter_task_manager.task:main',
                                        'target_monitor = datacenter_task_manager.target_monitor:main']})

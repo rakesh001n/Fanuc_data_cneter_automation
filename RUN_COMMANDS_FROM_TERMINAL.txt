@@ -1,0 +1,176 @@
+# Commands from terminal.png
+# ROS 2 Humble / Datacenter HDD maintenance workflow
+#
+# Use the same BAY_ID in every command. This example uses bay 1.
+# Start the terminals in order. Source the workspace in every terminal.
+# Do not run the combined hdd_demo launch together with the separate commands
+# below because that would start duplicate Gazebo/MoveIt processes.
+
+export BAY_ID=1
+
+###############################################################################
+# TERMINAL 1 - Gazebo maintenance scene and controllers
+###############################################################################
+
+cd ~/Datacenter_ws
+source /opt/ros/humble/setup.bash
+if [ -f .amr_install/setup.bash ]; then source .amr_install/setup.bash; fi
+source install/setup.bash
+source ~/.venv-bay-rfdetr/bin/activate
+
+export BAY_ID=1
+export RFDETR_WEIGHTS="$PWD/src/datacenter_vision_control/datacenter_vision_control/models/weights.pt"
+
+ros2 launch datacenter_amr_description maintenance_scene.launch.py \
+  hdd_demo:=true gui:=true rviz:=false bay_id:=${BAY_ID}
+
+###############################################################################
+# TERMINAL 2 - RGB-D coordinate conversion for the selected bay
+###############################################################################
+
+cd ~/Datacenter_ws
+source /opt/ros/humble/setup.bash
+if [ -f .amr_install/setup.bash ]; then source .amr_install/setup.bash; fi
+source install/setup.bash
+
+export BAY_ID=1
+
+ros2 run datacenter_vision_control vision_coord \
+  --ros-args \
+  -p use_sim_time:=true \
+  -p bay_id:=${BAY_ID}
+
+###############################################################################
+# TERMINAL 3 - MoveIt motion planning server
+###############################################################################
+
+cd ~/Datacenter_ws
+source /opt/ros/humble/setup.bash
+if [ -f .amr_install/setup.bash ]; then source .amr_install/setup.bash; fi
+source install/setup.bash
+
+ros2 launch datacenter_moveit_config move_group.launch.py
+
+###############################################################################
+# TERMINAL 4 - Selected-bay contact status monitor
+###############################################################################
+
+cd ~/Datacenter_ws
+source /opt/ros/humble/setup.bash
+if [ -f .amr_install/setup.bash ]; then source .amr_install/setup.bash; fi
+source install/setup.bash
+
+export BAY_ID=1
+
+ros2 topic echo /bay/id_${BAY_ID}/contact_status
+
+###############################################################################
+# TERMINAL 5 - MoveIt RViz view
+###############################################################################
+
+cd ~/Datacenter_ws
+source /opt/ros/humble/setup.bash
+if [ -f .amr_install/setup.bash ]; then source .amr_install/setup.bash; fi
+source install/setup.bash
+
+ros2 launch datacenter_moveit_config moveit_rviz.launch.py
+
+###############################################################################
+# TERMINAL 6 - Existing button press and HDD ejection sequence
+###############################################################################
+
+cd ~/Datacenter_ws
+source /opt/ros/humble/setup.bash
+if [ -f .amr_install/setup.bash ]; then source .amr_install/setup.bash; fi
+source install/setup.bash
+
+export BAY_ID=1
+
+ros2 run datacenter_task_manager hdd_prepress \
+  --ros-args \
+  -p use_sim_time:=true \
+  -p bay_id:=${BAY_ID} \
+  -p press:=true \
+  -p execute:=true
+
+# When prompted, type exactly:
+# PRESS 1
+#
+# Wait for the command to finish and confirm:
+# ros2 topic echo /bay/id_${BAY_ID}/state --once
+# Expected result:
+# data: EJECTED
+
+###############################################################################
+# TERMINAL 7 - Annotated camera image
+###############################################################################
+
+cd ~/Datacenter_ws
+source /opt/ros/humble/setup.bash
+if [ -f .amr_install/setup.bash ]; then source .amr_install/setup.bash; fi
+source install/setup.bash
+
+ros2 run rqt_image_view rqt_image_view /bay/annotated
+
+###############################################################################
+# TERMINAL 8 - NEW: grasp the HDD after ejection
+###############################################################################
+
+# Run this only after Terminal 6 has completed and the bay is EJECTED.
+# Keep Terminals 1, 2 and 3 running.
+
+cd ~/Datacenter_ws
+source /opt/ros/humble/setup.bash
+if [ -f .amr_install/setup.bash ]; then source .amr_install/setup.bash; fi
+source install/setup.bash
+
+export BAY_ID=1
+
+ros2 run datacenter_task_manager hdd_grasp \
+  --ros-args \
+  -p use_sim_time:=true \
+  -p bay_id:=${BAY_ID}
+
+# Expected sequence:
+# EJECTED -> open gripper -> wrist rotation -> pre-grasp ->
+# approach -> close gripper -> GRASPED
+
+###############################################################################
+# Monitoring commands
+###############################################################################
+
+# Run these in any additional sourced terminal:
+
+ros2 topic echo /hdd_task/state
+ros2 topic echo /bay/id_${BAY_ID}/state
+ros2 topic echo /bay/id_${BAY_ID}/target
+ros2 topic echo /bay/id_${BAY_ID}/inward
+
+###############################################################################
+# Important correction from the screenshot
+###############################################################################
+
+# The screenshot's bottom-right command appears to use:
+#
+# ros2 run datacenter_task_manager hdd_demo.launch.py gui:=false
+#
+# Launch files must be started with ros2 launch, not ros2 run. The corrected
+# combined-launch command is:
+#
+# ros2 launch datacenter_task_manager hdd_demo.launch.py \
+#   gui:=false bay_id:=${BAY_ID} target_slot:=slot_01_bay_1
+#
+# Use that combined launch instead of Terminals 1-3 and 6, not in addition
+# to them. It starts Gazebo, MoveIt, vision, and service_hdd together. It is
+# not used for the post-ejection hdd_grasp-only workflow above.
+
+###############################################################################
+# Stop/recovery
+###############################################################################
+
+# Stop a running command with Ctrl+C.
+# Cancel the grasp process safely:
+ros2 service call /hdd_grasp/cancel std_srvs/srv/Trigger '{}'
+
+# Reset the selected bay only after the robot and gripper are clear:
+ros2 service call /bay/id_${BAY_ID}/reset std_srvs/srv/Trigger '{}'

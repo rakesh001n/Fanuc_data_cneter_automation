@@ -247,7 +247,11 @@ class RemovableBay final : public ModelPlugin {
       rail->SetPosition(0, stroke);
       if (std::abs(rail->Position(0)-stroke)<=tolerance) state=EJECTED;
     }
-    if (!selected && state==EJECTED && robot && (near_grasp || fingersHolding())) {
+    // The selected demo bay follows the same attachment path as the
+    // unselected bays.  `selected` only controls which bay publishes the
+    // public demo feedback namespace; it must not prevent the HDD from being
+    // attached after a successful ejection.
+    if (state==EJECTED && robot && (near_grasp || fingersHolding())) {
       if (last_contact<0) last_contact=t;
       if (t-last_contact>0.025) {
         auto wrist=robot->GetLink("crx_J6_link");
