@@ -129,7 +129,7 @@ def test_panel_finishes():
             name = Path(uri).stem
             emission = visual.findtext('material/emissive')
             if 'pcie' in name.lower() and uri.lower().endswith('.stl'):
-                assert emission
+                assert tuple(map(float, emission.split())) == (0.03, 1, 0.19, 1)
                 lights.add(name)
             if emission:
                 assert max(map(float, emission.split()[:3])) > 0

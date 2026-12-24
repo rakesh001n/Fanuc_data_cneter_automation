@@ -77,7 +77,7 @@ def build_world(dell_share, *, closeup=False, rack_indices=range(1, 6)):
             emission = material.find('emissive')
             if emission is None:
                 emission = ET.SubElement(material, 'emissive')
-            emission.text = '0.01 0.85 1 1'
+            emission.text = '0.03 1 0.19 1'
         elif mesh.suffix == '.dae':
             material = visual.find('material')
             if material is not None:
