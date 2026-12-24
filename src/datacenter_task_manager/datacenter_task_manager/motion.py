@@ -79,7 +79,14 @@ class Motion:
             scene.world.collision_objects=list(obstacles)
         return self.action(self.plan,goal)
 
-    def straight(self,p, *, speed=None, stop_requested=None):
+    def straight(self,p, *, speed=None, stop_requested=None, incremental=False,
+                 start=None, max_segment=0.01):
+        if incremental:
+            if start is None:
+                raise ValueError('incremental straight move requires start pose')
+            return self.straight_incremental(
+                start, p, max_segment=max_segment, speed=speed,
+                stop_requested=stop_requested)
         req=GetCartesianPath.Request(); req.header.frame_id=self.frame; req.group_name='arm'; req.link_name=self.link
         req.start_state.is_diff=True; req.waypoints=[p]; req.max_step=self.step; req.revolute_jump_threshold=0.4
         scale=self.speed if speed is None else min(speed,self.speed)
@@ -89,6 +96,30 @@ class Motion:
             raise RuntimeError(f'Incomplete Cartesian path: {path.fraction:.3f} ({path.error_code.val})')
         goal=ExecuteTrajectory.Goal(); goal.trajectory=path.solution
         self.action(self.execute,goal,stop_requested=stop_requested)
+
+    def straight_incremental(self, start, target, *, max_segment=0.01,
+                             speed=None, stop_requested=None):
+        """Execute a straight Cartesian move as checked short segments.
+
+        Short segments keep the current controller state synchronized with
+        MoveIt during contact-sensitive press and withdrawal motions. Each
+        segment still uses collision checking and must have a complete path.
+        """
+        start_position = np.array([
+            start.position.x, start.position.y, start.position.z], dtype=float)
+        target_position = np.array([
+            target.position.x, target.position.y, target.position.z], dtype=float)
+        distance = np.linalg.norm(target_position - start_position)
+        count = max(1, int(np.ceil(distance / max_segment)))
+        for index in range(1, count + 1):
+            if stop_requested and stop_requested():
+                return
+            waypoint = deepcopy(target)
+            position = start_position + (target_position - start_position) * index / count
+            waypoint.position.x, waypoint.position.y, waypoint.position.z = \
+                map(float, position)
+            self.straight(
+                waypoint, speed=speed, stop_requested=stop_requested)
 
     def rotate_tcp(self, p, angle_rad, axis='x'):
         """Return *p* with a relative rotation about a TCP-local axis."""

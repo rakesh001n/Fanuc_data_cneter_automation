@@ -341,8 +341,13 @@ class Prepress(Node):
         if not check.clear:
             raise RuntimeError(f'Reached standoff has no clear finger sweep: {check.detail}')
         self.press_motion = True
-        self.motion.straight(offset(tcp, x=distance+0.002), speed=0.02,
-                             stop_requested=lambda: self.bay_state != 'LATCHED')
+        press_target = offset(tcp, x=distance+0.002)
+        self.get_logger().info(
+            f'Pressing along checked Cartesian path ({distance+0.002:.4f} m)')
+        self.motion.straight(
+            press_target, speed=0.02,
+            stop_requested=lambda: self.bay_state != 'LATCHED',
+            incremental=True, start=tcp, max_segment=0.001)
         measured = self.wait_for_stop()
         # 100 mm selected-carrier travel plus room for both finger pads.
         # Preserve actual wrist orientation and lateral position while backing out.
@@ -350,7 +355,11 @@ class Prepress(Node):
         withdrawal = max(0.16, self.standoff) + (position(measured)-position(contact)) @ inward
         clear = deepcopy(measured)
         clear.position.x,clear.position.y,clear.position.z = map(float,position(measured)-withdrawal*inward)
-        self.motion.straight(clear, speed=0.05)
+        self.get_logger().info(
+            f'Withdrawing along checked Cartesian path ({withdrawal:.4f} m)')
+        self.motion.straight(
+            clear, speed=0.05, incremental=True, start=measured,
+            max_segment=0.01)
         self.verify_pose(clear)
         self.press_motion = False
         if self.bay_state == 'CONTACT_STOP':
