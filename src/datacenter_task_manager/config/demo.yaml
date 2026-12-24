@@ -30,4 +30,7 @@ service_hdd:
     placement_surface_height_m: 0.12
     placement_tcp_clearance_m: 0.065
     marker_to_grasp_xyz: [0.0, 0.0, 0.0]
+    placement_xyz_base: [0.18, 0.22, 0.10775]
+    placement_approach_m: 0.08
+    placement_roll_rad: 1.57079632679
     motion_timeout_s: 120.0

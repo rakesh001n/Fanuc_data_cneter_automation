@@ -9,7 +9,7 @@ import numpy as np
 import cv2
 import rclpy
 from cv_bridge import CvBridge, CvBridgeError
-from geometry_msgs.msg import PointStamped, Vector3Stamped
+from geometry_msgs.msg import PointStamped, PoseStamped, Vector3Stamped
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, DurabilityPolicy, qos_profile_sensor_data
 from rclpy.time import Time
@@ -46,6 +46,16 @@ class Grasp(Node):
             'gripper_closing_m', 0.0).value
         self.marker_to_grasp_xyz = self.declare_parameter(
             'marker_to_grasp_xyz', [0.0, 0.0, 0.0]).value
+        self.extract_distance = self.declare_parameter(
+            'extract_m', 0.115).value
+        self.extraction_speed = self.declare_parameter(
+            'extraction_speed_scale', 0.06).value
+        self.placement_xyz_base = self.declare_parameter(
+            'placement_xyz_base', [0.18, 0.22, 0.10775]).value
+        self.placement_approach_m = self.declare_parameter(
+            'placement_approach_m', 0.08).value
+        self.placement_roll = self.declare_parameter(
+            'placement_roll_rad', math.pi / 2).value
         self.detection_timeout = self.declare_parameter(
             'detection_timeout_s', 30.0).value
         self.grasp_timeout = self.declare_parameter(
@@ -54,6 +64,8 @@ class Grasp(Node):
         self.motion = Motion(self, default_frame=FRAME)
         self.jaw = self.create_publisher(
             Float64MultiArray, '/gripper_controller/commands', 2)
+        self.states = self.create_publisher(
+            String, '/hdd_grasp/state', qos_profile_sensor_data)
         self.cancelled = False
         self.bay_state = ''
         self.last_stamp = 0
@@ -209,6 +221,10 @@ class Grasp(Node):
     def jaw_to(self, position):
         self.jaw.publish(Float64MultiArray(data=[float(position)]))
 
+    def state(self, value):
+        self.states.publish(String(data=value))
+        self.get_logger().info(value)
+
     def fresh_face(self):
         def ready():
             return len(self.samples) == 3 and stable_face(self.samples) is not None
@@ -218,14 +234,15 @@ class Grasp(Node):
         return stable_face(self.samples)
 
     def run(self):
+        self.state('WAIT_FOR_EJECTION')
         self.until(
             lambda: self.bay_state == 'EJECTED'
             and self.jaw.get_subscription_count() > 0,
             30.0,
             f'Bay {self.bay_id} is not EJECTED or gripper controller is unavailable')
-        self.get_logger().info(
-            f'Bay {self.bay_id}: ejection confirmed; starting HDD grasp')
+        self.state('EJECTION_CONFIRMED')
 
+        self.state('LOCALIZE_HDD')
         face = self.fresh_face()
         if len(self.marker_to_grasp_xyz) != 3:
             raise RuntimeError('marker_to_grasp_xyz must contain three values')
@@ -240,12 +257,13 @@ class Grasp(Node):
         pregrasp = offset(grasp, x=-self.approach)
 
         self.jaw_to(self.gripper_open)
-        self.get_logger().info('Planning HDD pre-grasp pose')
+        self.state('PLAN_PREGRASP')
         self.motion.transit(pregrasp)
-        self.get_logger().info('HDD pre-grasp pose reached')
+        self.state('PREGRASP_REACHED')
 
+        self.state('APPROACH_HDD')
         self.motion.straight(grasp, speed=self.approach_speed)
-        self.get_logger().info('At HDD grasp pose; closing gripper')
+        self.state('CLOSE_GRIPPER')
         self.jaw_to(self.gripper_closed)
 
         self.until(
@@ -253,8 +271,54 @@ class Grasp(Node):
             self.grasp_timeout,
             'Gazebo did not confirm GRASPED; HDD was not attached')
         self.motion.attach()
-        self.get_logger().info(
-            f'Bay {self.bay_id}: HDD GRASPED successfully')
+        self.state('GRASPED')
+
+        self.state('EXTRACT_HDD')
+        extraction_target = offset(grasp, x=-self.extract_distance)
+        self.motion.straight(extraction_target, speed=self.extraction_speed)
+        self.until(
+            lambda: self.bay_state == 'GRASPED',
+            self.grasp_timeout,
+            'HDD grasp was lost during extraction')
+        self.state('EXTRACTED')
+
+        if len(self.placement_xyz_base) != 3:
+            raise RuntimeError('placement_xyz_base must contain three values')
+        self.state('PLAN_PLACEMENT')
+        placement_orientation = self.motion.rotate_tcp(
+            grasp, self.placement_roll, 'x')
+        placement = PoseStamped()
+        placement.header.frame_id = 'base_link'
+        placement.header.stamp = self.get_clock().now().to_msg()
+        placement.pose = deepcopy(placement_orientation)
+        placement.pose.position.x = float(self.placement_xyz_base[0])
+        placement.pose.position.y = float(self.placement_xyz_base[1])
+        placement.pose.position.z = float(self.placement_xyz_base[2])
+        try:
+            placement = self.tf_buffer.transform(placement, FRAME)
+        except TransformException as exc:
+            raise RuntimeError(f'No TF from base_link to {FRAME}: {exc}') from exc
+
+        # Validate the final placement with MoveIt before moving the payload.
+        self.motion.transit(placement.pose, plan_only=True)
+        approach = deepcopy(placement)
+        approach.pose.position.z += self.placement_approach_m
+        self.motion.transit(approach.pose)
+        self.state('LOWER_TO_AMR_DECK')
+        self.motion.straight(placement.pose, speed=self.extraction_speed)
+
+        self.state('RELEASE_HDD')
+        self.jaw_to(self.gripper_open)
+        self.until(
+            lambda: self.bay_state == 'PLACED',
+            self.grasp_timeout,
+            'Gazebo did not confirm HDD PLACED')
+        self.motion.placed(placement.pose)
+        self.state('PLACED')
+
+        self.state('RETREAT')
+        self.motion.transit(approach.pose)
+        self.state('COMPLETE')
 
 
 def main(args=None):

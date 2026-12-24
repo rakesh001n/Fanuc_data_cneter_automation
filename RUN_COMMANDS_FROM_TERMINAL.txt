@@ -133,7 +133,8 @@ ros2 run datacenter_task_manager hdd_grasp \
 
 # Expected sequence:
 # EJECTED -> open gripper -> wrist rotation -> pre-grasp ->
-# approach -> close gripper -> GRASPED
+# approach -> close gripper -> GRASPED -> EXTRACTED ->
+# move above AMR deck -> lower -> release -> PLACED -> retreat
 
 ###############################################################################
 # Monitoring commands
@@ -145,6 +146,7 @@ ros2 topic echo /hdd_task/state
 ros2 topic echo /bay/id_${BAY_ID}/state
 ros2 topic echo /bay/id_${BAY_ID}/target
 ros2 topic echo /bay/id_${BAY_ID}/inward
+ros2 topic echo /hdd_grasp/state
 
 ###############################################################################
 # Important correction from the screenshot
