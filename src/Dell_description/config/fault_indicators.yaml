@@ -1,0 +1,46 @@
+models:
+  1: dell_server_1
+  2: dell_server_2
+  3: dell_server_3
+  4: dell_server_4
+  5: dell_server_5
+
+# Chassis numbers run bottom to top: [CAD prefix, visual suffix offset].
+chassis:
+  1: [rack, 0]
+  2: [slot_01, 10]
+  3: [slot_02, 20]
+  4: [slot_03, 30]
+
+panel_link: rack_base_link
+panel_visual: '{link}_fixed_joint_lump__{prefix}_{part}_visual_{suffix}'
+
+# Indicator ID: [original CAD link / STL stem, base visual suffix].
+panel:
+  temperature: [Temp_1, 1]
+  data: [Data_1, 2]
+  power: [power_1, 3]
+  power_thunder: [power_thunder_1, 4]
+  memory: [mem_1, 5]
+  pcie: [PCIE_board_1, 6]
+  pcie_pin: [Pcie_pin_1, 7]
+  status_strip: [indication_blue_light_1, 8]
+  on_light: [On_light_1, 9]
+
+# Each primary ID also sets and resets these pieces on the same chassis.
+# The additional pieces remain addressable by their own IDs.
+additional_parts:
+  pcie: [pcie_pin]
+  power: [power_thunder]
+
+hdd:
+  bays: [1, 2, 3, 4, 5, 6]
+  indicator: 'hdd_health_{bay}'
+  link: '{prefix}_Hdd_{bay}'
+  visual: '{link}_fixed_joint_lump__{prefix}_hdd_health_{bay}_visual_1'
+
+# Color convention for this simulation. The service accepts raw RGBA.
+palette:
+  healthy: [0.03, 1.0, 0.19]
+  warning: [1.0, 0.45, 0.0]
+  fault: [1.0, 0.0, 0.0]

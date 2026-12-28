@@ -19,7 +19,10 @@ def make_scene(context):
     world_file = Path(files.name) / 'server_row.world'
     closeup = LaunchConfiguration('closeup').perform(context) == 'true'
     rack_indices = map(int, LaunchConfiguration('rack_indices').perform(context).split(','))
-    world = build_world(dell_share, closeup=closeup, rack_indices=rack_indices)
+    world = build_world(
+        dell_share, closeup=closeup, rack_indices=rack_indices,
+        fault_indicators=LaunchConfiguration('fault_indicators').perform(context) == 'true',
+    )
     world.write(world_file, encoding='utf-8', xml_declaration=True)
 
     def cleanup(context):
@@ -40,6 +43,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('closeup', default_value='false', choices=['true', 'false']),
+        DeclareLaunchArgument('fault_indicators', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('rack_indices', default_value='1,2,3,4,5'),
         OpaqueFunction(function=make_scene),
     ])

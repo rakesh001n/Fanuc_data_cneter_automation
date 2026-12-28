@@ -105,6 +105,43 @@ def test_selected_rack_instances_keep_original_row_positions():
     assert models['dell_server_5'].findtext('pose') == '1.70 0 0 0 0 0'
 
 
+def test_fault_indicator_groups_leave_racks_unchanged():
+    """Two grouped IDs reuse existing visuals within each chassis."""
+    share = Path(__file__).resolve().parents[1]
+    original = build_world(share)
+    configured = build_world(share, fault_indicators=True)
+    scene = configured.find('world')
+    plugin, = scene.findall("plugin[@filename='libfault_indicators.so']")
+    targets = plugin.findall('target')
+    assert Counter(target.findtext('server_id') for target in targets) == {
+        f'rack_{rack}_server_{chassis}': 17
+        for rack in range(1, 6) for chassis in range(1, 5)
+    }
+    for rack in range(1, 6):
+        for chassis, prefix in enumerate(('rack', 'slot_01', 'slot_02', 'slot_03'), start=1):
+            server = [t for t in targets if t.findtext('server_id') == f'rack_{rack}_server_{chassis}']
+            assert {t.findtext('model') for t in server} == {f'dell_server_{rack}'}
+            assert len({t.findtext('indicator_id') for t in server}) == 15
+            assert len({(t.findtext('link'), t.findtext('visual')) for t in server}) == 15
+            suffix_offset = 10 * (chassis - 1)
+            for indicator, parts in (
+                ('pcie', [('PCIE_board_1', 6), ('Pcie_pin_1', 7)]),
+                ('power', [('power_1', 3), ('power_thunder_1', 4)]),
+                ('pcie_pin', [('Pcie_pin_1', 7)]),
+                ('power_thunder', [('power_thunder_1', 4)]),
+                ('memory', [('mem_1', 5)]),
+            ):
+                selected = [t for t in server if t.findtext('indicator_id') == indicator]
+                assert {t.findtext('link') for t in selected} == {'rack_base_link'}
+                assert [t.findtext('visual') for t in selected] == [
+                    f'rack_base_link_fixed_joint_lump__{prefix}_{part}_visual_{suffix_offset + number}'
+                    for part, number in parts
+                ]
+
+    scene.remove(plugin)
+    assert ET.tostring(configured.getroot()) == ET.tostring(original.getroot())
+
+
 
 
 def test_panel_finishes():
@@ -112,8 +149,8 @@ def test_panel_finishes():
     share = Path(__file__).resolve().parents[1]
     world = build_world(share, closeup=True)
     assert world.findtext('world/gui/camera/pose').split()[1] == '-0.84'
-    lights = {'indication_blue_light_1', 'On_light_1', 'power_1', 'Data_1',
-              'PCIE_board_1', 'Pcie_pin_1'}
+    lights = {'indication_blue_light_1', 'On_light_1', 'power_1', 'power_thunder_1',
+              'Data_1', 'Temp_1', 'mem_1', 'PCIE_board_1', 'Pcie_pin_1'}
     lights.update(f'hdd_health_{i}' for i in range(1, 7))
     textured = Counter(base_link=1, server_1u=3)
     textured.update({f'Hdd_{i}': 4 for i in range(1, 7)})

@@ -31,7 +31,10 @@ def launch_setup(context):
     files = TemporaryDirectory(prefix='datacenter_maintenance_')
     world_file = Path(files.name) / 'maintenance.world'
     rack_index = int(LaunchConfiguration('rack_index').perform(context))
-    world = build_world(dell_share, closeup=False, rack_indices=[rack_index])
+    world = build_world(
+        dell_share, closeup=False, rack_indices=[rack_index],
+        fault_indicators=LaunchConfiguration('fault_indicators').perform(context) == 'true',
+    )
     demo = LaunchConfiguration('hdd_demo').perform(context) == 'true'
     if demo:
         rack = world.find(f"world/model[@name='dell_server_{rack_index}']")
@@ -143,6 +146,7 @@ def launch_setup(context):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('hdd_demo', default_value='false', choices=['true','false']),
+        DeclareLaunchArgument('fault_indicators', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('rviz', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('rack_index', default_value='3', choices=['1', '2', '3', '4', '5']),

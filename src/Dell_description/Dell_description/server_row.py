@@ -9,6 +9,7 @@ from xml.etree import ElementTree as ET
 from ament_index_python.packages import get_package_share_directory
 
 from Dell_description.button_markers import add_button_markers
+from Dell_description.fault_indicators import add_fault_indicator_plugin
 
 
 def configure_press_demo(rack, bay_id):
@@ -44,7 +45,8 @@ def configure_press_demo(rack, bay_id):
             ET.SubElement(plugin, key).text = str(value)
 
 
-def build_world(dell_share, *, closeup=False, rack_indices=range(1, 6)):
+def build_world(dell_share, *, closeup=False, rack_indices=range(1, 6),
+                fault_indicators=False):
     world = ET.parse(dell_share / 'worlds' / 'server_row.world')
     if closeup:
         world.find('world/gui/camera/pose').text = '0 -0.84 0.645 0 0.15 1.57079632679'
@@ -91,4 +93,8 @@ def build_world(dell_share, *, closeup=False, rack_indices=range(1, 6)):
         instance.set('name', f'dell_server_{i}')
         ET.SubElement(instance, 'pose').text = f'{(i - 3) * .85:.2f} 0 0 0 0 0'
         world.find('world').append(instance)
+    if fault_indicators:
+        add_fault_indicator_plugin(
+            world.find('world'), dell_share / 'config' / 'fault_indicators.yaml'
+        )
     return world

@@ -29,6 +29,7 @@ setup(
     entry_points={
         'console_scripts': [
             'export_populated_rack = Dell_description.populated_rack:main',
+            'indicator_client = Dell_description.indicator_client:main',
         ],
     },
 )

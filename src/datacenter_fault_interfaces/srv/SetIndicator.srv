@@ -1,0 +1,6 @@
+string server_id
+string indicator_id
+std_msgs/ColorRGBA color
+---
+bool success
+string message
