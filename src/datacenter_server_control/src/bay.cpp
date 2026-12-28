@@ -21,11 +21,12 @@ class RemovableBay final : public ModelPlugin {
   State state = LATCHED;
   physics::ModelPtr rack, robot;
   physics::JointPtr rail, button, grip;
-  physics::LinkPtr drive, key, guide;
+  physics::LinkPtr drive, key;
+  sdf::ElementPtr rail_spec;
   ignition::math::Pose3d seated, seated_key;
   ignition::math::Vector3d axis;
   double press, release, stroke, tolerance, max_press_force, last = -1, last_contact = -1;
-  bool detached = false, assist = false, selected = false;
+  bool assist = false, selected = false;
   double retract_force;
   std::string contact_reason = "CLEAR";
   rclcpp::Publisher<std_msgs::msg::String>::SharedPtr contact_status;
@@ -57,7 +58,8 @@ class RemovableBay final : public ModelPlugin {
         tolerance > 0 && tolerance < stroke && stroke <= rail->UpperLimit(0))) {
       gzerr << "Invalid removable bay joints or thresholds\n"; return;
     }
-    drive = rail->GetChild(); guide = rail->GetParent(); key = button->GetChild();
+    rail_spec = rail->GetSDF()->Clone();
+    drive = rail->GetChild(); key = button->GetChild();
     seated = drive->WorldPose(); seated_key = key->WorldPose(); axis = rail->GlobalAxis(0);
     rail->SetUpperLimit(0, 0);
     node = gazebo_ros::Node::Get(sdf);
@@ -145,8 +147,17 @@ class RemovableBay final : public ModelPlugin {
     if (grip) { grip->Detach(); grip->Fini(); grip.reset(); }
     drive->SetWorldPose(seated); key->SetWorldPose(seated_key);
     for (auto link : {drive, key}) { link->SetLinearVel({0,0,0}); link->SetAngularVel({0,0,0}); }
-    if (detached) { rail->Attach(guide, drive); rail->SetAxis(0, {0,0,1}); }
-    detached = false; rail->SetPosition(0, 0); button->SetPosition(0, 0);
+    if (!rail) {
+      rail = rack->CreateJoint(rail_spec->Clone());
+      if (!rail) {
+        gzerr << "Could not restore HDD carrier joint\n";
+        state = CONTACT_STOP;
+        contact_reason = "Carrier joint unavailable";
+        return;
+      }
+      rail->Init();
+    }
+    rail->SetPosition(0, 0); button->SetPosition(0, 0);
     rail->SetLowerLimit(0, 0); rail->SetUpperLimit(0, 0); state = LATCHED; last = last_contact = -1;
   }
 
@@ -238,7 +249,7 @@ class RemovableBay final : public ModelPlugin {
     }
     // A contact stop means the button was not pressed far enough to enter
     // PRESSED. Once the arm is verified clear, allow an explicit eject.
-    if (eject_requested && state==CONTACT_STOP && q>=release && fingersClear()) {
+    if (eject_requested && rail && state==CONTACT_STOP && q>=release && fingersClear()) {
       state=EJECTING; rail->SetUpperLimit(0, stroke);
     }
     if (state==EJECTING) {
@@ -256,9 +267,22 @@ class RemovableBay final : public ModelPlugin {
       if (t-last_contact>0.025) {
         auto wrist=robot->GetLink("crx_J6_link");
         if (wrist) {
-          grip=rack->GetWorld()->Physics()->CreateJoint("fixed",robot);
-          rail->Detach(); detached=true;
-          grip->Load(wrist,drive,ignition::math::Pose3d::Zero); grip->Init(); state=GRASPED;
+          // Unregister the slider from the model before ODE steps again.
+          // Detach alone leaves a bodyless slider available to joint readers.
+          if (rack->RemoveJoint(rail->GetName())) {
+            rail.reset();
+            // Create this after finalizing the rail: Gazebo 11.10 clears
+            // Joint's shared SDF template when a joint is finalized.
+            grip=rack->GetWorld()->Physics()->CreateJoint("fixed",robot);
+          }
+          if (grip) {
+            grip->Load(wrist,drive,ignition::math::Pose3d::Zero);
+            grip->Init();
+            state=GRASPED;
+          } else {
+            state=CONTACT_STOP;
+            contact_reason="Could not transfer HDD from rail to wrist";
+          }
         }
       }
     } else last_contact=-1;
@@ -274,7 +298,7 @@ class RemovableBay final : public ModelPlugin {
       }
       std_msgs::msg::String msg; msg.data=names[state]; status->publish(msg);
       sensor_msgs::msg::JointState js; js.header.stamp=node->now(); js.name={button->GetName()}; js.position={q};
-      if (!detached) { js.name.push_back(rail->GetName()); js.position.push_back(rail->Position(0)); }
+      if (rail) { js.name.push_back(rail->GetName()); js.position.push_back(rail->Position(0)); }
       joints->publish(js);
     }
   }

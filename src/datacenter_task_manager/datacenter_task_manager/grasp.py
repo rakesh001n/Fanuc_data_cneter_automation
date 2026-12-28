@@ -9,11 +9,11 @@ import numpy as np
 import cv2
 import rclpy
 from cv_bridge import CvBridge, CvBridgeError
-from geometry_msgs.msg import PointStamped, PoseStamped, Vector3Stamped
+from geometry_msgs.msg import PointStamped, Vector3Stamped
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, DurabilityPolicy, qos_profile_sensor_data
 from rclpy.time import Time
-from sensor_msgs.msg import Image, CameraInfo
+from sensor_msgs.msg import Image, CameraInfo, JointState
 from std_msgs.msg import Float64MultiArray, String
 from std_srvs.srv import Trigger
 from tf2_ros import Buffer, TransformListener, TransformException
@@ -37,9 +37,9 @@ class Grasp(Node):
         self.wrist_angle = self.declare_parameter(
             'wrist_rotation_angle_rad', math.pi / 2).value
         self.wrist_axis = self.declare_parameter('wrist_rotation_axis', 'x').value
-        self.speed = self.declare_parameter('speed_scale', 0.15).value
+        self.speed = self.declare_parameter('speed_scale', 0.50).value
         self.approach_speed = self.declare_parameter(
-            'approach_speed_scale', 0.08).value
+            'approach_speed_scale', 0.20).value
         self.gripper_open = self.declare_parameter(
             'gripper_opening_m', 0.035).value
         self.gripper_closed = self.declare_parameter(
@@ -49,9 +49,9 @@ class Grasp(Node):
         self.extract_distance = self.declare_parameter(
             'extract_m', 0.115).value
         self.extraction_speed = self.declare_parameter(
-            'extraction_speed_scale', 0.06).value
+            'extraction_speed_scale', 0.15).value
         self.placement_xyz_base = self.declare_parameter(
-            'placement_xyz_base', [0.18, 0.22, 0.10775]).value
+            'placement_xyz_base', [0.18, 0.22, 0.13]).value
         self.placement_approach_m = self.declare_parameter(
             'placement_approach_m', 0.08).value
         self.placement_roll = self.declare_parameter(
@@ -60,6 +60,9 @@ class Grasp(Node):
             'detection_timeout_s', 30.0).value
         self.grasp_timeout = self.declare_parameter(
             'grasp_confirmation_timeout_s', 15.0).value
+        self.motion_timeout = self.declare_parameter('motion_timeout_s', 300.0).value
+        if not math.isfinite(self.motion_timeout) or self.motion_timeout <= 0:
+            raise ValueError('motion_timeout_s must be finite and positive')
 
         self.motion = Motion(self, default_frame=FRAME)
         self.jaw = self.create_publisher(
@@ -68,6 +71,7 @@ class Grasp(Node):
             String, '/hdd_grasp/state', qos_profile_sensor_data)
         self.cancelled = False
         self.bay_state = ''
+        self.finger_position = None
         self.last_stamp = 0
         self.samples = deque(maxlen=3)
         self.bridge = CvBridge()
@@ -78,6 +82,8 @@ class Grasp(Node):
         prefix = f'/bay/id_{self.bay_id}'
         self.create_subscription(
             String, prefix + '/state', self.state_received, qos)
+        self.create_subscription(
+            JointState, '/joint_states', self.joints_received, qos_profile_sensor_data)
         self.create_service(Trigger, '/hdd_grasp/cancel', self.cancel)
 
         rgb = message_filters.Subscriber(
@@ -99,6 +105,12 @@ class Grasp(Node):
 
     def state_received(self, message):
         self.bay_state = message.data
+
+    def joints_received(self, message):
+        for name, position in zip(message.name, message.position):
+            if name == 'left_finger_joint':
+                self.finger_position = position
+                break
 
     @staticmethod
     def marker_normal(depth, corners, camera_matrix):
@@ -215,7 +227,7 @@ class Grasp(Node):
         raise RuntimeError('shutdown')
 
     def result(self, future):
-        self.until(future.done, 90.0, 'MoveIt request timed out')
+        self.until(future.done, self.motion_timeout, 'MoveIt request timed out')
         return future.result()
 
     def jaw_to(self, position):
@@ -281,43 +293,46 @@ class Grasp(Node):
             self.grasp_timeout,
             'HDD grasp was lost during extraction')
         self.state('EXTRACTED')
+        self.place_on_deck(grasp)
 
+    def place_on_deck(self, grasp):
         if len(self.placement_xyz_base) != 3:
             raise RuntimeError('placement_xyz_base must contain three values')
         self.state('PLAN_PLACEMENT')
-        placement_orientation = self.motion.rotate_tcp(
-            grasp, self.placement_roll, 'x')
-        placement = PoseStamped()
-        placement.header.frame_id = 'base_link'
-        placement.header.stamp = self.get_clock().now().to_msg()
-        placement.pose = deepcopy(placement_orientation)
-        placement.pose.position.x = float(self.placement_xyz_base[0])
-        placement.pose.position.y = float(self.placement_xyz_base[1])
-        placement.pose.position.z = float(self.placement_xyz_base[2])
+        placement = self.motion.rotate_tcp(grasp, self.placement_roll, 'x')
+        target = PointStamped()
+        target.header.frame_id = 'base_link'
+        target.point.x, target.point.y, target.point.z = map(float, self.placement_xyz_base)
         try:
-            placement = self.tf_buffer.transform(placement, FRAME)
+            # The grasp orientation is already in FRAME; only the deck point
+            # is specified relative to base_link.
+            placement.position = self.tf_buffer.transform(target, FRAME).point
         except TransformException as exc:
             raise RuntimeError(f'No TF from base_link to {FRAME}: {exc}') from exc
 
-        # Validate the final placement with MoveIt before moving the payload.
-        self.motion.transit(placement.pose, plan_only=True)
         approach = deepcopy(placement)
-        approach.pose.position.z += self.placement_approach_m
-        self.motion.transit(approach.pose)
+        approach.position.z += self.placement_approach_m
+        self.motion.transit(approach)
         self.state('LOWER_TO_AMR_DECK')
-        self.motion.straight(placement.pose, speed=self.extraction_speed)
+        self.motion.straight(placement, speed=self.extraction_speed)
 
         self.state('RELEASE_HDD')
+        self.finger_position = None
         self.jaw_to(self.gripper_open)
         self.until(
             lambda: self.bay_state == 'PLACED',
             self.grasp_timeout,
             'Gazebo did not confirm HDD PLACED')
-        self.motion.placed(placement.pose)
+        self.motion.placed(placement)
         self.state('PLACED')
 
+        # Gazebo detaches at 21 mm, before the fingers have cleared the HDD.
+        self.until(
+            lambda: self.finger_position is not None
+            and self.finger_position >= self.gripper_open - 0.001,
+            self.grasp_timeout, 'Gripper did not finish opening after release')
         self.state('RETREAT')
-        self.motion.transit(approach.pose)
+        self.motion.straight(approach, speed=self.extraction_speed)
         self.state('COMPLETE')
 
 
