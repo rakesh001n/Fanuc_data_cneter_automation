@@ -2,7 +2,7 @@
 
 > Server maintenance in Gazebo with a wrist RGB-D camera, RF-DETR detection and MoveIt arm planning.
 
-**Project status:** Live 2D detection works on the CRX-3iA wrist camera. The next step is to combine detections with depth and publish 3D targets in `base_link`. **Framework:** ROS 2 Humble.
+**Project status:** The CRX-3iA can grasp an ejected HDD, extract it from the simulated rack and place it on the AMR deck. The grasp node uses the selected bay’s ArUco marker and wrist RGB-D camera. **Framework:** ROS 2 Humble.
 
 ### Current Implementation Status
 
@@ -20,37 +20,45 @@ Validated so far:
 
 - `datacenter_amr_description`, `datacenter_task_manager` and `datacenter_vision_control` build successfully with `colcon`.
 - The earlier demo validation reached button press, release and ejection states.
+- Live Gazebo runs verified extraction from bay 1, placement on the AMR deck and upward retreat. Placement and retreat were verified in two stages; the faster speed defaults below have not been validated in a full live cycle.
 - The live Gazebo wrist-camera test showed **six or more detections in a frame**. This count includes both drives and buttons. It varies with the camera pose.
 
 Still pending runtime validation:
 
 - Force-limit abort behavior during a live press.
-- Fresh post-ejection HDD detection, grasp, extraction and placement.
+- Repeatability of the complete removal and placement sequence across bays.
 - Detection accuracy on held-out rack slots and camera poses.
 
-### Current Demo Test
+### Run HDD removal and deck placement
 
-Start the maintenance scene with the bay plugin enabled.
+Follow the [terminal-by-terminal instructions](RUN_COMMANDS_FROM_TERMINAL.txt) to start the maintenance scene, MoveIt, controllers and vision nodes, then run `hdd_prepress`. Use the same `BAY_ID` in every terminal. Once `/bay/id_${BAY_ID}/state` reports `EJECTED`, run:
 
 ```bash
 source /opt/ros/humble/setup.bash
-source .amr_install/setup.bash
-colcon build
 source install/setup.bash
-ros2 launch datacenter_amr_description maintenance_scene.launch.py hdd_demo:=true
+export BAY_ID=1  # Match the bay selected at launch
+ros2 run datacenter_task_manager hdd_grasp --ros-args \
+  -p use_sim_time:=true -p bay_id:=${BAY_ID}
 ```
 
-The rack has a small ArUco label beside each HDD release button. Use [the run commands](RUN_COMMANDS.txt) to view RF-DETR detections and plan manually in MoveIt. The older automatic HDD launch relied on the colored stickers. Automatic servicing needs RGB-D target poses on `/targets/button` and `/targets/hdd` from the new detection pipeline.
+Watch `/hdd_grasp/state` for `GRASPED`, `EXTRACTED`, `LOWER_TO_AMR_DECK`, `PLACED`, then `COMPLETE`. On grasp, Gazebo removes the carrier rail before attaching the drive to the wrist. The arm moves above the deck, lowers the drive, opens the gripper and retreats straight up. `PLACED` confirms release; `COMPLETE` confirms retreat. Restarting `hdd_grasp` starts a new task at `WAIT_FOR_EJECTION`; it does not resume a held drive.
 
-Monitor the bay with `ros2 topic echo /bay/state` and the simulated button force with `ros2 topic echo /bay/press_force`. When `service_hdd` is running, `ros2 topic echo /hdd_task/state` shows task progress. The task waits in `DETECT_BUTTON` until the target poses are available.
+| `hdd_grasp` parameter | Default | Meaning |
+|---|---:|---|
+| `motion_timeout_s` | `300.0` | Wall-clock wait per MoveIt response, in seconds |
+| `speed_scale` | `0.50` | Joint-space transit speed and acceleration scale |
+| `approach_speed_scale` | `0.20` | Cartesian approach to the HDD |
+| `extraction_speed_scale` | `0.15` | Extraction, lowering and retreat |
+| `placement_xyz_base` | `[0.18, 0.22, 0.13]` | TCP release position in `base_link`, in metres |
+| `placement_approach_m` | `0.08` | Height above the release position before descent |
 
-Monitor the bay with `ros2 topic echo /bay/state` and the simulated button force with `ros2 topic echo /bay/press_force`. When `service_hdd` is running, `ros2 topic echo /hdd_task/state` shows task progress. The task waits in `DETECT_BUTTON` until the target poses are available.
+Append `-p motion_timeout_s:=600.0` to the command for a ten-minute response timeout. This changes the node’s wait deadline; collision and IK failures still report immediately.
 
 ## 1. Project Overview
 
 Future Data Center is a robotics research and development project exploring the use of Physical AI to automate hardware maintenance inside data centers. The objective is to develop a robotic system capable of perceiving server components, understanding their spatial configuration, and autonomously performing removal and insertion tasks.
 
-The prototype uses a FANUC CRX-3iA collaborative arm fixed to the deck of a differential-drive autonomous mobile robot (AMR). A generic parallel gripper is mounted on the arm's flange. The custom Dell PowerEdge R260 server model is available as a separate description package; integrating it with the mobile manipulator for HDD servicing is the next simulation milestone.
+The prototype uses a FANUC CRX-3iA collaborative arm fixed to the deck of a differential-drive autonomous mobile robot (AMR). A generic parallel gripper is mounted on the arm's flange. The maintenance scene combines the mobile manipulator with the custom Dell PowerEdge R260 server model.
 
 The planned pipeline connects RF-DETR detections to RGB-D pose estimation, TF2 transformation, MoveIt planning and a feedback-driven task state machine.
 
