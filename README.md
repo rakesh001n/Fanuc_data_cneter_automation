@@ -2,7 +2,9 @@
 
 > Server maintenance in Gazebo with a wrist RGB-D camera, RF-DETR detection and MoveIt arm planning.
 
-**Project status:** The CRX-3iA can grasp an ejected HDD, extract it from the simulated rack and place it on the AMR deck. The grasp node uses the selected bay’s ArUco marker and wrist RGB-D camera. **Framework:** ROS 2 Humble.
+**What works in Gazebo (ROS 2 Humble):** The FANUC CRX-3iA can press a selected HDD bay’s release button, grasp the ejected drive, extract it and place it on the AMR deck. A separate inspection workflow identifies a server by its chassis marker, plans a wrist-camera view 250 mm from that marker, and reports which visible panel indicators are red or green.
+
+**Commands:** [Run status-light inspection](#run-status-light-inspection) · [Run HDD removal and deck placement](#run-hdd-removal-and-deck-placement).
 
 ### Current Implementation Status
 
@@ -15,6 +17,8 @@ Completed so far:
 - Simulated button force feedback on `/bay/press_force` using `geometry_msgs/msg/WrenchStamped`.
 - Button force-limit safety gate with a configurable 5.0 N demo limit.
 - `datacenter_vision_control` publishes annotated RF-DETR images on `/bay/annotated` with `HDD` and `HDD_BTN` labels.
+- A second RF-DETR model detects seven panel symbols: `Data`, `Health`, `Memory`, `PCIE`, `Power`, `Status-light-indication` and `Temp`. The node uses `DICT_6X6_250` chassis markers (IDs 200–219) and panel geometry to associate boxes with servers. Ambiguous detections remain unassigned.
+- The status detector measures HSV color on the original image crops. `/status_lights/detections` groups `healthy` (green), `unhealthy` (red) and `unknown` readings by server. A missing symbol is not evidence of a fault; indicator readings do not trigger HDD removal.
 
 Validated so far:
 
@@ -22,6 +26,7 @@ Validated so far:
 - The earlier demo validation reached button press, release and ejection states.
 - Live Gazebo runs verified extraction from bay 1, placement on the AMR deck and upward retreat. Placement and retreat were verified in two stages; the faster speed defaults below have not been validated in a full live cycle.
 - The live Gazebo wrist-camera test showed **six or more detections in a frame**. This count includes both drives and buttons. It varies with the camera pose.
+- In a Gazebo status-light run, the detector identified `rack_3_server_2` (marker 209) and reported its simulated red `Power` indicator as `unhealthy` across successive frames.
 
 Still pending runtime validation:
 
@@ -29,19 +34,116 @@ Still pending runtime validation:
 - Repeatability of the complete removal and placement sequence across bays.
 - Detection accuracy on held-out rack slots and camera poses.
 
-### Run HDD removal and deck placement
+### Terminal setup for both workflows
 
-Follow the [terminal-by-terminal instructions](RUN_COMMANDS_FROM_TERMINAL.txt) to start the maintenance scene, MoveIt, controllers and vision nodes, then run `hdd_prepress`. Use the same `BAY_ID` in every terminal. Once `/bay/id_${BAY_ID}/state` reports `EJECTED`, run:
+These commands assume a built ROS 2 Humble workspace. For a new machine, see the [build instructions](src/datacenter_amr_description/README.md#build-from-source-on-another-humble-machine). The local model files are not in Git: put `weights.pt` (HDD) and `weights_status_lights.pt` (panel symbols) in `src/datacenter_vision_control/datacenter_vision_control/models/` before building. The commands use `~/.venv-bay-rfdetr` for local inference.
+
+Run this in **each new terminal**, then run the command for that terminal. Each demo needs only one maintenance scene and one MoveIt server.
 
 ```bash
+cd ~/Datacenter_ws
 source /opt/ros/humble/setup.bash
+if [ -f .amr_install/setup.bash ]; then source .amr_install/setup.bash; fi
 source install/setup.bash
-export BAY_ID=1  # Match the bay selected at launch
+```
+
+### Run status-light inspection
+
+These are the eight panes from [RUN_STATUS_INSPECTION.txt](RUN_STATUS_INSPECTION.txt). The target is `rack_3_server_2`. Keep the detector running and wait for marker **209** to appear in its report before executing the inspection.
+
+```bash
+# Left 1 — Gazebo scene and controllers (the scene also starts the HDD detector)
+source ~/.venv-bay-rfdetr/bin/activate
+export RFDETR_WEIGHTS="$PWD/src/datacenter_vision_control/datacenter_vision_control/models/weights.pt"
+ros2 launch datacenter_amr_description maintenance_scene.launch.py rviz:=false
+
+# Left 2 — MoveIt
+ros2 launch datacenter_moveit_config move_group.launch.py
+
+# Left 3 — status detector; the prefix selects the Python that has rfdetr
+ros2 run --prefix "$HOME/.venv-bay-rfdetr/bin/python" datacenter_vision_control status_light_detector --ros-args \
+  -p use_sim_time:=true -p target_server_id:=rack_3_server_2
+
+# Left 4 — JSON reports; look for servers[].health_summary
+ros2 topic echo /status_lights/detections --field data
+
+# Right 1 — annotated wrist-camera image
+ros2 run rqt_image_view rqt_image_view /status_lights/annotated
+
+# Right 2 — MoveIt RViz
+ros2 launch datacenter_moveit_config moveit_rviz.launch.py
+
+# Right 3 — turn the simulated Power indicator red
+ros2 service call /fault_sim/set_indicator datacenter_fault_interfaces/srv/SetIndicator \
+  "{server_id: 'rack_3_server_2', indicator_id: 'power', color: {r: 1.0, g: 0.0, b: 0.0, a: 1.0}}"
+
+# Right 4 — move the camera to the inspection pose (execute:=false for plan only)
+ros2 run datacenter_task_manager status_inspection --ros-args \
+  -p use_sim_time:=true -p target_server_id:=rack_3_server_2 -p execute:=true
+```
+
+The inspection node combines marker corners, time-matched camera calibration and TF2 to target the **camera optical center**, accounting for its offset from the gripper. After execution it checks a new marker observation against the requested position and facing direction.
+
+### Run HDD removal and deck placement
+
+Use the [HDD terminal guide](RUN_COMMANDS_FROM_TERMINAL.txt) workflow below. After the common setup, run `export BAY_ID=1` **in every HDD terminal** (shell variables are not shared). Use a separate terminal for each numbered command.
+
+```bash
+export BAY_ID=1
+
+# 1 — Gazebo scene, controllers and local HDD detector
+source ~/.venv-bay-rfdetr/bin/activate
+export RFDETR_WEIGHTS="$PWD/src/datacenter_vision_control/datacenter_vision_control/models/weights.pt"
+ros2 launch datacenter_amr_description maintenance_scene.launch.py \
+  hdd_demo:=true gui:=true rviz:=false bay_id:=${BAY_ID}
+
+# 2 — RGB-D coordinate conversion for the same bay
+ros2 run datacenter_vision_control vision_coord --ros-args \
+  -p use_sim_time:=true -p bay_id:=${BAY_ID}
+
+# 3 — MoveIt
+ros2 launch datacenter_moveit_config move_group.launch.py
+
+# 4 — monitor contact
+ros2 topic echo /bay/id_${BAY_ID}/contact_status
+
+# 5 — MoveIt RViz
+ros2 launch datacenter_moveit_config moveit_rviz.launch.py
+
+# 6 — press and eject. When prompted, type PRESS 1 for bay 1.
+ros2 run datacenter_task_manager hdd_prepress --ros-args \
+  -p use_sim_time:=true -p bay_id:=${BAY_ID} -p press:=true -p execute:=true
+
+# 7 — view HDD detections
+ros2 run rqt_image_view rqt_image_view /bay/annotated
+
+# 8 — check for EJECTED before starting the grasp
+ros2 topic echo /bay/id_${BAY_ID}/state --once
 ros2 run datacenter_task_manager hdd_grasp --ros-args \
   -p use_sim_time:=true -p bay_id:=${BAY_ID}
 ```
 
 Watch `/hdd_grasp/state` for `GRASPED`, `EXTRACTED`, `LOWER_TO_AMR_DECK`, `PLACED`, then `COMPLETE`. On grasp, Gazebo removes the carrier rail before attaching the drive to the wrist. The arm moves above the deck, lowers the drive, opens the gripper and retreats straight up. `PLACED` confirms release; `COMPLETE` confirms retreat. Restarting `hdd_grasp` starts a new task at `WAIT_FOR_EJECTION`; it does not resume a held drive.
+
+**Monitoring and recovery:** run individual commands as needed; each `echo` streams until Ctrl+C.
+
+```bash
+ros2 topic echo /hdd_task/state
+ros2 topic echo /bay/id_${BAY_ID}/state
+ros2 topic echo /bay/id_${BAY_ID}/target
+ros2 topic echo /bay/id_${BAY_ID}/inward
+ros2 topic echo /hdd_grasp/state
+ros2 service call /hdd_grasp/cancel std_srvs/srv/Trigger '{}'
+# Reset only after the robot and gripper are clear:
+ros2 service call /bay/id_${BAY_ID}/reset std_srvs/srv/Trigger '{}'
+```
+
+**Alternative combined demo:** this starts Gazebo, MoveIt, vision and `service_hdd` together. Use it *instead of* terminals 1–3 and 6, not alongside them or as the post-ejection grasp command.
+
+```bash
+ros2 launch datacenter_task_manager hdd_demo.launch.py \
+  gui:=false bay_id:=${BAY_ID} target_slot:=slot_01_bay_1
+```
 
 | `hdd_grasp` parameter | Default | Meaning |
 |---|---:|---|
@@ -68,7 +170,7 @@ The planned pipeline connects RF-DETR detections to RGB-D pose estimation, TF2 t
 - Integrate a FANUC CRX robot, gripper and RGB/RGB-D perception system.
 - Detect and localize server components in real time.
 - Implement autonomous component removal and insertion using vision-guided control.
-- Validate HDD and release-button detection across rack slots and extend it to server status lights.
+- Validate the HDD/button and status-light detectors across rack slots and camera poses.
 - Evaluate RGB-D detection and manipulation in Gazebo, then transfer the detector to real camera data when available.
 - Measure task success, execution time, detection confidence, pose error and recovery behavior.
 - Establish a modular architecture suitable for future sim-to-real deployment.
@@ -156,7 +258,7 @@ flowchart TD
     K --> I
 ```
 
-The current model has two classes. Status lights are planned for verification only. A detection is usable for motion only when its confidence, depth validity, frame transform and age checks pass.
+The HDD checkpoint has two classes. Status-light inspection uses a separate seven-class checkpoint; its camera positioning uses the chassis marker and camera calibration rather than a symbol bounding box.
 
 ## 5. Simulation Environments
 
@@ -184,8 +286,8 @@ Both simulators will expose a common observation and action interface where prac
 | Simulation | Gazebo, NVIDIA Isaac Sim |
 | Motion planning | MoveIt 2 |
 | Robot control | ros2_control or simulator-specific articulation adapter |
-| Perception | RF-DETR Medium, RGB-D processing, OpenCV and TF2 |
-| Detector runtime | Ultralytics or ONNX Runtime wrapper, to be selected during Task 2 |
+| Perception | RF-DETR Medium (HDD/button), RF-DETR Small (panel symbols), OpenCV and TF2 |
+| Detector runtime | Local Python `rfdetr` inference on CUDA or CPU |
 | Data collection | rosbag2, extracted RGB frames and YOLO labels |
 | Programming | Python, C++ where required |
 
@@ -337,7 +439,7 @@ The chassis and drive trays use UV-mapped COLLADA visuals with a shared [texture
 - [x] Add the simplified bay guard and HDD collision object handling to the MoveIt planning scene.
 - [x] Implement color/depth component detection and pose estimation for the button and HDD.
 - [x] Transform target poses into the `base_link` robot frame with TF2.
-- [~] Implement approach, button press, grasp, extraction and insertion sequences. Button press/release and carrier ejection have now been observed; grasp and extraction are not yet validated.
+- [~] Button press/release, carrier ejection, grasp, extraction and deck placement have been demonstrated in Gazebo. HDD insertion remains future work.
 - [~] Add feedback, failure detection and recovery. Bay state, simulated press force, cancellation and force-limit recovery are implemented; full recovery validation is still pending.
 - [ ] Measure baseline performance.
 
@@ -455,9 +557,10 @@ The two-class Roboflow checkpoint runs locally. Measure precision, recall and la
 - [x] Verify live bounding boxes, labels, confidence scores and detection count.
 
 - [ ] Record RGB-D frames from varied rack slots, camera poses and lighting conditions.
-- [ ] Label status lights and validate the detector on held-out slots.
+- [x] Integrate the trained status-light detector and publish per-server health summaries.
+- [ ] Validate status-light accuracy on held-out slots.
 - [ ] Fuse detections with depth and publish timestamped target poses.
-- [ ] Add status-light verification without allowing lights to trigger arm motion.
+- [x] Report indicator health separately from the operator-requested camera inspection move.
 - [ ] Replace the temporary color detector in the integrated launch.
 - [ ] Validate the complete HDD task with confidence, TF and stale-target gates.
 
@@ -516,4 +619,4 @@ The long-term objective is an autonomous mobile manipulation system capable of n
 
 ## 15. Project Status and Limitations
 
-Live 2D detection has been demonstrated in Gazebo. Depth-based localization, HDD grasping, extraction and insertion using RF-DETR remain unverified. No physical deployment results are available yet.
+Gazebo demonstrations include vision-guided HDD ejection, extraction and deck placement, and per-chassis red/green indicator reporting. The 250 mm inspection command checks the achieved optical pose after movement; repeatability across racks has not been established. HDD insertion, real-hardware operation and autonomous rack-to-rack servicing remain unverified. Indicator colors describe the simulated panel, not an independent diagnosis of server hardware.
