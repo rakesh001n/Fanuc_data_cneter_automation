@@ -1,0 +1,39 @@
+# Status-light inspection: rack_3_server_2, chassis ArUco 209, camera standoff 250 mm.
+# One command per pane, matching terminal.png (left column, then right column).
+# Run this setup in EVERY new terminal, including the inspection terminal:
+cd ~/Datacenter_ws
+source /opt/ros/humble/setup.bash
+if [ -f .amr_install/setup.bash ]; then source .amr_install/setup.bash; fi
+source install/setup.bash
+
+# Left, row 1: Gazebo and controllers (skip if the scene is already running).
+# The existing scene also starts its HDD detector, which uses its own weights.
+source ~/.venv-bay-rfdetr/bin/activate
+export RFDETR_WEIGHTS="$PWD/src/datacenter_vision_control/datacenter_vision_control/models/weights.pt"
+ros2 launch datacenter_amr_description maintenance_scene.launch.py rviz:=false
+
+# Left, row 2: MoveIt (skip if /move_action is already running).
+ros2 launch datacenter_moveit_config move_group.launch.py
+
+# Left, row 3: status detector using the RF-DETR virtual environment's Python.
+ros2 run --prefix "$HOME/.venv-bay-rfdetr/bin/python" datacenter_vision_control status_light_detector --ros-args \
+  -p use_sim_time:=true -p target_server_id:=rack_3_server_2
+# Default model IDs: 1 Data, 2 Health, 3 Memory, 4 PCIE, 5 Power,
+# 6 Status-light-indication, 7 Temp.
+
+# Left, row 4: live detections and per-server health summary.
+ros2 topic echo /status_lights/detections --field data
+
+# Right, row 1: annotated wrist-camera image.
+ros2 run rqt_image_view rqt_image_view /status_lights/annotated
+
+# Right, row 2: MoveIt RViz view.
+ros2 launch datacenter_moveit_config moveit_rviz.launch.py
+
+# Right, row 3: turn the simulated Power indicator red.
+ros2 service call /fault_sim/set_indicator datacenter_fault_interfaces/srv/SetIndicator \
+  "{server_id: 'rack_3_server_2', indicator_id: 'power', color: {r: 1.0, g: 0.0, b: 0.0, a: 1.0}}"
+
+# Right, row 4: execute inspection once marker 209 appears in the detections.
+ros2 run datacenter_task_manager status_inspection --ros-args \
+  -p use_sim_time:=true -p target_server_id:=rack_3_server_2 -p execute:=true
