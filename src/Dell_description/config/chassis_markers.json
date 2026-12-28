@@ -1,0 +1,33 @@
+{
+  "dictionary": "DICT_6X6_250",
+  "side_m": 0.02,
+  "quiet_zone_m": 0.002,
+  "x_m": -0.2546,
+  "panel_center_height_m": 0.02132,
+  "face_depth_m": 0.248,
+  "outward_offset_m": 0.0002,
+  "first_mount_height_m": 0.4572,
+  "slot_pitch_m": 0.05,
+  "markers": {
+    "rack_1_server_1": 200,
+    "rack_1_server_2": 201,
+    "rack_1_server_3": 202,
+    "rack_1_server_4": 203,
+    "rack_2_server_1": 204,
+    "rack_2_server_2": 205,
+    "rack_2_server_3": 206,
+    "rack_2_server_4": 207,
+    "rack_3_server_1": 208,
+    "rack_3_server_2": 209,
+    "rack_3_server_3": 210,
+    "rack_3_server_4": 211,
+    "rack_4_server_1": 212,
+    "rack_4_server_2": 213,
+    "rack_4_server_3": 214,
+    "rack_4_server_4": 215,
+    "rack_5_server_1": 216,
+    "rack_5_server_2": 217,
+    "rack_5_server_3": 218,
+    "rack_5_server_4": 219
+  }
+}

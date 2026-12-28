@@ -1,0 +1,300 @@
+material Dell/ChassisArUco_200
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture chassis_aruco_200.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/ChassisArUco_201
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture chassis_aruco_201.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/ChassisArUco_202
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture chassis_aruco_202.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/ChassisArUco_203
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture chassis_aruco_203.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/ChassisArUco_204
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture chassis_aruco_204.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/ChassisArUco_205
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture chassis_aruco_205.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/ChassisArUco_206
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture chassis_aruco_206.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/ChassisArUco_207
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture chassis_aruco_207.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/ChassisArUco_208
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture chassis_aruco_208.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/ChassisArUco_209
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture chassis_aruco_209.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/ChassisArUco_210
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture chassis_aruco_210.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/ChassisArUco_211
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture chassis_aruco_211.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/ChassisArUco_212
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture chassis_aruco_212.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/ChassisArUco_213
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture chassis_aruco_213.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/ChassisArUco_214
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture chassis_aruco_214.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/ChassisArUco_215
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture chassis_aruco_215.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/ChassisArUco_216
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture chassis_aruco_216.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/ChassisArUco_217
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture chassis_aruco_217.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/ChassisArUco_218
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture chassis_aruco_218.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material Dell/ChassisArUco_219
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        texture chassis_aruco_219.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}

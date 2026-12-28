@@ -16,6 +16,8 @@ setup(
         (os.path.join('share', package_name, 'urdf'), glob('urdf/*')),
         (os.path.join('share', package_name, 'meshes'), glob('meshes/*')),
         (os.path.join('share', package_name, 'materials', 'aruco'), glob('materials/aruco/*')),
+        (os.path.join('share', package_name, 'materials', 'chassis_aruco'),
+         glob('materials/chassis_aruco/*')),
         (os.path.join('share', package_name, 'config'), glob('config/*')),
         (os.path.join('share', package_name, 'worlds'), glob('worlds/*.world')),
     ],
