@@ -24,16 +24,14 @@ arm_controller:
       - crx_J5
       - crx_J6
     command_interfaces:
-      - position
+      []
     state_interfaces:
-      - position
-      - velocity
+      []
 gripper_controller:
   ros__parameters:
     joints:
       - left_finger_joint
     command_interfaces:
-      - position
+      []
     state_interfaces:
-      - position
-      - velocity
+      []

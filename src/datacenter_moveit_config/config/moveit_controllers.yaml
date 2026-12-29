@@ -8,7 +8,6 @@ moveit_simple_controller_manager:
 
   arm_controller:
     type: FollowJointTrajectory
-    action_ns: follow_joint_trajectory
     joints:
       - crx_J1
       - crx_J2
@@ -16,3 +15,4 @@ moveit_simple_controller_manager:
       - crx_J4
       - crx_J5
       - crx_J6
+    action_ns: follow_joint_trajectory

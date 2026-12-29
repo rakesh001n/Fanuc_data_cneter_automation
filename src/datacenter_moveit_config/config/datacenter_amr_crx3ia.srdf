@@ -24,6 +24,14 @@
         <joint name="crx_J5" value="0"/>
         <joint name="crx_J6" value="0"/>
     </group_state>
+    <group_state name="perception_pose" group="arm">
+        <joint name="crx_J1" value="-0.0174533"/>
+        <joint name="crx_J2" value="0.645772"/>
+        <joint name="crx_J3" value="-1.71042"/>
+        <joint name="crx_J4" value="3.08923"/>
+        <joint name="crx_J5" value="-2.18166"/>
+        <joint name="crx_J6" value="-3.1765"/>
+    </group_state>
     <!--END EFFECTOR: Purpose: Represent information about an end effector.-->
     <end_effector name="Gripper" parent_link="gripper_body" group="gripper" parent_group="arm"/>
     <!--VIRTUAL JOINT: Purpose: this element defines a virtual joint between a robot link and an external frame of reference (considered fixed with respect to the robot)-->
@@ -31,6 +39,7 @@
     <!--DISABLE COLLISIONS: By default it is assumed that any link of the robot could potentially come into collision with any other link in the robot. This tag disables collision checking between a specified pair of links. -->
     <disable_collisions link1="arm_mount_plate" link2="base_link" reason="Adjacent"/>
     <disable_collisions link1="arm_mount_plate" link2="crx_J1_link" reason="Never"/>
+    <disable_collisions link1="arm_mount_plate" link2="crx_J3_link" reason="Never"/>
     <disable_collisions link1="arm_mount_plate" link2="crx_base_link" reason="Adjacent"/>
     <disable_collisions link1="arm_mount_plate" link2="front_caster_link" reason="Never"/>
     <disable_collisions link1="arm_mount_plate" link2="left_wheel_link" reason="Never"/>
@@ -51,14 +60,16 @@
     <disable_collisions link1="crx_J1_link" link2="right_wheel_link" reason="Never"/>
     <disable_collisions link1="crx_J2_link" link2="crx_J3_link" reason="Adjacent"/>
     <disable_collisions link1="crx_J2_link" link2="crx_J4_link" reason="Never"/>
-    <disable_collisions link1="crx_J2_link" link2="front_caster_link" reason="Never"/>
-    <disable_collisions link1="crx_J2_link" link2="rear_caster_link" reason="Never"/>
     <disable_collisions link1="crx_J3_link" link2="crx_J4_link" reason="Adjacent"/>
     <disable_collisions link1="crx_J3_link" link2="crx_J5_link" reason="Never"/>
     <disable_collisions link1="crx_J3_link" link2="crx_J6_link" reason="Never"/>
+    <disable_collisions link1="crx_J3_link" link2="crx_base_link" reason="Never"/>
+    <disable_collisions link1="crx_J3_link" link2="front_caster_link" reason="Never"/>
     <disable_collisions link1="crx_J3_link" link2="gripper_adapter" reason="Never"/>
     <disable_collisions link1="crx_J3_link" link2="gripper_body" reason="Never"/>
     <disable_collisions link1="crx_J3_link" link2="left_finger_link" reason="Never"/>
+    <disable_collisions link1="crx_J3_link" link2="rear_caster_link" reason="Never"/>
+    <disable_collisions link1="crx_J3_link" link2="right_finger_link" reason="Never"/>
     <disable_collisions link1="crx_J4_link" link2="crx_J5_link" reason="Adjacent"/>
     <disable_collisions link1="crx_J4_link" link2="crx_J6_link" reason="Never"/>
     <disable_collisions link1="crx_J4_link" link2="gripper_adapter" reason="Never"/>

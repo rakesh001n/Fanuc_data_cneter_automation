@@ -1,6 +1,7 @@
 from pathlib import Path
 import os
 from tempfile import TemporaryDirectory
+from xml.etree import ElementTree as ET
 
 import xacro
 from ament_index_python.packages import get_package_share_directory
@@ -36,6 +37,10 @@ def launch_setup(context):
         fault_indicators=LaunchConfiguration('fault_indicators').perform(context) == 'true',
     )
     demo = LaunchConfiguration('hdd_demo').perform(context) == 'true'
+    if LaunchConfiguration('rack_pose_service').perform(context) == 'true':
+        plugin = ET.SubElement(world.find('world'), 'plugin', name='rack_pose_monitor',
+                               filename='libgazebo_ros_state.so')
+        ET.SubElement(ET.SubElement(plugin, 'ros'), 'namespace').text = '/maintenance_sim'
     if demo:
         rack = world.find(f"world/model[@name='dell_server_{rack_index}']")
         configure_press_demo(rack, int(LaunchConfiguration('bay_id').perform(context)))
@@ -124,6 +129,7 @@ def launch_setup(context):
         package='datacenter_vision_control',
         executable='bay_yolo_detector',
         name='bay_yolo_detector',
+        condition=IfCondition(LaunchConfiguration('hdd_detector')),
         output='screen',
         parameters=[{
             'bay_id': ParameterValue(LaunchConfiguration('bay_id'), value_type=int),
@@ -145,6 +151,8 @@ def launch_setup(context):
 
 def generate_launch_description():
     return LaunchDescription([
+        DeclareLaunchArgument('rack_pose_service', default_value='false', choices=['true', 'false']),
+        DeclareLaunchArgument('hdd_detector', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('hdd_demo', default_value='false', choices=['true','false']),
         DeclareLaunchArgument('fault_indicators', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
