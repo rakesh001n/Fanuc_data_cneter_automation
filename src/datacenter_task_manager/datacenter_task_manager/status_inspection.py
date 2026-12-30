@@ -154,6 +154,19 @@ class StatusInspection(Node):
         if error > 0.015 or angle > 5:
             raise RuntimeError('Inspection alignment outside 15 mm / 5 degree tolerance')
 
+        # TODO: Build the inspection report here, after alignment has passed.
+        # 1. Save the current ROS time. Use self.until() to wait for self.report
+        #    to contain a frame captured AFTER that time, not the alignment frame.
+        # 2. In that report's servers list, find the entry whose server_id equals
+        #    self.server and whose aruco_id equals self.tag. If the wait times
+        #    out, report "inconclusive" instead of using an older frame.
+        # 3. Log and return the server ID, marker ID, capture stamp and readings.
+        #    Red means a fault was observed; a missing light is "not observed".
+        #    Check: with Power set red on rack_3_server_2, the result should
+        #    identify marker 209 and Power RED from the new frame.
+        cur_time = self.until()
+        
+
 
 def main(args=None):
     rclpy.init(args=args)
