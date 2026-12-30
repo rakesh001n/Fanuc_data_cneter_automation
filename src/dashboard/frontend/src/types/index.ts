@@ -74,6 +74,7 @@ export type TaskProgress = {
   timeline: { stage: string; at: number }[]
 }
 export type MaintenanceJob = TaskProgress & {
+  posePreparation?: string
   id: string
   operation: Operation
   command: string

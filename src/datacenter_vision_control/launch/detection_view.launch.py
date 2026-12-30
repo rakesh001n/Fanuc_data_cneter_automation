@@ -23,5 +23,6 @@ def generate_launch_description():
              }],
              prefix=prefix, output='screen', on_exit=Shutdown()),
         Node(package='rqt_image_view', executable='rqt_image_view',
+             parameters=[{'use_sim_time': LaunchConfiguration('use_sim_time')}],
              arguments=['/bay/annotated'], on_exit=Shutdown()),
     ])

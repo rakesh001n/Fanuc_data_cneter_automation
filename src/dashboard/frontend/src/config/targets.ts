@@ -1,6 +1,10 @@
 import type { ComponentName, Server, Target } from '../types'
 
-export const racks = [1, 2, 3, 4, 5]
+// Default rack in maintenance_scene; inspection target in maintenance_automation.
+export const initialTarget: Target = { rack: 3, server: 2, drive: 1 }
+export const racks = [initialTarget.rack]
+// Rack 3 contains four server chassis; keep the maintenance target (server 2)
+// selected by default while allowing the rack explorer to show/select all four.
 export const servers = [1, 2, 3, 4]
 export const drives = [1, 2, 3, 4, 5, 6]
 export const components: ComponentName[] = [
@@ -11,7 +15,6 @@ export const components: ComponentName[] = [
   'Memory',
   'Overall Status',
 ]
-export const initialTarget: Target = { rack: 3, server: 2, drive: 1 }
 export const pad = (n: number) => String(n).padStart(2, '0')
 export function chassis(t: Pick<Target, 'rack' | 'server'>): Server {
   return {

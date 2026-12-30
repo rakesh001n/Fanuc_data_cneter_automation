@@ -4,6 +4,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 import message_filters
 import rclpy
+from datacenter_vision_control.simulation_time import init_simulation
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from rclpy.time import Time
@@ -119,6 +120,6 @@ class Vision(Node):
 
 
 def main():
-    rclpy.init(); node=Vision()
+    init_simulation(); node=Vision()
     try: rclpy.spin(node)
     finally: node.destroy_node(); rclpy.try_shutdown()

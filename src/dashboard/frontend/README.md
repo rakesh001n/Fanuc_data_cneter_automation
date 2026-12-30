@@ -1,6 +1,6 @@
 # FANUC Datacenter Automation · Datacenter Maintenance Control
 
-An operator console with two separate views: the mock dashboard uses only local fixtures; **Live monitor** reads real detector observations. Neither view can send a robot command. STOP cancels a mock job only.
+A read-only ROS dashboard opens at **`/`** (also `/live`). Start the inspection or HDD packages from the terminal. The separate **`/demo`** dashboard uses only local fixtures; its STOP button cancels a mock job only.
 
 ## Run
 
@@ -30,16 +30,56 @@ Keep the status-light detector running in its normal ROS session. In a separate 
 ```bash
 cd ~/Datacenter_ws
 source /opt/ros/humble/setup.bash
-/usr/bin/python3 src/dashboard/monitor/bridge.py --ros-args -p use_sim_time:=true
+/usr/bin/python3 src/dashboard/monitor/bridge.py
 ```
 
-Use simulation time for Gazebo; omit the parameter for a wall-clock camera. Restart `npm run dev` if it was running before the monitor proxy was added. Open **Live monitor** in the sidebar or visit `/live`. No motion launch is required just to open the monitor.
+The bridge defaults to Gazebo time. For a wall-clock camera append `--ros-args -p use_sim_time:=false`. For the HDD workflow, match the terminal launch's simulator bay by appending `--ros-args -p bay_id:=1` (bridge default `1`, supported IDs `0`–`23`). The browser's rack/server/drive selectors only look up expected markers. They do not change the monitored bay or command the detector.
 
-The loopback bridge exposes one GET endpoint on port 8765. It subscribes to `/status_lights/detections` and `/status_lights/annotated`, with no command endpoints, ROS control clients, or configurable topic names. The browser polls once per second. The view only shows annotated JPEGs with the report's exact ROS capture stamp, optical frame and dimensions. A missing target, missing image, detector error, stale report and disconnected bridge are distinct. After five seconds without a new capture (or when its ROS clock age is invalid), readings are withheld. Live observations are not written to mock history or localStorage.
+The loopback bridge exposes read-only GET endpoints on port 8765. The camera monitor polls once per second. Robot Monitoring polls a separate image-free endpoint about five times per second. Inspection images from `/status_lights/annotated` must match `/status_lights/detections` by ROS capture stamp, optical frame and dimensions. A missing target, missing image, detector error, stale report and disconnected bridge are distinct.
 
-Vite preview and the dev script proxy `/monitor-api/status` to `127.0.0.1:8765`. For another static host, configure the same GET route separately from the SPA fallback. This bridge does not require `rosbridge_server`.
+| Additional observations | ROS sources |
+|---|---|
+| HDD detector image and observed marker (independent streams) | `/bay/annotated`, `/targets/bay_marker_id` |
+| Simulator bay, contact and button force | `/bay/id_<bay_id>/{state,contact_status,press_force}` |
+| Task and grasp stages | `/hdd_task/state`, `/hdd_grasp/state` |
+| Robot joint positions | `/joint_states` |
 
-## Walk through a shift
+Each stream expires independently after five seconds; stamped streams also check ROS capture age. Topic publishers vary by workflow. A stage published only on transition may go stale while motion continues. The latest 60 observed bay/task/grasp changes remain in bridge memory with receipt timestamps. These are observations since bridge startup, not a persistent job history. The image-free `/monitor-api/robot` endpoint returns live joints, velocities when available, the `base_link → grasp_tcp` TF and a 10 Hz history capped at 30 seconds. No telemetry is saved to mock history or localStorage.
+
+Vite preview and the dev script proxy `/monitor-api/status` and `/monitor-api/robot` to `127.0.0.1:8765`. For another static host, configure both GET routes separately from the SPA fallback. Read-only monitoring does not require `rosbridge_server`; the explicit MoveIt and Fault Simulation actions do.
+
+## Walk through a mock shift (`/demo`)
+
+**Live panels inside the demo:** the read-only shell retains the same sidebar on `/` and `/live`, without the mock STOP button or task console. `/demo/inspection` shows raw wrist RGB or status annotations; `/demo/vision` shows RGB, depth and either detector's annotations. Indicator crops require the matching RGB capture, server ID and detector box. Source timestamps are independent unless explicitly matched. Downloads in Vision System use actual JPEG frames. The inspection buttons and archived demo report remain simulated.
+
+`/demo/robot` uses `/joint_states` for the six measured joint cards, the 30-second ROS-time history, and the measured Three.js robot pose. The 3D view also loads the static four-chassis Rack 3 model. **Home pose**, **Perception pose**, and the six sliders change only a local pose preview. They do not publish ROS messages. **Send to Gazebo** is the only control that publishes one target to rosbridge; MoveIt plans with the rack collision geometry, and the view returns to measured joints while the arm moves. Position limits come from the exported arm URDF. The tool pose is measured TF `base_link → grasp_tcp` in mm and degrees. Generate the local visual assets after building the ROS workspace (and again after model changes), before starting or building the frontend:
+
+```bash
+cd ~/Datacenter_ws
+source /opt/ros/humble/setup.bash
+source .amr_install/setup.bash
+source install/setup.bash
+/usr/bin/python3 src/dashboard/frontend/scripts/export_robot.py
+```
+
+The exporter writes `src/dashboard/frontend/public/robot/amr.urdf` and `rack.urdf` plus their meshes. No mesh CDN is used. Dashboard target configuration is `src/dashboard/frontend/src/config/targets.ts`: the default maintenance scene loads Rack 3; its four chassis are selectable.
+
+To enable dashboard motion, launch the simulation with the gateway enabled (leave the one-shot coordinator in plan-only mode), and run rosbridge:
+
+```bash
+ros2 launch datacenter_task_manager maintenance_automation.launch.py execute:=false dashboard_control:=true
+ros2 launch rosbridge_server rosbridge_websocket_launch.xml
+```
+
+If Gazebo, MoveIt, and rosbridge are already running, start only the gateway in another sourced terminal instead of launching a duplicate simulation:
+
+```bash
+ros2 run datacenter_task_manager moveit_dashboard_gateway --ros-args -p use_sim_time:=true
+```
+
+The Python gateway in `src/datacenter_task_manager/datacenter_task_manager/moveit_dashboard_gateway.py` receives `std_msgs/msg/String` JSON on `/dashboard/move_arm/command` and publishes request-correlated states on `/dashboard/move_arm/status`. It validates six-joint targets, checks fresh feedback and the Rack 3 scene, then sends a collision-checked `moveit_msgs/action/MoveGroup` goal. Browser reconnect does not replay a command. This dashboard path has browser and ROS package tests, but still needs an end-to-end Gazebo motion acceptance run.
+
+**Fault injection:** Fault Simulation has a separate explicit **Apply to Gazebo** action. It calls `/fault_sim/set_indicator` through rosbridge using the contract in `src/datacenter_fault_interfaces/srv/SetIndicator.srv`; mock Inject/Reset actions remain browser-local.
 
 1. On **Dashboard**, inspect the four camera modes. Select a target in **Server Inspection**; the camera and health panel follow that target. The default is bottom-up chassis 2 on rack 3, marker 209.
 2. Enter **“Check the lights on rack 3 server 2”** or use **Start Inspection**. Follow the ten stages, then review the readings, timestamp and annotated evidence. Export the report as JSON.
@@ -83,6 +123,6 @@ History, reports, preferences, event/command history, capture count and workflow
 
 ## Verification
 
-Verified from `src/dashboard/frontend`: `npm run build` passed the strict TypeScript check and Vite production build. `npm test` passed **8 of 8** Chromium browser tests, including the live monitor's target selection and stale-reading behavior.
+Verified from `src/dashboard/frontend`: `npm run build` passed the strict TypeScript check and Vite production build. `npm test` passed **9 of 9** Chromium browser tests, including live target selection, independent stream expiry and disconnect behavior. See the [handoff](../../../handoff.md) for separate Gazebo acceptance evidence.
 
 The automated browser suite exercises inspection, fault injection and reinspection, report download, approval, placement and retreat, history, cancellation while holding a drive, interrupted sessions, simulated STOP, false-negative validation, disabled bays and ambiguous prompts. It also checks narrow-screen navigation, image export, light theme, browser errors, external requests and WebSocket creation. These tests validate the frontend simulation only.

@@ -5,6 +5,7 @@ from copy import deepcopy
 import numpy as np
 from geometry_msgs.msg import WrenchStamped
 import rclpy
+from datacenter_vision_control.simulation_time import init_simulation
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, DurabilityPolicy
 from rclpy.time import Time
@@ -166,7 +167,7 @@ class Task(Node):
 
 
 def main():
-    rclpy.init(); n=Task()
+    init_simulation(); n=Task()
     try: n.run()
     except (Exception,KeyboardInterrupt) as e:
         n.get_logger().error(f'{n.phase}: {e}'); n.state('RECOVERY')

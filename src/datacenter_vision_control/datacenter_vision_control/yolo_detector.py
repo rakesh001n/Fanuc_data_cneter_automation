@@ -10,6 +10,7 @@ import numpy as np
 from cv_bridge import CvBridge, CvBridgeError
 from geometry_msgs.msg import Point32, PointStamped, PolygonStamped
 import rclpy
+from datacenter_vision_control.simulation_time import init_simulation
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import Image
@@ -263,7 +264,7 @@ def main(args=None):
         os.environ['TORCH_FORCE_WEIGHTS_ONLY_LOAD'] = '1'
     elif not api_key or not model_id:
         raise SystemExit('Set RFDETR_WEIGHTS for local inference or INFERENCE_API_KEY and ROBOFLOW_MODEL_ID for hosted inference')
-    rclpy.init(args=args)
+    init_simulation(args)
     node = None
     try:
         node = BayDetector(api_key, model_id, weights)

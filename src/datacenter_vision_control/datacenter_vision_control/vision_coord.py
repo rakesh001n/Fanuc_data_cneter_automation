@@ -5,6 +5,7 @@ from builtins import ValueError
 import cv2
 import message_filters
 import rclpy
+from datacenter_vision_control.simulation_time import init_simulation
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import Image, CameraInfo
@@ -254,7 +255,7 @@ class VisionCoord(Node):
 
 def main(args=None):
 
-    rclpy.init(args=args)
+    init_simulation(args)
     node = VisionCoord()
 
     try:

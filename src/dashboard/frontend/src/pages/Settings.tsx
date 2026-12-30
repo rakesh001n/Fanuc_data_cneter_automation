@@ -94,6 +94,7 @@ export default function Settings() {
               ))}
             </select>
           </Field>
+          <small>Applies to mock timelines and the next dashboard MoveIt goal. Higher speeds request faster arm motion and fewer planning attempts. Gazebo’s world clock is unchanged.</small>
         </Panel>
       </div>
       <Panel title="Future integrations" extra={<Badge>INACTIVE</Badge>}>

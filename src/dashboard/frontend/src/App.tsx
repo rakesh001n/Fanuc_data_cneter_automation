@@ -199,9 +199,9 @@ function Header({ title, toggle }: { title: string; toggle: () => void }) {
     </header>
   )
 }
-function Shell() {
+function Shell({ live = false }: { live?: boolean }) {
   const { pathname } = useLocation()
-  const page = pages.find((p) => p.path === pathname) ?? pages[0]
+  const page = pages.find((p) => `/demo${p.path}` === pathname) ?? pages[0]
   const [compact, collapse] = useState(false),
     [mobile, open] = useState(false)
   const { settings, pending, toast } = usePlant()
@@ -209,9 +209,10 @@ function Shell() {
     document.documentElement.dataset.theme = settings.theme.toLowerCase()
   }, [settings.theme])
   useEffect(() => {
+    if (live) return
     const id = setInterval(advance, 1200 / settings.speed)
     return () => clearInterval(id)
-  }, [settings.speed])
+  }, [settings.speed, live])
   useEffect(() => {
     if (toast) {
       const id = setTimeout(() => {
@@ -224,9 +225,6 @@ function Shell() {
     open(false)
     document.querySelector('main')?.scrollTo(0, 0)
   }, [page.path])
-  if (pathname === '/live') {
-    return <Suspense fallback={<p role="status">Opening live monitor…</p>}><LiveMonitor /></Suspense>
-  }
   return (
     <div
       className={`shell ${compact ? 'compact' : ''} ${mobile ? 'mobile-open' : ''}`}
@@ -252,13 +250,13 @@ function Shell() {
         </div>
         <span className="nav-label">CONTROL STATION</span>
         <nav>
-          <NavLink to="/live" title="Live monitor"><Activity size={17}/><span>Live monitor</span></NavLink>
+          <NavLink to="/live" className={live ? 'active' : ''} title="Live monitor"><Activity size={17}/><span>Live monitor</span></NavLink>
           {pages.map((p, i) => (
             <NavLink
               end
               key={p.path}
               title={p.name}
-              to={p.path}
+               to={`/demo${p.path}`}
               className={({ isActive }) =>
                 `${isActive ? 'active' : ''} ${i === 6 ? 'nav-break' : ''}`
               }
@@ -273,7 +271,7 @@ function Shell() {
             <i className="dot yellow" />
             <div>
               <b>Local workspace</b>
-              <small>Simulation · no robot link</small>
+              <small>{live ? 'Read-only ROS monitor' : 'Simulation workspace'}</small>
             </div>
           </div>
           <button
@@ -285,7 +283,14 @@ function Shell() {
           </button>
         </div>
       </aside>
-      <div className="workspace">
+      {live ? <div className="workspace">
+        <header className="topbar"><div className="row">
+          <button className="mobile-menu icon-btn" aria-label="Open navigation" onClick={() => open(!mobile)}>
+            <Menu size={19}/>
+          </button><b>Live monitor</b><Badge tone="blue">READ ONLY · ROS 2</Badge>
+        </div></header>
+        <Suspense fallback={<p role="status">Opening live monitor…</p>}><LiveMonitor /></Suspense>
+      </div> : <div className="workspace">
         <Header title={page.name} toggle={() => open(!mobile)} />
         <main>
           <div className="breadcrumb">
@@ -304,15 +309,15 @@ function Shell() {
           <Suspense fallback={<p role="status">Loading control panel…</p>}>
             <Routes>
               {pages.map((p) => (
-                <Route key={p.path} path={p.path} element={<p.page />} />
+                <Route key={p.path} path={p.path.slice(1)} element={<p.page />} />
               ))}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
         </main>
         <Console />
-      </div>
-      {toast && settings.notifications && (
+      </div>}
+      {!live && toast && settings.notifications && (
         <div className="toast" role="status">
           <Activity size={15} />
           {toast.text}
@@ -325,7 +330,7 @@ function Shell() {
         </div>
       )}
       <Modal
-        open={!!pending}
+        open={!live && !!pending}
         title="Approve HDD removal"
         description="Verify the resolved physical target. This operation is simulated locally."
         onClose={cancel}
@@ -360,7 +365,12 @@ function Shell() {
 export default function App() {
   return (
     <BrowserRouter>
-      <Shell />
+      <Routes>
+        <Route path="/demo/*" element={<Shell />} />
+        {pages.slice(1).map(p => <Route key={p.path} path={p.path} element={<Navigate to={`/demo${p.path}`} replace />} />)}
+        {['/', '/live'].map(path => <Route key={path} path={path} element={<Shell live/>} />)}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </BrowserRouter>
   )
 }

@@ -7,6 +7,7 @@ import time
 import message_filters
 import numpy as np
 import rclpy
+from datacenter_vision_control.simulation_time import init_simulation
 from geometry_msgs.msg import PointStamped, Pose, Vector3Stamped
 from moveit_msgs.action import ExecuteTrajectory
 from moveit_msgs.msg import DisplayTrajectory
@@ -433,7 +434,7 @@ class Prepress(Node):
 
 
 def main(args=None):
-    rclpy.init(args=args)
+    init_simulation(args)
     node = Prepress()
     try:
         node.run()

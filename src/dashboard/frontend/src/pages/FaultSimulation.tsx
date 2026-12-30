@@ -16,6 +16,11 @@ import { readingsFor } from '../services/visionService'
 import { usePlant } from '../store'
 import type { ComponentName, Scenario } from '../types'
 import { clock, duration } from '../utils/files'
+import {
+  colorFromHex,
+  indicatorIdFor,
+  setGazeboIndicator,
+} from '../services/faultRosbridgeService'
 
 export default function FaultSimulation() {
   const { target, faults, history } = usePlant(),
@@ -25,8 +30,10 @@ export default function FaultSimulation() {
     [fault, toggle] = useState(true),
     [rgb, color] = useState('#ef4444'),
     [scenario, choose] = useState<Scenario>('Nominal')
+  const [rosStatus, reportRos] = useState('Gazebo fault service not called.')
+  const [rosBusy, setRosBusy] = useState(false)
   const active = faults.filter(
-    (f) => f.fault && f.serverId.startsWith(`rack_${target.rack}_`),
+    (f) => f.fault && f.serverId === id,
   )
   const observations = readingsFor(target)
   return (
@@ -82,6 +89,38 @@ export default function FaultSimulation() {
             </Button>
             <Button onClick={() => resetFault(id)}>Reset server</Button>
             <Button onClick={() => resetFault()}>Reset all</Button>
+          </div>
+          <div className="actions">
+            <Button
+              disabled={rosBusy}
+              onClick={async () => {
+                setRosBusy(true)
+                reportRos('Connecting to rosbridge; sending one explicit request…')
+                try {
+                  const response = await setGazeboIndicator({
+                    server_id: id,
+                    indicator_id: indicatorIdFor(component),
+                    color: colorFromHex(rgb),
+                  })
+                  reportRos(
+                    response.success
+                      ? `Gazebo updated: ${response.message}`
+                      : `Gazebo rejected request: ${response.message}`,
+                  )
+                } catch (error) {
+                  reportRos(
+                    error instanceof Error
+                      ? error.message
+                      : 'Gazebo service call failed.',
+                  )
+                } finally {
+                  setRosBusy(false)
+                }
+              }}
+            >
+              {rosBusy ? 'Applying to Gazebo…' : 'Apply to Gazebo'}
+            </Button>
+            <small role="status" aria-live="polite">{rosStatus}</small>
           </div>
           <Field label="Vision scenario">
             <select

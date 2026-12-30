@@ -6,6 +6,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 import rclpy
+from datacenter_vision_control.simulation_time import init_simulation
 from ament_index_python.packages import get_package_share_directory
 from gazebo_msgs.srv import GetEntityState
 from control_msgs.action import FollowJointTrajectory
@@ -170,7 +171,7 @@ class MaintenanceCoordinator(Node):
 
 
 def main(args=None):
-    rclpy.init(args=args)
+    init_simulation(args)
     node = MaintenanceCoordinator()
     try:
         arrived = node.move_to_perception_pose()

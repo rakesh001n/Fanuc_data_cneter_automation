@@ -1,4 +1,30 @@
 import { test, expect, type Page } from '@playwright/test'
+import { savedArmPoses } from '../src/services/moveitRosbridgeService'
+
+async function measuredPose(page: Page, positions = savedArmPoses.perception_pose) {
+  await page.route('**/monitor-api/robot', route => route.fulfill({json: {
+    state: 'live', telemetry: {streams: {joints: {state: 'live', value: positions}}},
+  }}))
+}
+
+test('inspection requests perception pose and stops if MoveIt rejects the move', async ({page}) => {
+  await measuredPose(page, savedArmPoses.Home)
+  const commands: string[] = []
+  await page.routeWebSocket('ws://127.0.0.1:9090/', socket => {
+    socket.onMessage(raw => {
+      const packet = JSON.parse(raw.toString())
+      if (packet.op !== 'publish' || packet.topic !== '/dashboard/move_arm/command') return
+      const command = JSON.parse(packet.msg.data)
+      commands.push(command.target_name)
+      socket.send(JSON.stringify({op: 'publish', topic: '/dashboard/move_arm/status',
+        msg: {data: JSON.stringify({request_id: command.request_id, state: 'failed', message: 'Path rejected'})}}))
+    })
+  })
+  await page.goto('/demo/inspection')
+  await page.getByRole('button', {name: 'Start Inspection'}).click()
+  await expect(page.getByRole('alert')).toHaveText('Pose check: Path rejected')
+  expect(commands).toEqual(['perception_pose'])
+})
 
 async function visit(page: Page, name: string) {
   await page
@@ -7,7 +33,7 @@ async function visit(page: Page, name: string) {
     .click()
 }
 async function fast(page: Page) {
-  await page.goto('/')
+  await page.goto('/demo')
   await visit(page, 'Settings')
   await page.getByLabel('Simulation speed').selectOption('4')
 }
@@ -25,7 +51,12 @@ test('inspect, inject memory fault, inspect again, export evidence and review hi
     page.getByRole('button', { name: 'Export JSON', exact: true }),
   ).toBeVisible({ timeout: 10000 })
   await visit(page, 'Fault Simulation')
+  const memoryLight = page.getByRole('img', {
+    name: 'Memory light on server 2',
+  })
+  await expect(memoryLight).toHaveCSS('background-color', 'rgb(34, 197, 94)')
   await page.getByRole('button', { name: 'Inject Fault', exact: true }).click()
+  await expect(memoryLight).toHaveCSS('background-color', 'rgb(239, 68, 68)')
   await expect(
     page.getByText('Awaiting inspection', { exact: true }),
   ).toBeVisible()
@@ -44,8 +75,9 @@ test('inspect, inject memory fault, inspect again, export evidence and review hi
 test('STOP requires confirmation and a refresh never starts or resumes a job', async ({
   page,
 }) => {
-  await page.goto('/')
-  await command(page, 'Inspect rack 3 server 1')
+  await measuredPose(page)
+  await page.goto('/demo')
+  await command(page, 'Inspect rack 3 server 2')
   await page.getByRole('button', { name: 'STOP', exact: true }).click()
   await expect(page.getByRole('dialog')).toContainText(
     'not a hardware emergency stop',
@@ -127,6 +159,7 @@ test('cancel before motion, then cancel while holding and retain recovery after 
 test('ambiguous commands, unavailable bays, inconclusive inspections and duplicate motion', async ({
   page,
 }) => {
+  await measuredPose(page)
   await fast(page)
   await command(page, 'Remove the faulty drive.')
   await expect(page.locator('.console-extra')).toContainText(
@@ -154,6 +187,9 @@ test('navigation, image capture, theme, narrow viewport and no external requests
     external: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('websocket', (socket) => external.push(socket.url()))
+  await page.route('**/monitor-api/status', route => route.fulfill({json: {
+    state: 'live', capture: '123.456', jpeg: '/9j/2Q==', servers: [],
+  }}))
   page.on('request', (r) => {
     if (
       /^https?:/.test(r.url()) &&
@@ -161,7 +197,7 @@ test('navigation, image capture, theme, narrow viewport and no external requests
     )
       external.push(r.url())
   })
-  await page.goto('/')
+  await page.goto('/demo')
   for (const name of [
     'Server Inspection',
     'HDD Maintenance',
@@ -172,7 +208,7 @@ test('navigation, image capture, theme, narrow viewport and no external requests
     await visit(page, name)
   const dl = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Save annotated image' }).click()
-  expect((await dl).suggestedFilename()).toBe('annotated-frame.svg')
+  expect((await dl).suggestedFilename()).toMatch(/-status-123\.456\.jpg$/)
   await visit(page, 'Task History')
   await visit(page, 'Settings')
   await page.getByLabel('Appearance').selectOption('Light')

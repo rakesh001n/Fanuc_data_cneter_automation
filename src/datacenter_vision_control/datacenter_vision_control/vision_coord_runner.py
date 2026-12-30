@@ -4,10 +4,11 @@ import rclpy
 from rclpy.executors import ExternalShutdownException
 
 from .vision_coord import VisionCoord
+from .simulation_time import init_simulation
 
 
 def main(args=None):
-    rclpy.init(args=args)
+    init_simulation(args)
     node = VisionCoord()
     try:
         rclpy.spin(node)

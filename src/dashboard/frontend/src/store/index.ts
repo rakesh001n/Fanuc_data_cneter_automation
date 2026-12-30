@@ -72,9 +72,10 @@ export const usePlant = create<State>()(
       }
       return {
         ...s,
+        settings: { ...s.settings, rack: initialTarget.rack, server: initialTarget.server },
         active: null,
         pending: null,
-        target: { rack: s.settings.rack, server: s.settings.server, drive: 1 },
+        target: { ...initialTarget },
       }
     },
   }),

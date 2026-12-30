@@ -11,6 +11,7 @@ setup(name=name, version='0.1.0', packages=[name], tests_require=['pytest'], dat
                                         'perception_pose = datacenter_task_manager.maintenance_coordinator:main',
                                         'status_inspection = datacenter_task_manager.status_inspection:main',
                                         'hdd_prepress = datacenter_task_manager.prepress:main',
-                                        'hdd_grasp = datacenter_task_manager.grasp:main',
-                                        'service_hdd = datacenter_task_manager.task:main',
-                                       'target_monitor = datacenter_task_manager.target_monitor:main']})
+                                         'hdd_grasp = datacenter_task_manager.grasp:main',
+                                         'service_hdd = datacenter_task_manager.task:main',
+                                        'target_monitor = datacenter_task_manager.target_monitor:main',
+                                        'moveit_dashboard_gateway = datacenter_task_manager.moveit_dashboard_gateway:main']})

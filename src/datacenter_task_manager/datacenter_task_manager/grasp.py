@@ -8,6 +8,7 @@ import message_filters
 import numpy as np
 import cv2
 import rclpy
+from datacenter_vision_control.simulation_time import init_simulation
 from cv_bridge import CvBridge, CvBridgeError
 from geometry_msgs.msg import PointStamped, Vector3Stamped
 from rclpy.node import Node
@@ -337,7 +338,7 @@ class Grasp(Node):
 
 
 def main(args=None):
-    rclpy.init(args=args)
+    init_simulation(args)
     node = Grasp()
     try:
         node.run()

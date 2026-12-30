@@ -9,6 +9,7 @@ import cv2
 from geometry_msgs.msg import Pose
 import numpy as np
 import rclpy
+from datacenter_vision_control.simulation_time import init_simulation
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from rclpy.time import Time
@@ -169,7 +170,7 @@ class StatusInspection(Node):
 
 
 def main(args=None):
-    rclpy.init(args=args)
+    init_simulation(args)
     node = StatusInspection()
     try:
         node.run()

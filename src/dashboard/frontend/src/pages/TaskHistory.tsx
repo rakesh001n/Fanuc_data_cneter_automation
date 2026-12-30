@@ -9,7 +9,7 @@ import {
   Panel,
 } from '../components/common'
 import { Evidence } from '../components/Camera'
-import { chassis, location } from '../config/targets'
+import { chassis, initialTarget, location } from '../config/targets'
 import { usePlant } from '../store'
 import type { MaintenanceJob, Result } from '../types'
 import { clock, csv, duration, json } from '../utils/files'
@@ -39,6 +39,7 @@ export default function TaskHistory() {
     [detail, open] = useState<MaintenanceJob | null>(null)
   const list = history.filter(
     (j) =>
+      j.target.rack === initialTarget.rack && j.target.server === initialTarget.server &&
       (op === 'All' || j.operation === op) &&
       (status === 'All' || status === j.result) &&
       (!from || j.start >= new Date(from + 'T00:00:00').getTime()) &&

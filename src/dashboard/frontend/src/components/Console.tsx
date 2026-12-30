@@ -63,7 +63,7 @@ export function Console() {
         onSubmit={(e) => {
           e.preventDefault()
           if (text.trim()) {
-            write(submitCommand(text, navigate))
+            write(submitCommand(text, path => navigate(`/demo${path}`)))
             type('')
             expand(true)
             historyMode(false)

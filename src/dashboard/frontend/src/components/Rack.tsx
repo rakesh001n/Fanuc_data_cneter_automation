@@ -96,17 +96,24 @@ export function Rack() {
           })}
         </div>
         <div className="diodes">
-          {components.map((k) => (
-            <i
-              key={k}
-              title={k}
-              style={{
-                backgroundColor:
-                  faults.find((f) => f.serverId === c.id && f.component === k)
-                    ?.rgb ?? '#22c55e',
-              }}
-            />
-          ))}
+          {components.map((k) => {
+            const event = faults.find(
+              (f) => f.serverId === c.id && f.component === k,
+            )
+            const ledColor = event?.rgb ?? '#22c55e'
+            return (
+              <i
+                key={k}
+                role="img"
+                aria-label={`${k} light on server ${server}`}
+                title={`${k}: ${event?.fault ? 'fault' : 'healthy'}`}
+                style={{
+                  backgroundColor: ledColor,
+                  boxShadow: `0 0 6px ${ledColor}`,
+                }}
+              />
+            )
+          })}
         </div>
       </div>
     )

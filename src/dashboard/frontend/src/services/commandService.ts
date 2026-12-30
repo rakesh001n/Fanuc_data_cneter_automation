@@ -27,7 +27,7 @@ export function interpret(input: string): Request {
     server = number('server'),
     drive = number('drive')
   if (/^show faults/.test(text)) {
-    if (!racks.includes(rack)) throw Error('Specify rack 1–5.')
+    if (!racks.includes(rack)) throw Error('Specify maintenance rack 3.')
     return { operation: 'navigate', page: '/faults', rack }
   }
   const remove = /^remove\b/.test(text)
@@ -42,8 +42,8 @@ export function interpret(input: string): Request {
   )
     throw Error(
       remove
-        ? 'Please specify the rack, server and drive number.'
-        : 'Please specify a rack (1–5) and server (1–4).',
+        ? 'Please specify the rack, server and drive number: rack 3, server 2, drive 1–6.'
+        : 'The maintenance target is rack 3 server 2.',
     )
   const target = { rack, server, drive: remove ? drive : 1 }
   if (remove) return { operation: 'remove_hdd', target }

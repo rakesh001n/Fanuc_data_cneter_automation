@@ -79,7 +79,7 @@ export function baseline(time = Date.now()): Indicator[] {
 export function initialHistory(): MaintenanceJob[] {
   return Array.from({ length: 6 }, (_, i) => {
     const start = Date.now() - (i + 1) * 1540000
-    const target = { ...initialTarget, server: (i % 4) + 1 }
+    const target = { ...initialTarget }
     const result = i === 2 ? 'Inconclusive' : i === 4 ? 'Failed' : 'Completed'
     const list = stages.Inspection.slice(0, result === 'Completed' ? 10 : 3)
     return {

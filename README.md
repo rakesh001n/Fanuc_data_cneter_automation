@@ -6,6 +6,19 @@
 
 **Commands:** [Run status-light inspection](#run-status-light-inspection) · [Run HDD removal and deck placement](#run-hdd-removal-and-deck-placement).
 
+**Start here:** [Developer handoff and live-monitor runbook](handoff.md) · [Remaining project tasks](remaining-project-tasks.md) · [Dashboard setup](src/dashboard/frontend/README.md).
+
+### Automation and dashboard checklist
+
+- [x] Start a parked Gazebo survey with MoveIt on simulation time, verify the four rack collision meshes, reach `arm/perception_pose`, and identify chassis marker **209** from a post-arrival frame.
+- [x] Build the eight-page mock dashboard, including prompt-driven inspection, approval-gated HDD removal, history and simulated recovery.
+- [x] Add a separate **Live monitor** that reads detector reports and capture-matched annotated images. Its bridge has no robot command interface. The frontend build and eight browser tests passed after relocation to `src/dashboard/`.
+- [x] Run the standalone 250 mm camera alignment routine and individual HDD prepress and grasp routines in Gazebo.
+- [x] Open `/` or `/live` for read-only inspection, HDD and joint telemetry (`/demo` for mock controls). Verified Gazebo → bridge → browser: marker 209 and its matched image, then stale and disconnected states. The HDD scene separately showed bay 1 feedback and the annotated HDD camera.
+- [ ] Connect survey and close-up inspection into one job that returns fresh readings and matching evidence; coordinate HDD removal and recovery as a separate job.
+- [x] Display the simulation URDF and joint feedback in the Three.js manipulator view; see the [asset export and dashboard setup](src/dashboard/frontend/README.md).
+- [x] Show the measured joint values and ROS-time position history from `/joint_states`, plus the `base_link → grasp_tcp` TF; retain the navigation sidebar in the read-only shell.
+
 ### Current Implementation Status
 
 Completed so far:
@@ -35,6 +48,8 @@ Still pending runtime validation:
 - Detection accuracy on held-out rack slots and camera poses.
 
 ### Terminal setup for both workflows
+
+Gazebo maintenance uses `/clock` by default, including standalone `move_group.launch.py`, `moveit_rviz.launch.py`, the vision and inspection/HDD executables, and the dashboard bridge. You can omit `use_sim_time:=true` in the examples. For wall-clock sources use `use_sim_time:=false` on the MoveIt launch commands or `--ros-args -p use_sim_time:=false` on ROS executables. The standalone mock MoveIt demo defaults to wall time because it has no `/clock` publisher.
 
 These commands assume a built ROS 2 Humble workspace. For a new machine, see the [build instructions](src/datacenter_amr_description/README.md#build-from-source-on-another-humble-machine). The local model files are not in Git: put `weights.pt` (HDD) and `weights_status_lights.pt` (panel symbols) in `src/datacenter_vision_control/datacenter_vision_control/models/` before building. The commands use `~/.venv-bay-rfdetr` for local inference.
 

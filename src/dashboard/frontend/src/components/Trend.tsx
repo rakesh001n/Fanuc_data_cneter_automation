@@ -11,10 +11,12 @@ export function Trend({
   data,
   series,
   unit,
+  timeSeries = false,
 }: {
   data: Record<string, number>[]
   series: string[]
   unit: string
+  timeSeries?: boolean
 }) {
   return (
     <div className="trend" aria-label={`${series.join(', ')} chart (${unit})`}>
@@ -24,8 +26,14 @@ export function Trend({
           margin={{ left: 0, right: 10, top: 10, bottom: 0 }}
         >
           <CartesianGrid stroke="var(--border)" strokeDasharray="2 5" />
-          <XAxis dataKey="t" hide />
-          <YAxis width={40} fontSize={10} unit={unit} stroke="var(--muted)" />
+          <XAxis dataKey="t" hide={!timeSeries} type={timeSeries ? 'number' : 'category'}
+            domain={['dataMin', 'dataMax']} unit="s" fontSize={10} tickFormatter={v => Number(v).toFixed(1)} />
+          <YAxis width={55} fontSize={10} unit={unit} stroke="var(--muted)"
+            domain={timeSeries ? ([lo, hi]: readonly [number, number]) => {
+              const middle = (lo + hi) / 2
+              const radius = Math.max(0.5, (hi - lo) * 0.55)
+              return [middle - radius, middle + radius]
+            } : undefined} tickFormatter={v => Number(v.toFixed(2)).toString()}/>
           <Tooltip
             contentStyle={{
               background: 'var(--panel)',

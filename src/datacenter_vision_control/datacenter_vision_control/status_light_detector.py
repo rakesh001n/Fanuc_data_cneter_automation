@@ -9,6 +9,7 @@ import cv2
 from cv_bridge import CvBridge, CvBridgeError
 import numpy as np
 import rclpy
+from datacenter_vision_control.simulation_time import init_simulation
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, ReliabilityPolicy
@@ -262,7 +263,7 @@ class StatusLightDetector(Node):
 
 
 def main(args=None):
-    rclpy.init(args=args)
+    init_simulation(args)
     node = None
     try:
         node = StatusLightDetector()

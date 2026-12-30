@@ -1,21 +1,22 @@
 import { useState } from 'react'
 import { Download, ScanLine } from 'lucide-react'
-import { CameraViewer, Evidence } from '../components/Camera'
+import { CameraImage, WristCamera } from '../components/LiveCamera'
 import { Badge, Button, Empty, Field, KV, Panel } from '../components/common'
 import { ReadingList, Stepper } from '../components/Operations'
 import { Rack, Selectors } from '../components/Rack'
 import { chassis, location } from '../config/targets'
 import { scenarios } from '../mocks/data'
-import { blocked, cancel, start } from '../services/taskService'
+import { blocked, cancel, startInspectionAtPerception } from '../services/taskService'
+import { useLiveFeed, type Snapshot } from '../services/monitorService'
 import { usePlant } from '../store'
 import type { MaintenanceJob, Scenario } from '../types'
 import { clock, duration, json } from '../utils/files'
 
-export function Report({ job }: { job: MaintenanceJob }) {
+export function Report({ job, data }: { job: MaintenanceJob; data: Snapshot }) {
   const report = job.report
   return (
     <Panel
-      title="Inspection report"
+      title="Mock inspection report"
       extra={
         <Button onClick={() => json(job.id, job)}>
           <Download size={14} />
@@ -37,13 +38,15 @@ export function Report({ job }: { job: MaintenanceJob }) {
       {report && (
         <>
           <ReadingList readings={report.readings} />
-          <Evidence f={report.frame} />
+          <p>Current wrist RGB · live view, not an archived report image</p>
+          <CameraImage data={data} source="rgb" />
         </>
       )}
     </Panel>
   )
 }
 export default function Inspection() {
+  const data = useLiveFeed()
   const { target, active, settings, history } = usePlant()
   const [distance, setDistance] = useState(settings.distance),
     [scenario, choose] = useState<Scenario>('Nominal')
@@ -57,8 +60,9 @@ export default function Inspection() {
   return (
     <>
       <div className="grid-wide">
-        <CameraViewer />
+        <WristCamera target={chassis(target)} data={data} />
         <Panel title="Inspection controls" extra={<ScanLine size={17} />}>
+          <p>Start checks the measured arm pose and moves Gazebo to perception_pose if needed, then runs the selected simulation scenario.</p>
           <Selectors />
           <KV pairs={[['Chassis marker', chassis(target).marker]]} />
           <Field label="Inspection distance (mm)">
@@ -84,7 +88,7 @@ export default function Inspection() {
             <Button
               variant="default"
               disabled={!!blocked()}
-              onClick={() => start('Inspection', target, scenario, distance)}
+              onClick={() => void startInspectionAtPerception(target, scenario, distance)}
             >
               Start Inspection
             </Button>
@@ -96,6 +100,9 @@ export default function Inspection() {
             </Button>
           </div>
           {blocked() && <small>{blocked()}</small>}
+          {active?.posePreparation && <p role="status">{active.posePreparation} Cancelling prevents the inspection from continuing; it does not stop an arm move already sent.</p>}
+          {!active && history[0]?.operation === 'Inspection' && history[0].result === 'Failed' &&
+            <p role="alert">{history[0].reason}</p>}
         </Panel>
       </div>
       <div className="grid-two">
@@ -128,7 +135,7 @@ export default function Inspection() {
           />
         </Panel>
         {last ? (
-          <Report job={last} />
+          <Report job={last} data={data} />
         ) : (
           <Panel title="Inspection report">
             <Empty>

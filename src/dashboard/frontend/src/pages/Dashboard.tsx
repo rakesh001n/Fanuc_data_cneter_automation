@@ -8,7 +8,7 @@ import {
 import { Link } from 'react-router-dom'
 import { CameraViewer } from '../components/Camera'
 import { Events, Health, TaskPanel } from '../components/Operations'
-import { location } from '../config/targets'
+import { chassis, location } from '../config/targets'
 import { usePlant } from '../store'
 
 export default function Dashboard() {
@@ -24,15 +24,15 @@ export default function Dashboard() {
     },
     {
       label: 'Servers monitored',
-      value: '20',
-      info: '5 racks · 4 chassis each',
+      value: '1',
+      info: 'Rack 3 · Server 2',
       icon: Server,
       tone: 'blue',
       to: '/inspection',
     },
     {
       label: 'Active faults',
-      value: String(faults.filter((f) => f.fault).length).padStart(2, '0'),
+      value: String(faults.filter((f) => f.fault && f.serverId === chassis(target).id).length).padStart(2, '0'),
       info: 'Injected in simulation',
       icon: ShieldAlert,
       tone: 'amber',
@@ -41,7 +41,7 @@ export default function Dashboard() {
     {
       label: 'Tasks completed',
       value: String(
-        history.filter((j) => j.result === 'Completed').length,
+        history.filter((j) => j.result === 'Completed' && j.target.rack === target.rack && j.target.server === target.server).length,
       ).padStart(2, '0'),
       info: 'Local job history',
       icon: CheckCheck,
@@ -59,13 +59,13 @@ export default function Dashboard() {
             Robot readiness, camera evidence and server health in one place.
           </p>
         </div>
-        <Link className="link-chip" to="/inspection">
+        <Link className="link-chip" to="/demo/inspection">
           {location(target)} <ArrowUpRight size={15} />
         </Link>
       </div>
       <div className="metric-grid">
         {metrics.map((m) => (
-          <Link className="metric" to={m.to} key={m.label}>
+          <Link className="metric" to={`/demo${m.to}`} key={m.label}>
             <div className="row between">
               <span>{m.label}</span>
               <m.icon size={17} className={'tone-' + m.tone} />
