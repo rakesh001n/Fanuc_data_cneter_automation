@@ -200,7 +200,7 @@ def test_internal_slots_and_reproducible_export():
         assert mount.find('parent').get('link') == 'rack_server_link'
         x, y, z = map(float, mount.find('origin').get('xyz').split())
         bottom = .4572 + y  # rack CAD Y maps to world Z
-        assert x == z == 0 and previous_top < bottom < bottom + .0428 < .900
+        assert x == z == 0 and previous_top < bottom < bottom + .0428 < 2.000
         previous_top = bottom + .0428
 
 

@@ -388,7 +388,7 @@ source install/setup.bash
 ros2 launch Dell_description server_row.launch.py
 ```
 
-Each of the five rack positions uses the same [populated_rack.urdf](src/Dell_description/urdf/populated_rack.urdf). The original Dell rack and its server are retained. Three additional R260 1U chassis are mounted **inside** each rack, aligned to its original front panel. Their centers are at 528.6, 578.6 and 628.6 mm above the floor (50 mm pitch); the rack top is at 900 mm. Only the rack base is anchored. Each assembly has 24 drive slides and 24 release-button joints, with the exported axes and travel limits. Add `gui:=false` for headless simulation.
+Each of the five rack positions uses the same [populated_rack.urdf](src/Dell_description/urdf/populated_rack.urdf). The original Dell rack and its server are retained. Three additional R260 1U chassis are mounted **inside** each rack, aligned to its original front panel. Their centers are at 528.6, 578.6 and 628.6 mm above the floor (50 mm pitch); the rack top is at 2,000 mm. Only the rack base is anchored. Each assembly has 24 drive slides and 24 release-button joints, with the exported axes and travel limits. Add `gui:=false` for headless simulation.
 
 To inspect a single populated rack in RViz after building and sourcing the workspace:
 
