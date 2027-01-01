@@ -146,7 +146,7 @@ test('live monitor keeps sidebar and robot monitoring renders real ROS samples',
     },history:[{t:10,crx_J1:0,crx_J2:11,crx_J3:22,crx_J4:33,crx_J5:44,crx_J6:55},{t:11,crx_J1:20,crx_J2:21,crx_J3:32,crx_J4:43,crx_J5:54,crx_J6:65}]},
   }}))
   await page.goto('/')
-  await expect(page.getByRole('navigation').getByRole('link',{name:'Live monitor'})).toHaveClass(/active/)
+  await expect(page.getByTitle('Live monitor')).toHaveClass(/active/)
   await expect(page.getByRole('button',{name:'STOP'})).toHaveCount(0)
   await page.getByRole('navigation').getByRole('link',{name:'Robot Monitoring'}).click()
   await expect(page.getByText('Joints · LIVE',{exact:false})).toBeVisible()

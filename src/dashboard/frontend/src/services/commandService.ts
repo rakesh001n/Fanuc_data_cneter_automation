@@ -79,21 +79,20 @@ export function submitCommand(text: string, navigate: (path: string) => void) {
     } else if (req.operation === 'cancel') cancel()
     else {
       selectTarget(req.target)
-      if (
-        req.operation === 'inspect_status' ||
-        req.operation === 'remove_hdd'
-      ) {
-        const inspect = req.operation === 'inspect_status'
+      if (req.operation === 'inspect_status') {
+        navigate('/inspection')
+        return 'Verify the ROS-configured chassis and click Start Inspection.'
+      } else if (req.operation === 'remove_hdd') {
         if (
           start(
-            inspect ? 'Inspection' : 'HDD removal',
+            'HDD removal',
             req.target,
             'Nominal',
             get().settings.distance,
             text,
           )
         )
-          navigate(inspect ? '/inspection' : '/maintenance')
+          navigate('/maintenance')
       } else if (req.component) {
         if (req.operation === 'set_fault')
           inject(req.target, req.component, true, '#ef4444')

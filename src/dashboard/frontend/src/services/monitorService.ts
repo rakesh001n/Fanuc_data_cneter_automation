@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Telemetry } from '../components/LiveTelemetry'
 
 type Color = 'GREEN' | 'RED' | 'UNKNOWN'
-type Region = { component: string; color: Color; confidence: number | null; bbox: [number, number, number, number] }
+export type Region = { component: string; color: Color; confidence: number | null; bbox: [number, number, number, number] }
 type Observation = { id: string; marker: number; readings: Record<string, [Color, number | null]>; regions?: Region[] }
 export type Snapshot = {
   state: 'waiting' | 'live' | 'error' | 'stale' | 'disconnected'

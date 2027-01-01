@@ -19,7 +19,7 @@ from rclpy.signals import SignalHandlerOptions
 from std_msgs.msg import Int32, String
 from std_srvs.srv import Trigger
 
-from datacenter_server_control.srv import HddDashboardCommand
+from datacenter_server_control.srv import HddDashboardCommand, InspectionTarget
 
 from .grasp import Grasp
 from .maintenance_coordinator import MaintenanceCoordinator
@@ -45,6 +45,7 @@ class HddDashboardCoordinator(Node):
         self.inspection_enabled = self.declare_parameter('dashboard_inspection', False).value
         self.inspection_target = self.declare_parameter('target_server_id', 'rack_3_server_2').value
         self.inspection_message = 'Ready for inspection'
+        self.inspection = {'id': '', 'state': 'IDLE', 'report': None}
         self.cancelled = Event()
         self.approved = Event()
         self.approval_deadline = 0.0
@@ -73,6 +74,8 @@ class HddDashboardCoordinator(Node):
         self.create_service(Trigger, prefix + '/get_status', self.get_status)
         if self.inspection_enabled:
             self.create_service(Trigger, '/dashboard/inspection/start', self.inspect)
+            self.create_service(Trigger, '/dashboard/inspection/cancel', self.cancel_inspection)
+            self.create_service(InspectionTarget, '/dashboard/inspection/select', self.select_inspection_target)
             self.create_service(HddDashboardCommand, prefix + '/select', self.select_bay)
             self.selection_pub = self.create_publisher(Int32, prefix + '/selected_bay', qos)
             self.selection_pub.publish(Int32(data=self.bay_id))
@@ -151,6 +154,7 @@ class HddDashboardCoordinator(Node):
             'target_visible': self._visible(),
             'inspection_target': self.inspection_target if self.inspection_enabled else None,
             'inspection_message': self.inspection_message,
+            'inspection': self.inspection,
             'can_inspect': self.inspection_enabled and self._arm_available(),
             'instance_id': self.instance_id,
             'placed_bays': sorted(self.placed_bays),
@@ -189,14 +193,54 @@ class HddDashboardCoordinator(Node):
                 return response
             self.cancelled.clear()
             self.inspection_message = 'Moving to survey pose and waiting for fresh detector readings'
+            self.inspection = {'id': uuid4().hex, 'state': 'RUNNING', 'report': None}
             self.worker = Thread(target=self._inspect, name='dashboard-inspection')
             self.worker.start()
             response.success = True
             response.message = self.inspection_message
             return response
 
+    def cancel_inspection(self, request, response):
+        with self.lock:
+            if self.inspection['state'] != 'RUNNING':
+                response.message = 'No running inspection to cancel'
+                return response
+            self.cancelled.set()
+            self.inspection['state'] = 'CANCELLING'
+            self.inspection_message = 'Stopping the inspection and confirming the arm has stopped'
+            response.success = True
+            response.message = self.inspection_message
+            return response
+
+    def select_inspection_target(self, request, response):
+        with self.lock:
+            if not self._arm_available() or self.inspection['state'] in ('RUNNING', 'CANCELLING'):
+                response.message = 'Inspection arm is busy'
+                return response
+            target = request.server_id.strip()
+            parts = target.split('_')
+            if len(parts) != 4 or parts[0] != 'rack' or parts[2] != 'server':
+                response.message = 'Expected target format rack_<rack>_server_<server>'
+                return response
+            try:
+                rack, server = int(parts[1]), int(parts[3])
+            except ValueError:
+                response.message = 'Rack and server must be numeric'
+                return response
+            if rack != 3 or server not in range(1, 5):
+                response.message = 'Only rack 3 servers 1 through 4 are available in this Gazebo scene'
+                return response
+            self.inspection_target = target
+            self.inspection_message = f'Selected {target}; ready for inspection'
+            response.success = True
+            response.message = self.inspection_message
+            self._publish()
+            return response
+
     def _inspect(self):
         node = None
+        report = None
+        state = 'COMPLETE'
         try:
             node = MaintenanceCoordinator(parameter_overrides=[
                 Parameter('execute', value=True), Parameter('use_sim_time', value=True),
@@ -206,14 +250,19 @@ class HddDashboardCoordinator(Node):
             readings = ', '.join(f"{d['component']}: {d['color']}" for d in report['detections'])
             message = f"Marker {report['aruco_id']} observed · {readings}"
         except Exception as error:
-            message = f'Inspection failed: {error}'
+            state = 'INCONCLUSIVE' if isinstance(error, TimeoutError) else 'FAILED'
+            message = str(error)
             if node is not None and not self._stop_motion(node):
+                state = 'RECOVERY_REQUIRED'
                 with self.lock:
                     self._update('RECOVERY_REQUIRED', 'RECOVERY_REQUIRED', 'Inspection stop unconfirmed')
         finally:
             if node is not None:
                 node.destroy_node()
         with self.lock:
+            if self.cancelled.is_set() and state != 'RECOVERY_REQUIRED':
+                state, message, report = 'CANCELLED', 'Inspection cancelled', None
+            self.inspection.update(state=state, report=report)
             self.inspection_message = message
 
     def _publish(self):

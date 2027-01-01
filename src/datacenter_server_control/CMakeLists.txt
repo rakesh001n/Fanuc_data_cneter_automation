@@ -13,6 +13,7 @@ find_package(rosidl_default_generators REQUIRED)
 rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/CheckPressClearance.srv"
   "srv/HddDashboardCommand.srv"
+  "srv/InspectionTarget.srv"
   DEPENDENCIES geometry_msgs)
 add_library(hdd_bay SHARED src/bay.cpp)
 target_compile_features(hdd_bay PRIVATE cxx_std_17)

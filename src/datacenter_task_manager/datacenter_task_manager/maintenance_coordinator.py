@@ -167,6 +167,10 @@ class MaintenanceCoordinator(Node):
                 matched = next((server for server in report['servers']
                                 if server['server_id'] == self.server and server['aruco_id'] == self.marker
                                 and (not require_readings or server['detections'])), None)
+                if matched is not None:
+                    matched = {**matched, 'capture': f"{stamp['sec']}.{stamp['nanosec']:09}",
+                               'frame': report['frame_id'], 'width': report['width'],
+                               'height': report['height']}
 
         sub = self.create_subscription(String, '/status_lights/detections', on_report, 1)
         try:

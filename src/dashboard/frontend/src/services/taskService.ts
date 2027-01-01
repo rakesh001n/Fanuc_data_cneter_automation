@@ -9,7 +9,6 @@ import type {
   Target,
 } from '../types'
 import { inspect } from './visionService'
-import type { Snapshot } from './monitorService'
 
 export function blocked() {
   const s = get()
@@ -76,45 +75,6 @@ export function start(
   return true
 }
 
-export async function startInspectionAtPerception(target: Target, scenario: Scenario, distance: number) {
-  if (!start('Inspection', target, scenario, distance, undefined, 'Checking measured arm pose…')) return
-  const id = get().active!.id
-  const currentJob = () => {
-    const job = get().active
-    return job?.id === id ? job : null
-  }
-  try {
-    const response = await fetch('/monitor-api/robot', {
-      cache: 'no-store', signal: AbortSignal.timeout(3000),
-    })
-    if (!response.ok) throw new Error('Robot monitor unavailable.')
-    const snapshot: Snapshot = await response.json()
-    const { armJoints, savedArmPoses, sendArmTarget } = await import('./moveitRosbridgeService')
-    const sample = snapshot.telemetry?.streams.joints
-    const measured = sample?.value
-    if (snapshot.state !== 'live' || sample?.state !== 'live' || !measured ||
-        !armJoints.every(name => Number.isFinite(measured[name]))) {
-      throw new Error('Fresh feedback for all six arm joints is required.')
-    }
-    if (!currentJob()) return
-    const pose = savedArmPoses.perception_pose
-    // Match the gateway's default measured-arrival tolerance (radians).
-    if (!armJoints.every(name => Math.abs(measured[name] - pose[name]) <= 0.02)) {
-      const progress = (message: string) => {
-        const job = currentJob()
-        if (job) set({active: {...job, posePreparation: message}})
-      }
-      progress('Moving to perception_pose…')
-      const result = await sendArmTarget('perception_pose', pose, status => progress(status.message))
-      if (result.state !== 'succeeded') throw new Error(result.message)
-    }
-    const job = currentJob()
-    if (job) set({active: {...job, posePreparation: undefined}})
-  } catch (error) {
-    const job = currentJob()
-    if (job) finish(job, 'Failed', `Pose check: ${error instanceof Error ? error.message : 'Robot unavailable'}`)
-  }
-}
 export function approve(id: string) {
   const { pending, active, recovery } = get()
   if (!pending || pending.id !== id || active || recovery || bayState(get(), pending.target) !== 'LATCHED')

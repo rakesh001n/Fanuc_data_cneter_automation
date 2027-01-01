@@ -24,7 +24,10 @@ def generate_launch_description():
                 dashboard_hdd='true', dashboard_inspection='true', hdd_bay_id=bay, rviz='false'),
         Node(package='datacenter_vision_control', executable='status_light_detector',
              prefix=str(Path.home() / '.venv-bay-rfdetr/bin/python'),
-             parameters=[{'use_sim_time': True, 'target_server_id': 'rack_3_server_2'}],
+             # Keep the detector unfiltered. The ROS inspection coordinator
+             # selects rack/server at run time; filtering here would make
+             # every target except the launch-time default invisible.
+             parameters=[{'use_sim_time': True, 'target_server_id': ''}],
              output='screen'),
         include('datacenter_moveit_config', 'moveit_rviz.launch.py'),
         # Let Gazebo and dashboard ROS services register before rosbridge

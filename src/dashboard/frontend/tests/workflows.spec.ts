@@ -13,23 +13,49 @@ test.beforeEach(async ({ page }) => {
   await measuredPose(page)
 })
 
-test('inspection requests perception pose and stops if MoveIt rejects the move', async ({page}) => {
-  await measuredPose(page, savedArmPoses.Home)
-  const commands: string[] = []
+test('inspection uses the ROS coordinator and displays its live detector report', async ({page}) => {
+  const report = {
+    server_id: 'rack_3_server_2', aruco_id: 209, capture: '12.300000000',
+    frame: 'wrist_camera_optical', width: 640, height: 480,
+    detections: [
+      {component: 'Memory', class_id: 4, color: 'RED', confidence: null,
+        bbox: [10, 10, 20, 20]},
+    ],
+  }
+  let state: Record<string, unknown> = {
+    bay_id: 1, job_id: '', state: 'IDLE', stage: 'IDLE',
+    message: 'Waiting', bay_ready: true, can_prepare: true,
+    can_inspect: true, inspection_target: 'rack_3_server_2',
+    inspection_message: 'Ready for inspection',
+    inspection: {id: '', state: 'IDLE', report: null},
+  }
+  await page.route('**/monitor-api/status', route => route.fulfill({json: {
+    state: 'live', capture: '12.300000000', width: 640, height: 480,
+    matchedRgb: '/9j/2Q==',
+    servers: [{id: 'rack_3_server_2', marker: 209, regions: [
+      {component: 'Memory', color: 'RED', confidence: null, bbox: [10, 10, 20, 20]},
+    ]}],
+  }}))
   await page.routeWebSocket('ws://127.0.0.1:9090/', socket => {
     socket.onMessage(raw => {
-      const packet = JSON.parse(raw.toString())
-      if (packet.op !== 'publish' || packet.topic !== '/dashboard/move_arm/command') return
-      const command = JSON.parse(packet.msg.data)
-      commands.push(command.target_name)
-      socket.send(JSON.stringify({op: 'publish', topic: '/dashboard/move_arm/status',
-        msg: {data: JSON.stringify({request_id: command.request_id, state: 'failed', message: 'Path rejected'})}}))
+      const packet = JSON.parse(String(raw))
+      if (packet.op !== 'call_service') return
+      if (packet.service === '/dashboard/hdd/get_status') {
+        socket.send(JSON.stringify({op: 'service_response', service: packet.service,
+          id: packet.id, result: true, values: {success: true, message: JSON.stringify(state)}}))
+      } else if (packet.service === '/dashboard/inspection/start') {
+        state = {...state, inspection_message: 'Marker 209 observed · Memory: RED',
+          inspection: {id: 'ros-inspection', state: 'COMPLETE', report}}
+        socket.send(JSON.stringify({op: 'service_response', service: packet.service,
+          id: packet.id, result: true, values: {success: true, message: 'Inspection started'}}))
+      }
     })
   })
   await page.goto('/demo/inspection')
   await page.getByRole('button', {name: 'Start Inspection'}).click()
-  await expect(page.getByRole('alert')).toHaveText('Pose check: Path rejected')
-  expect(commands).toEqual(['perception_pose'])
+  await expect(page.getByText('Fault detected', {exact: true})).toBeVisible()
+  await expect(page.getByText('Memory', {exact: true}).last()).toBeVisible()
+  await expect(page.getByText('ROS inspection ID', {exact: true})).toBeVisible()
 })
 
 async function visit(page: Page, name: string) {
@@ -48,73 +74,21 @@ async function command(page: Page, text: string) {
   await page.getByRole('button', { name: 'Send', exact: true }).click()
 }
 
-test('inspect, inject memory fault, inspect again, export evidence and review history', async ({
-  page,
-}) => {
-  await fast(page)
-  await command(page, 'Check the lights on rack 3 server 2')
-  await expect(
-    page.getByRole('button', { name: 'Export JSON', exact: true }),
-  ).toBeVisible({ timeout: 10000 })
-  await visit(page, 'Fault Simulation')
-  const memoryLight = page.getByRole('img', {
-    name: 'Memory light on server 2',
-  })
-  await expect(memoryLight).toHaveCSS('background-color', 'rgb(34, 197, 94)')
-  await page.getByRole('button', { name: 'Inject Fault', exact: true }).click()
-  await expect(memoryLight).toHaveCSS('background-color', 'rgb(239, 68, 68)')
-  await expect(
-    page.getByText('Awaiting inspection', { exact: true }),
-  ).toBeVisible()
-  await page.getByRole('button', { name: 'Run Vision Inspection' }).click()
-  await visit(page, 'Server Inspection')
-  await expect(page.getByText('Fault detected', { exact: true })).toBeVisible({
-    timeout: 10000,
-  })
-  const dl = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Export JSON', exact: true }).click()
-  expect((await dl).suggestedFilename()).toMatch(/INS-.+\.json/)
-  await visit(page, 'Task History')
-  await page.getByRole('button', { name: 'Details' }).first().click()
-  await expect(page.getByRole('dialog')).toContainText('Memory')
+test('fault simulation labels its browser scenario separately from ROS inspection', async ({page}) => {
+  await page.goto('/demo/faults')
+  await expect(page.getByText(/camera-based results after applying a fault/i)).toBeVisible()
+  await expect(page.getByRole('button', {name: 'Run mock inspection'})).toBeVisible()
 })
-test('STOP requires confirmation and a refresh never starts or resumes a job', async ({
-  page,
-}) => {
-  await measuredPose(page)
-  await page.goto('/demo')
-  await command(page, 'Inspect rack 3 server 2')
-  await page.getByRole('button', { name: 'STOP', exact: true }).click()
-  await expect(page.getByRole('dialog')).toContainText(
-    'not a hardware emergency stop',
-  )
-  await page
-    .getByRole('button', { name: 'Stop mock task', exact: true })
-    .click()
-  await expect(
-    page.getByRole('button', { name: 'Start Inspection' }),
-  ).toBeEnabled()
-  await page.getByRole('button', { name: 'Start Inspection' }).click()
+test('inspection does not create a browser-local job on reload', async ({page}) => {
+  await page.goto('/demo/inspection')
+  await expect(page.getByText('ROS inspection report', {exact: true})).toBeVisible()
   await page.reload()
-  await expect(
-    page.getByRole('button', { name: 'Start Inspection' }),
-  ).toBeEnabled()
-  await visit(page, 'Task History')
-  await page.getByRole('button', { name: 'Details' }).first().click()
-  await expect(page.getByRole('dialog')).toContainText(
-    'Browser session interrupted',
-  )
+  await expect(page.getByText('No completed ROS inspection report.', {exact: false})).toBeVisible()
 })
-test('injected state stays separate from a simulated false negative', async ({
-  page,
-}) => {
-  await fast(page)
-  await command(page, 'Set memory fault on rack 3 server 2')
-  await page.getByLabel('Vision scenario').selectOption('False negative')
-  await page.getByRole('button', { name: 'Run Vision Inspection' }).click()
-  await expect(
-    page.getByRole('row').filter({ hasText: 'Mismatch' }),
-  ).toContainText('Memory', { timeout: 10000 })
+test('inspection has no browser scenario selector', async ({page}) => {
+  await page.goto('/demo/inspection')
+  await expect(page.getByLabel('Vision scenario')).toHaveCount(0)
+  await expect(page.getByRole('button', {name: 'Start Inspection'})).toBeVisible()
 })
 test('demo maintenance fails closed without rosbridge and never creates a mock task', async ({
   page,
@@ -212,14 +186,8 @@ test('ambiguous commands, unavailable bays, inconclusive inspections and duplica
     page.getByRole('button', { name: 'Start Removal' }),
   ).toBeDisabled()
   await visit(page, 'Server Inspection')
-  await page.getByLabel('Vision scenario').selectOption('Missing marker')
-  await page.getByRole('button', { name: 'Start Inspection' }).click()
-  await expect(
-    page.getByRole('button', { name: 'Start Inspection' }),
-  ).toBeDisabled()
-  await expect(
-    page.locator('.kv').getByText('Inconclusive', { exact: true }),
-  ).toBeVisible()
+  await expect(page.getByLabel('Vision scenario')).toHaveCount(0)
+  await expect(page.getByText(/ROS inspection target/i).first()).toBeVisible()
 })
 test('navigation, image capture, theme, narrow viewport and no external requests', async ({
   page,

@@ -19,25 +19,25 @@ Checked items are implemented or tested **at the level described**. A mock workf
 
 - [x] Verify the parked rack position and MoveIt collision scene, execute `perception_pose`, and confirm marker 209 after arrival in Gazebo.
 - [x] Implement standalone 250 mm wrist-camera alignment and detector classification. Gazebo has produced a red Power reading for this chassis.
-- [ ] Chain survey, marker acquisition and close-up alignment into one inspection job.
-- [ ] After alignment, return job ID, target, capture timestamp, component readings and matched evidence. Treat a red light as a finding and absent or stale evidence as inconclusive.
+- [x] Chain survey, marker acquisition and close-up alignment into one ROS inspection job. Server Inspection selects Rack 3 / Server 1–4 through ROS, then the coordinator moves with MoveIt and waits for fresh detector evidence.
+- [x] Return the ROS inspection ID, selected target, marker, capture timestamp, component readings and matched RGB/ROI evidence. Treat a red light as a finding and absent or stale evidence as inconclusive.
 - [ ] Run that job with Power set red; repeat with the marker missing and with a stale report. Verify the **job result**, not just the detector topic.
 - [ ] Diagnose the live Power fault mismatch: Gazebo acknowledged the browser's Power injection for chassis 209, but the detector did not report Power red and logged a red Memory classification.
 
 ## 3. HDD removal
 
-- [x] In the mock UI, resolve rack 3 / server 2 / drive 1 to chassis **209**, HDD marker **17**, slot `slot_01_bay_1`; require approval and simulate placement, retreat and recovery.
+- [x] Resolve rack 3 / server 2 / drive 1 to chassis **209**, HDD marker **17**, slot `slot_01_bay_1`; require approval and display ROS placement, retreat and recovery.
 - [x] Provide standalone Gazebo prepress and post-ejection grasp routines. The operator confirmed terminal removal is working; see the [bay-1 runbook](RUN_COMMANDS_FROM_TERMINAL.txt).
 - [x] Implement one idle ROS coordinator with rosbridge-compatible Prepare/Approve/Cancel/Get Status services. Reject wrong bay, stale job IDs and concurrent prepares. Opt-in HDD mode runs the detector and coordinates while suppressing the inspection move and manual MoveIt gateway.
 - [x] In the coordinator, wait for prepress to verify withdrawal and `EJECTED` before starting grasp. Publish `PLACED` on release and `COMPLETE` after retreat. After an interruption following approval, require operator recovery.
 - [x] Verify idle HDD-mode startup in isolated Gazebo and exercise the rosbridge service flow with fixture motion stages. Both ROS packages built and 26 task-manager tests passed.
 - [x] Connect a live dashboard panel to those services. Show the actual configured bay (bay ID 1 is Rack 3 / Server 4 / Drive 5; the demo's Server 2 / Drive 1 is bay ID 17). Load job state on refresh without issuing a command.
-- [ ] Restore stable bay 1 vision from the startup wrist pose. The isolated Gazebo browser test reached Prepare and timed out after the detector reported zero detections.
+- [ ] Restore stable bay 1 vision from the startup wrist pose. Bay 17 has stable post-ejection RGB-D localization; bay 1 has not completed the full dashboard cycle.
 - [ ] Confirm cancellation at each stage. If a drive is held or motion stop is unconfirmed, require recovery without automatic release or reset.
 - [ ] Run the full removal through the dashboard and rosbridge in Gazebo. Measure repeatability and test wrong bay, stale feedback, expired approvals, duplicate commands, force-limit abort and cancellation while holding.
 - [x] `/demo/maintenance` now uses ROS/rosbridge. Verified **Start Removal → measured perception pose → AWAITING_APPROVAL → Approve → EJECTED** for bay 17 in an isolated Gazebo world. The first run then stopped at `LOCALIZE_HDD`: the ejected tag was outside the wrist image. A further 90 mm checked axial retreat brought tag 17 back into view and produced three stable RGB-D observations. This partial run is not evidence of end-to-end placement.
-- [ ] Add Playwright + isolated Gazebo acceptance for the maintenance-tab button: select a non-default bay, click Start Removal, verify measured `/joint_states` reach `perception_pose`, approve the real plan, and confirm Gazebo reaches `EJECTED`, `GRASPED`, `PLACED`, then `COMPLETE`. Repeat with a second bay.
-- [ ] Fix the Firefox `ws://127.0.0.1:9090/` startup/discovery failure for the real maintenance action. The UI must fail with an explicit ROS error and never silently enter mock mode.
+- [ ] Add/complete Playwright + isolated Gazebo acceptance for the maintenance-tab button: select a non-default bay, verify `perception_pose`, approve the real plan, and confirm `EJECTED`, `GRASPED`, `PLACED`, then `COMPLETE`. Repeat with a second bay.
+- [x] Remove the browser-local Start Removal fallback. The UI fails closed when rosbridge, coordinator or RGB-D prerequisites are unavailable.
 
 ## 4. Visualization, reporting and handover
 
@@ -48,7 +48,7 @@ Checked items are implemented or tested **at the level described**. A mock workf
 - [x] Add **Send to Gazebo** as the sole arm-preview command action. It publishes a correlated JSON command via rosbridge; the Python gateway validates the request and submits a collision-checked MoveIt goal. Frontend build and browser tests pass; `datacenter_task_manager` builds and its 19 tests pass.
 - [ ] **Gazebo acceptance required:** verify named pose and slider moves, final measured feedback, and failure/no-replay behavior with the dashboard gateway and rosbridge running. Code/package tests do not demonstrate actual motion.
 - [x] Publish HDD coordinator stages on `/hdd_task/state` for the read-only monitor; document the status fields and recovery procedure in the handoff.
-- [ ] Record end-to-end dashboard Gazebo results and add evidence-bearing inspection job outcomes.
+- [ ] Record end-to-end dashboard Gazebo results for two fresh bays and add evidence-bearing inspection job outcomes.
 - [x] Add explicit **Apply to Gazebo** fault-indicator service call through rosbridge; retain browser-only Inject/Reset mock behavior. User reported the Gazebo fault action working after starting rosbridge.
 - [ ] **Future — additional robot jobs:** design submission, approval and recovery for jobs beyond the single-bay HDD workflow.
 

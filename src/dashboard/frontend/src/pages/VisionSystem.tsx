@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CameraImage } from '../components/LiveCamera'
+import { IndicatorCrops } from '../components/IndicatorCrops'
 import { Badge, Button, Empty, Field, Panel } from '../components/common'
 import { chassis, racks, servers } from '../config/targets'
 import { cameraFrame, confidenceLabel, useLiveFeed } from '../services/monitorService'
@@ -28,8 +29,6 @@ export default function VisionSystem() {
     return `All ${regions.length} indicator boxes are below the ${confidence}% confidence filter.`
   }
   const [width, height] = [data.width ?? 0, data.height ?? 0]
-  const crops = rows.filter(({ bbox: [x, y, right, bottom] }) =>
-    x >= 0 && y >= 0 && x < right && y < bottom && right <= width && bottom <= height)
   function save(source: 'rgb' | typeof model) {
     const {url, capture} = cameraFrame(data, source)
     if (!url) return
@@ -64,25 +63,7 @@ export default function VisionSystem() {
     <Panel title="Indicator regions of interest" extra={<Badge>{scope === 'all' ? 'All reported chassis' : scope}</Badge>}>
       <p>Status detector · {data.state.toUpperCase()}{data.capture && ` · ROS ${data.capture} s`}.
         Crops use the original RGB frame that matches this report.</p>
-      {data.matchedRgb && crops.length ? <div className="roi-grid">
-        {crops.map(({server, component, bbox: [x, y, right, bottom], color, confidence}, i) =>
-          <figure key={i}>
-            <svg role="img" aria-label={`${component} indicator crop`}
-              viewBox={`${x} ${y} ${right - x} ${bottom - y}`} preserveAspectRatio="xMidYMid slice"
-              style={{
-                width: `${right - x}px`,
-                height: `${bottom - y}px`,
-                maxWidth: '100%',
-                display: 'block',
-                imageRendering: 'auto',
-              }}>
-              <image width={width} height={height} href={`data:image/jpeg;base64,${data.matchedRgb}`}/>
-            </svg>
-            <figcaption>{server} · {component} · {color} · {confidenceLabel(confidence)}</figcaption>
-          </figure>)}
-      </div> : <Empty>{!rows.length ? emptyReason() : !data.matchedRgb
-        ? 'Detections available; waiting for the matching RGB frame.'
-        : 'No reported boxes fit the image dimensions.'}</Empty>}
+      {rows.length ? <IndicatorCrops data={data} regions={rows} /> : <Empty>{emptyReason()}</Empty>}
     </Panel>
     <Panel title="Status detection stream">
       {rows.length ? <div className="table-wrap"><table>

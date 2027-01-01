@@ -32,6 +32,19 @@ export interface HddStatus {
   target_visible?: boolean
   inspection_target?: string | null
   inspection_message?: string
+  inspection?: {
+    id: string
+    state: string
+    report: {
+      server_id: string
+      aruco_id: number
+      capture: string
+      frame: string
+      width: number
+      height: number
+      detections: { component: string | null; class_id: number; color: string; confidence: number | null }[]
+    } | null
+  }
   can_inspect?: boolean
   instance_id?: string
   placed_bays?: number[]
@@ -138,6 +151,17 @@ export async function sendHddCommand(command: HddCommand, status: HddStatus): Pr
 
 export async function startInspection(): Promise<void> {
   await callService({ name: '/dashboard/inspection/start', type: 'std_srvs/srv/Trigger' }, {})
+}
+
+export async function cancelInspection(): Promise<void> {
+  await callService({ name: '/dashboard/inspection/cancel', type: 'std_srvs/srv/Trigger' }, {})
+}
+
+export async function selectInspectionTarget(serverId: string): Promise<void> {
+  await callService(
+    { name: '/dashboard/inspection/select', type: 'datacenter_server_control/srv/InspectionTarget' },
+    { server_id: serverId },
+  )
 }
 
 export async function selectHddBay(bayId: number, completedJob: string): Promise<void> {

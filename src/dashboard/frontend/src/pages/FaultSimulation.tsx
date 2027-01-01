@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   Badge,
   Button,
@@ -122,6 +123,7 @@ export default function FaultSimulation() {
             </Button>
             <small role="status" aria-live="polite">{rosStatus}</small>
           </div>
+          <p>For camera-based results after applying a fault to Gazebo, open <Link to="/demo/inspection">Server Inspection</Link>.</p>
           <Field label="Vision scenario">
             <select
               value={scenario}
@@ -136,7 +138,7 @@ export default function FaultSimulation() {
             disabled={!!blocked()}
             onClick={() => start('Inspection', target, scenario)}
           >
-            Run Vision Inspection
+            Run mock inspection
           </Button>
           {blocked() && <small>{blocked()}</small>}
         </Panel>
