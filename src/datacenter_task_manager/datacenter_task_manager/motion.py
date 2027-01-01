@@ -6,7 +6,9 @@ from rclpy.action import ActionClient
 from geometry_msgs.msg import Pose, PoseStamped
 from moveit_msgs.action import MoveGroup, ExecuteTrajectory
 from moveit_msgs.srv import GetCartesianPath, ApplyPlanningScene, GetPositionIK
-from moveit_msgs.msg import Constraints, JointConstraint, CollisionObject, AttachedCollisionObject
+from moveit_msgs.msg import (
+    Constraints, JointConstraint, CollisionObject, AttachedCollisionObject,
+)
 from shape_msgs.msg import SolidPrimitive
 
 
@@ -28,6 +30,7 @@ class Motion:
         self.ik=n.create_client(GetPositionIK,'/compute_ik'); self.cart=n.create_client(GetCartesianPath,'/compute_cartesian_path'); self.scene=n.create_client(ApplyPlanningScene,'/apply_planning_scene')
         self.link='grasp_tcp'; self.frame=n.param('planning_frame',default_frame); self.speed=n.param('speed_scale',0.15)
         self.step=n.param('cartesian_step',0.003); self.active=None
+        self.pending_goal = None
 
     def call(self,client,req):
         self.n.until(client.service_is_ready,30,'service unavailable: '+client.srv_name)
@@ -38,10 +41,12 @@ class Motion:
         if stop_requested and stop_requested():
             return
         future=client.send_goal_async(goal)
+        self.pending_goal = future
         try: self.active=self.n.result(future)
         except Exception:
-            future.add_done_callback(lambda f: f.result().cancel_goal_async() if f.result() and f.result().accepted else None)
+            future.add_done_callback(self.cancel_late_goal)
             raise
+        self.pending_goal = None
         if not self.active.accepted: raise RuntimeError('trajectory rejected')
         future=self.active.get_result_async()
         if stop_requested is not None:
@@ -57,6 +62,13 @@ class Motion:
         self.active=None
         if result.error_code.val!=1: raise RuntimeError('MoveIt error '+str(result.error_code.val))
         return result
+
+    def cancel_late_goal(self, future):
+        # A supervisor may already have taken ownership of the pending goal.
+        if self.pending_goal is future and future.exception() is None:
+            goal = future.result()
+            if goal is not None and goal.accepted:
+                goal.cancel_goal_async()
 
     def transit(self,p, *, plan_only=False, obstacles=()):
         req=GetPositionIK.Request(); ik=req.ik_request; ik.group_name='arm'; ik.ik_link_name=self.link
@@ -151,3 +163,9 @@ class Motion:
     def placed(self,p):
         a=AttachedCollisionObject(); a.link_name=self.link; a.object.id='service_hdd'; a.object.operation=CollisionObject.REMOVE
         self.update(attached=[a]); self.update([box('service_hdd',self.frame,offset(p,0.06),[0.142,0.0155,0.0805])])
+
+    def drop(self):
+        """Release the simulated HDD without replacing it with a static object."""
+        a=AttachedCollisionObject(); a.link_name=self.link
+        a.object.id='service_hdd'; a.object.operation=CollisionObject.REMOVE
+        self.update(attached=[a])

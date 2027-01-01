@@ -162,3 +162,73 @@ test('live monitor keeps sidebar and robot monitoring renders real ROS samples',
   await expect(page.getByText('500.00 mm')).toBeVisible()
   await expect(page.getByText(/ROS time \(s\)/)).toBeVisible()
 })
+
+test('live HDD approval and cancellation use the configured bay and never replay on reload', async ({page}) => {
+  const commands: Array<{ service: string; args: unknown }> = []
+  let available = true
+  let status = {
+    bay_id: 1, job_id: '', state: 'IDLE', stage: 'IDLE',
+    message: 'Waiting for a removal request', bay_ready: true, can_prepare: true,
+  }
+  await page.route('**/monitor-api/status', route =>
+    route.fulfill({json: {state: 'waiting', telemetry: {streams: {}, events: []}}}),
+  )
+  await page.routeWebSocket('ws://127.0.0.1:9090/', socket => {
+    socket.onMessage(raw => {
+      const { op, service, args, id } = JSON.parse(String(raw))
+      if (op !== 'call_service') return
+      const send = (values: object, result = true) => socket.send(JSON.stringify({
+        op: 'service_response', service, id, result, values,
+      }))
+      if (service === '/dashboard/hdd/get_status') {
+        if (available) send({ success: true, message: JSON.stringify(status) })
+        else send({ message: 'Coordinator unavailable' }, false)
+        return
+      }
+      commands.push({ service, args })
+      if (service === '/dashboard/hdd/prepare') {
+        status = { ...status, job_id: 'live-test-job', state: 'AWAITING_APPROVAL', can_prepare: false }
+      } else if (service === '/dashboard/hdd/approve') {
+        status = { ...status, state: 'RUNNING', stage: 'PREPRESS' }
+        // The approval reached ROS, but the browser didn't get its reply.
+        void socket.close()
+        return
+      } else if (service === '/dashboard/hdd/cancel') {
+        status = { ...status, state: 'CANCELLING', message: 'Waiting for the job to stop' }
+      }
+      send({ success: true, message: status.message, job_id: status.job_id })
+    })
+  })
+  await page.goto('/live')
+  const prepare = page.getByRole('button', { name: 'Prepare', exact: true })
+  const approve = page.getByRole('button', { name: 'Approve removal' })
+  const cancel = page.getByRole('button', { name: 'Cancel removal' })
+  await expect(page.getByText('Rack 3 / Server 4 / Drive 5', { exact: true })).toBeVisible()
+  await expect(approve).toBeDisabled()
+  expect(commands).toEqual([])
+
+  await prepare.click()
+  await expect(approve).toBeEnabled()
+  await page.reload()
+  await expect(approve).toBeEnabled()
+  expect(commands).toEqual([{ service: '/dashboard/hdd/prepare', args: { bay_id: 1, job_id: '' } }])
+
+  await approve.click()
+  await expect(page.getByRole('alert')).toContainText('Rosbridge disconnected')
+  await expect(cancel).toBeEnabled()
+  await expect(approve).toBeDisabled()
+  await cancel.click()
+  await expect(page.getByText('Waiting for the job to stop')).toBeVisible()
+  await expect(cancel).toBeDisabled()
+  expect(commands.slice(1)).toEqual([
+    { service: '/dashboard/hdd/approve', args: { bay_id: 1, job_id: 'live-test-job' } },
+    { service: '/dashboard/hdd/cancel', args: { bay_id: 1, job_id: 'live-test-job' } },
+  ])
+
+  available = false
+  await expect(page.getByText('NO STATUS')).toBeVisible()
+  await expect(prepare).toBeDisabled()
+  await expect(approve).toBeDisabled()
+  await expect(cancel).toBeDisabled()
+  expect(commands).toHaveLength(3)
+})

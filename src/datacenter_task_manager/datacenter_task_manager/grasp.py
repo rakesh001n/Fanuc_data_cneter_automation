@@ -8,6 +8,7 @@ import message_filters
 import numpy as np
 import cv2
 import rclpy
+from Dell_description.button_markers import CELL
 from datacenter_vision_control.simulation_time import init_simulation
 from cv_bridge import CvBridge, CvBridgeError
 from geometry_msgs.msg import PointStamped, Vector3Stamped
@@ -23,12 +24,28 @@ import tf2_geometry_msgs  # Register PointStamped and Vector3Stamped TF2 support
 from .motion import Motion, offset
 from .prepress import FRAME, stable_face
 
+HDD_MARKER_SIDE = 6 * CELL  # The 4x4 code plus its one-cell black border.
+
+
+def matches_marker_size(corners, camera_matrix, center, normal):
+    """Measure the detected square by intersecting its corner rays with the depth plane."""
+    rays = np.linalg.solve(camera_matrix, np.column_stack((corners, np.ones(4))).T).T
+    incidence = rays @ normal
+    if np.any(incidence <= 1e-6):
+        return False
+    points = rays * ((center @ normal) / incidence)[:, None]
+    sides = np.linalg.norm(points - np.roll(points, 1, axis=0), axis=1)
+    return bool(np.all(np.abs(sides - HDD_MARKER_SIDE) <= 0.25 * HDD_MARKER_SIDE))
+
 
 class Grasp(Node):
     """Move to the selected bay's ejected HDD and confirm a Gazebo grasp."""
 
-    def __init__(self):
-        super().__init__('hdd_grasp')
+    def __init__(self, *, parameter_overrides=None, cancel_requested=None, on_state=None):
+        super().__init__('hdd_grasp', parameter_overrides=parameter_overrides,
+                         use_global_arguments=parameter_overrides is None)
+        self.cancel_requested = cancel_requested
+        self.on_state = on_state
         self.bay_id = self.declare_parameter('bay_id', 6).value
         if self.bay_id not in range(24):
             raise ValueError('bay_id must be between 0 and 23')
@@ -55,6 +72,8 @@ class Grasp(Node):
             'placement_xyz_base', [0.18, 0.22, 0.13]).value
         self.placement_approach_m = self.declare_parameter(
             'placement_approach_m', 0.08).value
+        self.placement_drop_clearance = self.declare_parameter(
+            'placement_drop_clearance_m', 0.04).value
         self.placement_roll = self.declare_parameter(
             'placement_roll_rad', math.pi / 2).value
         self.detection_timeout = self.declare_parameter(
@@ -75,6 +94,8 @@ class Grasp(Node):
         self.finger_position = None
         self.last_stamp = 0
         self.samples = deque(maxlen=3)
+        self.pending_faces = deque(maxlen=12)
+        self.localization_detail = 'no synchronized wrist RGB-D and camera calibration'
         self.bridge = CvBridge()
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
@@ -85,7 +106,8 @@ class Grasp(Node):
             String, prefix + '/state', self.state_received, qos)
         self.create_subscription(
             JointState, '/joint_states', self.joints_received, qos_profile_sensor_data)
-        self.create_service(Trigger, '/hdd_grasp/cancel', self.cancel)
+        if self.cancel_requested is None:
+            self.create_service(Trigger, '/hdd_grasp/cancel', self.cancel)
 
         rgb = message_filters.Subscriber(
             self, Image, '/bay/image_raw', qos_profile=qos_profile_sensor_data)
@@ -95,8 +117,8 @@ class Grasp(Node):
         info = message_filters.Subscriber(
             self, CameraInfo, '/bay/camera_info',
             qos_profile=qos_profile_sensor_data)
-        self.sync = message_filters.ApproximateTimeSynchronizer(
-            [rgb, depth, info], queue_size=12, slop=0.04)
+        # Gazebo stamps registered RGB, depth and intrinsics together.
+        self.sync = message_filters.TimeSynchronizer([rgb, depth, info], 12)
         self.sync.registerCallback(self.camera_received)
 
     def param(self, name, default):
@@ -144,7 +166,11 @@ class Grasp(Node):
         return center, normal
 
     def camera_received(self, rgb, depth, info):
-        if rgb.header.frame_id != depth.header.frame_id:
+        if not rgb.header.frame_id or not rgb.header.frame_id == depth.header.frame_id == info.header.frame_id:
+            return
+        stamp = Time.from_msg(depth.header.stamp).nanoseconds
+        age = self.get_clock().now().nanoseconds - stamp
+        if stamp <= self.last_stamp or not -100_000_000 <= age <= 1_000_000_000:
             return
         if depth.encoding not in ('16UC1', '32FC1'):
             return
@@ -156,7 +182,8 @@ class Grasp(Node):
         if depth.encoding == '16UC1':
             depth_image *= 0.001
         camera_matrix = np.asarray(info.k, dtype=float).reshape(3, 3)
-        if not np.isfinite(camera_matrix).all():
+        if (not np.isfinite(camera_matrix).all() or camera_matrix[0, 0] <= 0
+                or camera_matrix[1, 1] <= 0 or camera_matrix[2, 2] != 1):
             return
         dictionary = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_1000)
         if hasattr(cv2.aruco, 'DetectorParameters'):
@@ -169,32 +196,46 @@ class Grasp(Node):
         else:
             corners, ids, _ = cv2.aruco.detectMarkers(
                 image, dictionary, parameters=parameters)
+        self.localization_detail = f'no visible marker {self.bay_id}'
         if ids is None:
             return
-        matches = [
-            i for i, marker_id in enumerate(ids.flatten())
-            if int(marker_id) == self.bay_id]
+        matches = []
+        for raw, marker_id in zip(corners, ids.flatten()):
+            if marker_id != self.bay_id:
+                continue
+            self.localization_detail = 'detected ID did not match the HDD label size and depth'
+            marker_corners = raw.reshape(4, 2).astype(float)
+            plane = self.marker_normal(depth_image, marker_corners, camera_matrix)
+            if plane is not None and matches_marker_size(marker_corners, camera_matrix, *plane):
+                matches.append(plane)
         if len(matches) != 1:
+            if matches:
+                self.localization_detail = 'multiple markers matched the HDD label size and depth'
             return
-        marker_corners = corners[matches[0]].reshape(4, 2).astype(float)
-        center_normal = self.marker_normal(
-            depth_image, marker_corners, camera_matrix)
-        if center_normal is None:
-            return
-        center, normal = center_normal
-        stamp = Time.from_msg(depth.header.stamp).nanoseconds
-        if stamp <= self.last_stamp:
-            return
+        center, normal = matches[0]
         point = PointStamped(header=depth.header)
         point.point.x, point.point.y, point.point.z = map(float, center)
         direction = Vector3Stamped(header=depth.header)
         direction.vector.x, direction.vector.y, direction.vector.z = \
             map(float, normal)
+        self.pending_faces.append((stamp, point, direction))
+
+    def collect_faces(self):
+        now = self.get_clock().now().nanoseconds
+        for _ in range(len(self.pending_faces)):
+            stamp, point, direction = self.pending_faces.popleft()
+            if stamp <= self.last_stamp or now - stamp > 1_000_000_000:
+                continue
+            if now < stamp or not self.accept_face(stamp, point, direction):
+                self.pending_faces.append((stamp, point, direction))
+
+    def accept_face(self, stamp, point, direction):
         try:
             point_base = self.tf_buffer.transform(point, FRAME)
             normal_base = self.tf_buffer.transform(direction, FRAME)
         except TransformException:
-            return
+            self.localization_detail = 'waiting for the camera transform at the image timestamp'
+            return False
         position = np.array([
             point_base.point.x, point_base.point.y, point_base.point.z],
             dtype=float)
@@ -203,11 +244,15 @@ class Grasp(Node):
             dtype=float)
         length = np.linalg.norm(direction)
         if not np.isfinite(position).all() or not np.isfinite(direction).all():
-            return
+            return True  # Discard invalid data instead of retrying its transform.
         if not np.isclose(length, 1.0, atol=0.03):
-            return
+            return True
+        if stamp - self.last_stamp > 1_000_000_000:
+            self.samples.clear()
         self.last_stamp = stamp
         self.samples.append((position, direction / length))
+        self.localization_detail = 'waiting for three stable marker poses'
+        return True
 
     def cancel(self, request, response):
         self.cancelled = True
@@ -219,7 +264,7 @@ class Grasp(Node):
         deadline = time.monotonic() + seconds
         while rclpy.ok():
             rclpy.spin_once(self, timeout_sec=0.05)
-            if self.cancelled:
+            if self.cancelled or (self.cancel_requested is not None and self.cancel_requested()):
                 raise RuntimeError('cancel requested')
             if predicate():
                 return
@@ -232,18 +277,27 @@ class Grasp(Node):
         return future.result()
 
     def jaw_to(self, position):
+        if self.cancel_requested is not None and self.cancel_requested():
+            raise RuntimeError('cancel requested')
         self.jaw.publish(Float64MultiArray(data=[float(position)]))
 
     def state(self, value):
         self.states.publish(String(data=value))
         self.get_logger().info(value)
+        if self.on_state is not None:
+            self.on_state(value)
 
     def fresh_face(self):
         def ready():
-            return len(self.samples) == 3 and stable_face(self.samples) is not None
+            self.collect_faces()
+            return (len(self.samples) == 3
+                    and 0 <= self.get_clock().now().nanoseconds - self.last_stamp <= 1_000_000_000
+                    and stable_face(self.samples) is not None)
 
-        self.until(ready, self.detection_timeout,
-                   f'No fresh HDD pose for bay {self.bay_id}')
+        try:
+            self.until(ready, self.detection_timeout, 'HDD localization timed out')
+        except TimeoutError as exc:
+            raise TimeoutError(f'No fresh HDD pose for bay {self.bay_id}: {self.localization_detail}') from exc
         return stable_face(self.samples)
 
     def run(self):
@@ -283,12 +337,15 @@ class Grasp(Node):
             lambda: self.bay_state == 'GRASPED',
             self.grasp_timeout,
             'Gazebo did not confirm GRASPED; HDD was not attached')
-        self.motion.attach()
         self.state('GRASPED')
 
         self.state('EXTRACT_HDD')
         extraction_target = offset(grasp, x=-self.extract_distance)
+        # The drive is still inside the server at this point. Attaching its
+        # MoveIt collision box first makes the initial state appear to collide
+        # with the bay, so plan the checked arm motion first.
         self.motion.straight(extraction_target, speed=self.extraction_speed)
+        self.motion.attach()
         self.until(
             lambda: self.bay_state == 'GRASPED',
             self.grasp_timeout,
@@ -304,6 +361,11 @@ class Grasp(Node):
         target = PointStamped()
         target.header.frame_id = 'base_link'
         target.point.x, target.point.y, target.point.z = map(float, self.placement_xyz_base)
+        # Keep the held drive and finger pads above the deck.  The HDD is
+        # released here and falls onto the deck under Gazebo gravity; forcing
+        # the collision geometry onto the deck makes the final Cartesian
+        # segment stop short of its endpoint.
+        target.point.z += self.placement_drop_clearance
         try:
             # The grasp orientation is already in FRAME; only the deck point
             # is specified relative to base_link.
@@ -324,7 +386,8 @@ class Grasp(Node):
             lambda: self.bay_state == 'PLACED',
             self.grasp_timeout,
             'Gazebo did not confirm HDD PLACED')
-        self.motion.placed(placement)
+        # Keep the arm at the final pose and let Gazebo gravity drop the HDD.
+        self.motion.drop()
         self.state('PLACED')
 
         # Gazebo detaches at 21 mm, before the fingers have cleared the HDD.
@@ -342,12 +405,12 @@ def main(args=None):
     node = Grasp()
     try:
         node.run()
-        rclpy.spin(node)
     except (Exception, KeyboardInterrupt) as exc:
         node.get_logger().error(f'HDD grasp failed: {exc}')
-        if node.motion.active:
+        if node.motion.active and rclpy.ok():
             future = node.motion.active.cancel_goal_async()
             rclpy.spin_until_future_complete(node, future, timeout_sec=3.0)
+        raise SystemExit(1) from exc
     finally:
         node.destroy_node()
         rclpy.try_shutdown()

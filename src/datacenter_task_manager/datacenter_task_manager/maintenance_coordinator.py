@@ -38,8 +38,9 @@ def perception_joints(srdf):
 
 
 class MaintenanceCoordinator(Node):
-    def __init__(self):
-        super().__init__('maintenance_coordinator')
+    def __init__(self, *, parameter_overrides=None, cancel_requested=lambda: False):
+        super().__init__('maintenance_coordinator', parameter_overrides=parameter_overrides)
+        self.cancel_requested = cancel_requested
         self.motion = Motion(self)
         self.parameters_client = self.create_client(GetParameters, '/move_group/get_parameters')
         self.controller = ActionClient(
@@ -63,6 +64,8 @@ class MaintenanceCoordinator(Node):
     def until(self, ready, seconds, reason):
         deadline = time.monotonic() + seconds
         while rclpy.ok() and not ready():
+            if self.cancel_requested():
+                raise RuntimeError('Inspection stopped')
             if time.monotonic() >= deadline:
                 raise TimeoutError(reason)
             rclpy.spin_once(self, timeout_sec=0.1)
@@ -125,6 +128,8 @@ class MaintenanceCoordinator(Node):
         self.prepare_rack()
         start_ns = self.get_clock().now().nanoseconds
         self.until(lambda: self.has_feedback(target, start_ns), 30, 'No fresh arm joint states')
+        if self.execute and self.has_feedback(target, start_ns, at_goal=True):
+            return self.get_clock().now()
 
         goal = MoveGroup.Goal()
         goal.request.group_name = 'arm'
@@ -149,8 +154,8 @@ class MaintenanceCoordinator(Node):
                    10, 'MoveIt finished but measured joints did not confirm perception_pose')
         return self.get_clock().now()
 
-    def scan(self, arrived):
-        matched = False
+    def scan(self, arrived, *, require_readings=False):
+        matched = None
 
         def on_report(msg):
             nonlocal matched
@@ -159,13 +164,15 @@ class MaintenanceCoordinator(Node):
             captured = stamp['sec'] * 1_000_000_000 + stamp['nanosec']
             age = self.get_clock().now().nanoseconds - captured
             if captured > arrived.nanoseconds and 0 <= age <= 2_000_000_000:
-                matched = any(server['server_id'] == self.server and server['aruco_id'] == self.marker
-                              for server in report['servers'])
+                matched = next((server for server in report['servers']
+                                if server['server_id'] == self.server and server['aruco_id'] == self.marker
+                                and (not require_readings or server['detections'])), None)
 
         sub = self.create_subscription(String, '/status_lights/detections', on_report, 1)
         try:
             self.until(lambda: matched, 60, f'No fresh detection of {self.server}, marker {self.marker}')
             self.get_logger().info(f'Confirmed {self.server}, ArUco {self.marker} after arrival')
+            return matched
         finally:
             self.destroy_subscription(sub)
 

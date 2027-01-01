@@ -32,7 +32,7 @@ export function driveInfo(t: Target) {
         ? 23 - offset
         : 24 + [1, 2, 4, 5].indexOf(t.rack) * 24 + offset,
     slot: `${t.server === 1 ? 'rack' : `slot_${pad(t.server - 1)}`}_bay_${t.drive}`,
-    configured: t.rack === 3 && t.server === 2 && t.drive === 1,
+    configured: racks.includes(t.rack) && servers.includes(t.server) && drives.includes(t.drive),
   }
 }
 export const location = (t: Target) =>

@@ -141,11 +141,13 @@ class Task(Node):
         self.state('GRASP_HDD')
         self.jaw_to(self.gripper_closed)
         self.until(lambda:self.bay=='GRASPED',15,'No verified grasp')
-        m.attach()
         self.get_logger().info('HDD grasped')
         self.state('EXTRACT_HDD')
         extraction_target=offset(grasp,-self.extract)
+        # The drive is still inside the server; attaching its collision box
+        # before extraction makes the initial state appear self-colliding.
         m.straight(extraction_target,speed=self.extract_speed)
+        m.attach()
         self.until(lambda:self.bay=='GRASPED',15,'HDD grasp lost during extraction')
         self.get_logger().info('HDD successfully extracted')
         self.state('SELECT_PLACEMENT')
@@ -158,7 +160,9 @@ class Task(Node):
         self.state('RELEASE_HDD')
         self.jaw_to(self.gripper_open)
         self.until(lambda:self.bay=='PLACED',15,'No release confirmation')
-        m.placed(p)
+        # Keep the arm at the final pose and let Gazebo gravity drop the HDD.
+        # Do not replace the detached object with a static MoveIt collision box.
+        m.drop()
         self.get_logger().info('HDD released')
         self.state('RETREAT')
         m.straight(offset(p,-self.retract),speed=self.approach_speed)

@@ -34,27 +34,6 @@ export type FaultEvent = {
   fault: boolean
   at: number
 }
-export type Detection = {
-  label: string
-  confidence: number
-  box: [number, number, number, number]
-  color: Color
-  marker: number
-  serverId: string
-}
-export type CameraMode =
-  | 'RGB Camera'
-  | 'Depth Camera'
-  | 'HDD Detection'
-  | 'Status Detection'
-export type CameraFrame = {
-  mode: CameraMode
-  timestamp: number
-  target: Target
-  boxes: boolean
-  tags: boolean
-  detections: Detection[]
-}
 export type Operation = 'Inspection' | 'HDD removal'
 export type Result =
   | 'Completed'
@@ -67,7 +46,6 @@ export type InspectionResult = {
   readings: Indicator[]
   health: string
   faults: string[]
-  frame: CameraFrame
 }
 export type TaskProgress = {
   index: number
@@ -87,7 +65,6 @@ export type MaintenanceJob = TaskProgress & {
   result?: Result
   reason?: string
   report?: InspectionResult
-  evidence?: CameraFrame
 }
 export type JointState = {
   name: string

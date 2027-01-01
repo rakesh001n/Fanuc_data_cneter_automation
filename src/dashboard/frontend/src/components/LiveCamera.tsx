@@ -3,7 +3,11 @@ import { Badge, Empty, Field, Panel } from './common'
 import { cameraFrame, topics, type CameraSource, type Snapshot } from '../services/monitorService'
 
 export function CameraImage({ data, source }: { data: Snapshot; source: CameraSource }) {
-  const { url, state, capture } = cameraFrame(data, source)
+  return <CameraFrameImage frame={cameraFrame(data, source)} source={source}/>
+}
+
+export function CameraFrameImage({ frame, source }: { frame: ReturnType<typeof cameraFrame>; source: CameraSource }) {
+  const { url, state, capture } = frame
   return <>
     {url ? <img className="camera-image" style={{aspectRatio: 'auto'}} src={url} alt={`ROS camera ${topics[source]}`} /> :
       <Empty>{state.toUpperCase()} · No current image.</Empty>}

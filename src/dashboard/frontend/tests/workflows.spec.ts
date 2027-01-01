@@ -7,6 +7,12 @@ async function measuredPose(page: Page, positions = savedArmPoses.perception_pos
   }}))
 }
 
+// Fixture tests must not discover or command a dashboard running on the host.
+test.beforeEach(async ({ page }) => {
+  await page.routeWebSocket('ws://127.0.0.1:9090/', socket => socket.close())
+  await measuredPose(page)
+})
+
 test('inspection requests perception pose and stops if MoveIt rejects the move', async ({page}) => {
   await measuredPose(page, savedArmPoses.Home)
   const commands: string[] = []
@@ -110,51 +116,86 @@ test('injected state stays separate from a simulated false negative', async ({
     page.getByRole('row').filter({ hasText: 'Mismatch' }),
   ).toContainText('Memory', { timeout: 10000 })
 })
-test('approved removal releases to deck, then completes after retreat and persists', async ({
+test('demo maintenance fails closed without rosbridge and never creates a mock task', async ({
   page,
 }) => {
-  await fast(page)
-  await command(page, 'Remove drive 1 from rack 3 server 2')
-  await expect(page.getByRole('dialog')).toContainText('slot_01_bay_1')
-  await page.getByRole('button', { name: 'Approve removal' }).click()
-  await expect(
-    page.getByText('Occupied · drive 1', { exact: true }),
-  ).toBeVisible({ timeout: 10000 })
-  await expect(page.getByText('Ready for a job', { exact: true })).toBeVisible({
-    timeout: 5000,
-  })
-  await page.reload()
-  await expect(
-    page.getByRole('button', { name: 'Start Removal' }),
-  ).toBeDisabled()
-  await visit(page, 'Task History')
-  const row = page.getByRole('row').filter({ hasText: 'HDD removal' }).first()
-  await expect(row).toContainText('Completed')
-  await row.getByRole('button', { name: 'Details' }).click()
-  await expect(page.getByRole('dialog')).toContainText('Robot retreat')
-})
-test('cancel before motion, then cancel while holding and retain recovery after reload', async ({
-  page,
-}) => {
-  await fast(page)
-  await visit(page, 'HDD Maintenance')
-  await page.getByRole('button', { name: 'Start Removal' }).click()
-  await page.getByRole('button', { name: 'Decline' }).click()
-  await page.getByRole('button', { name: 'Start Removal' }).click()
-  await page.getByRole('button', { name: 'Approve removal' }).click()
-  await expect(page.getByText('GRASPED', { exact: true }).first()).toBeVisible({
+  await page.goto('/demo/maintenance')
+  const start = page.getByRole('button', { name: 'Start Removal' })
+  await expect(start).toBeDisabled()
+  await expect(page.getByText(/rosbridge|coordinator/i).first()).toBeVisible({
     timeout: 10000,
   })
-  await page.getByRole('button', { name: 'Cancel task', exact: true }).click()
-  await expect(page.getByText(/Drive held\. Automatic reset/)).toBeVisible()
-  await page.reload()
-  await expect(
-    page.getByRole('button', { name: 'Start Removal' }),
-  ).toBeDisabled()
-  await visit(page, 'Task History')
-  await expect(
-    page.getByRole('row').filter({ hasText: 'HDD removal' }).first(),
-  ).toContainText('Recovery Required')
+  await expect(page.getByText('ROS job ID', { exact: true })).toBeVisible()
+  await expect(page.getByText('ROS stage', { exact: true })).toBeVisible()
+})
+
+test('demo maintenance uses ROS selection, evidence, approval and stages only', async ({ page }) => {
+  const commands: Array<{ service: string; args: unknown }> = []
+  let status = {
+    selectable_bays: true, can_select: true, target_visible: true,
+    instance_id: 'test-world', placed_bays: [1],
+    bay_id: 17, job_id: '', state: 'IDLE', stage: 'IDLE',
+    message: 'Waiting for a removal request', bay_ready: true, can_prepare: true,
+  }
+  await page.route('**/monitor-api/robot', route => route.fulfill({ json: {
+    state: 'live',
+    telemetry: { streams: { joints: { state: 'live', value: savedArmPoses.perception_pose } } },
+  } }))
+  await page.route('**/monitor-api/status', route => route.fulfill({ json: {
+    state: 'live',
+    telemetry: {
+      bayId: 17,
+      streams: {
+        marker: { state: 'live', value: 17 },
+        rgb: { state: 'live', value: 'rgb' },
+        depth: { state: 'live', value: 'depth' },
+      },
+      events: [],
+    },
+  } }))
+  await page.routeWebSocket('ws://127.0.0.1:9090/', socket => {
+    socket.onMessage(raw => {
+      const { op, service, args, id } = JSON.parse(String(raw))
+      if (op !== 'call_service') return
+      const send = (values: object, result = true) => socket.send(JSON.stringify({
+        op: 'service_response', service, id, result, values,
+      }))
+      if (service === '/dashboard/hdd/get_status') {
+        send({ success: true, message: JSON.stringify(status) })
+        return
+      }
+      commands.push({ service, args })
+      if (service === '/dashboard/hdd/select') {
+        status = { ...status, bay_id: (args as { bay_id: number }).bay_id }
+      } else if (service === '/dashboard/hdd/prepare') {
+        status = { ...status, job_id: 'ros-job', state: 'AWAITING_APPROVAL',
+          stage: 'AWAITING_APPROVAL', can_prepare: false }
+      } else if (service === '/dashboard/hdd/approve') {
+        status = { ...status, state: 'RUNNING', stage: 'PREPRESS',
+          message: 'Approval accepted' }
+      }
+      send({ success: true, message: status.message, job_id: status.job_id })
+    })
+  })
+  await page.goto('/demo/maintenance')
+  await expect(page.getByRole('button', { name: 'Start Removal' })).toBeEnabled()
+  await expect(page.getByTitle('Server 4 · Drive 5 · marker 1 · empty')).toBeVisible()
+  await page.getByRole('button', { name: 'Reset dashboard session' }).click()
+  await expect(page.getByTitle('Server 4 · Drive 5 · marker 1 · empty')).toBeVisible()
+  await page.getByRole('button', { name: 'Start Removal' }).click()
+  await expect(page.getByText('AWAITING APPROVAL', { exact: true })).toBeVisible({
+    timeout: 10000,
+  })
+  await page.getByLabel('HDD bay').selectOption('2')
+  await expect(page.getByRole('button', { name: 'Approve removal' })).toBeDisabled()
+  await page.getByLabel('HDD bay').selectOption('1')
+  await page.getByRole('button', { name: 'Approve removal' }).click()
+  await expect(page.getByText('PREPRESS', { exact: true }).first()).toBeVisible()
+  expect(commands).toEqual([
+    { service: '/dashboard/hdd/select', args: { bay_id: 17, job_id: '' } },
+    { service: '/dashboard/hdd/prepare', args: { bay_id: 17, job_id: '' } },
+    { service: '/dashboard/hdd/approve', args: { bay_id: 17, job_id: 'ros-job' } },
+  ])
 })
 test('ambiguous commands, unavailable bays, inconclusive inspections and duplicate motion', async ({
   page,
@@ -221,4 +262,31 @@ test('navigation, image capture, theme, narrow viewport and no external requests
   ).toBeLessThanOrEqual(390)
   expect(errors).toEqual([])
   expect(external).toEqual([])
+})
+
+test('overview shows ROS camera frames and withholds the image when the feed is stale', async ({ page }) => {
+  const jpeg = await page.evaluate(() => document.createElement('canvas').toDataURL('image/jpeg').split(',')[1])
+  let stale = false
+  let capture = '123.456'
+  await page.route('**/monitor-api/status', route => route.fulfill({ json: {
+    state: 'waiting', telemetry: { streams: {
+      rgb: { state: stale ? 'stale' : 'live', capture, value: stale ? null : jpeg },
+    }, events: [] },
+  } }))
+  await page.goto('/demo')
+  const image = page.getByRole('img', { name: 'ROS camera /bay/image_raw' })
+  await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(300)
+  await page.getByRole('button', { name: 'Pause feed' }).click()
+  capture = '124.000'
+  await expect(page.getByText(/\/bay\/image_raw · ROS 123\.456 s/)).toBeVisible()
+  await page.getByRole('button', { name: 'Resume feed' }).click()
+  await expect(page.getByText(/\/bay\/image_raw · ROS 124\.000 s/)).toBeVisible()
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Capture image' }).click()
+  expect((await download).suggestedFilename()).toMatch(/-rgb-124\.000\.jpg$/)
+
+  stale = true
+  await expect(page.getByText('STALE · No current image.')).toBeVisible()
+  await expect(image).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Capture image' })).toBeDisabled()
 })

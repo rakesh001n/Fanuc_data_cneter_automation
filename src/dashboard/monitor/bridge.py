@@ -15,7 +15,7 @@ import rclpy
 from rclpy.node import Node
 from rclpy.time import Time
 from tf2_ros import Buffer, TransformListener, TransformException
-from rclpy.qos import qos_profile_sensor_data
+from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
 from geometry_msgs.msg import WrenchStamped
 from sensor_msgs.msg import Image, JointState
 from std_msgs.msg import Int32, String
@@ -40,8 +40,10 @@ def server_readings(server):
     regions = []
     for item in server["detections"]:
         name = item.get("component") or f"Class {item['class_id']}"
-        score = item["confidence"]
-        if not isinstance(name, str) or not math.isfinite(score) or not 0 <= score <= 1:
+        calibrated = item.get("model_component") == "calibrated"
+        score = None if calibrated else item["confidence"]
+        if not isinstance(name, str) or (not calibrated and (
+                not isinstance(score, (float, int)) or not math.isfinite(score) or not 0 <= score <= 1)):
             raise ValueError("Invalid detection")
         value = item.get("color")
         color = value if value in ("RED", "GREEN") else "UNKNOWN"
@@ -51,7 +53,7 @@ def server_readings(server):
         if name in readings:
             previous, confidence = readings[name]
             color = color if previous == color else "UNKNOWN"
-            score = min(score, confidence)
+            score = min(score, confidence) if score is not None and confidence is not None else None
         readings[name] = color, score
     return {"id": server_id, "marker": marker, "readings": readings, "regions": regions}
 
@@ -76,14 +78,15 @@ class Monitor(Node):
         self.tf = Buffer()
         self.tf_listener = TransformListener(self.tf, self)
         self.events = deque(maxlen=60)
-        prefix = f"/bay/id_{self.bay_id}"
-        for name, topic in (("bay", prefix + "/state"), ("contact", prefix + "/contact_status"),
-                            ("task", "/hdd_task/state"), ("grasp", "/hdd_grasp/state")):
+        self.bay_subscriptions = []
+        self.watch_bay(self.bay_id)
+        self.create_subscription(Int32, "/dashboard/hdd/selected_bay", self.select_bay,
+                                 QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+        for name, topic in (("task", "/hdd_task/state"), ("grasp", "/hdd_grasp/state")):
             self.create_subscription(String, topic, lambda msg, n=name: self.record(n, msg.data),
                                      qos_profile_sensor_data)
         self.create_subscription(Int32, "/targets/bay_marker_id",
                                  lambda msg: self.record("marker", msg.data), qos_profile_sensor_data)
-        self.create_subscription(WrenchStamped, prefix + "/press_force", self.force, qos_profile_sensor_data)
         self.create_subscription(JointState, "/joint_states", self.joints, qos_profile_sensor_data)
         self.create_subscription(Image, "/bay/annotated", lambda msg: self.image(msg, "camera"),
                                  qos_profile_sensor_data)
@@ -93,6 +96,24 @@ class Monitor(Node):
                                  qos_profile_sensor_data)
         self.create_subscription(String, "/status_lights/detections", self.report, qos_profile_sensor_data)
         self.create_subscription(Image, "/status_lights/annotated", self.image, qos_profile_sensor_data)
+
+    def select_bay(self, msg):
+        if msg.data != self.bay_id and msg.data in range(24):
+            self.watch_bay(msg.data)
+
+    def watch_bay(self, bay):
+        for sub in self.bay_subscriptions:
+            self.destroy_subscription(sub)
+        prefix = f"/bay/id_{bay}"
+        with self.lock:
+            self.bay_id = bay
+            for name in ("bay", "contact", "force", "grasp", "marker", "camera"):
+                self.samples.pop(name, None)
+            self.events.clear()
+        self.bay_subscriptions = [
+            self.create_subscription(String, prefix + "/state", lambda m: self.record("bay", m.data), qos_profile_sensor_data),
+            self.create_subscription(String, prefix + "/contact_status", lambda m: self.record("contact", m.data), qos_profile_sensor_data),
+            self.create_subscription(WrenchStamped, prefix + "/press_force", self.force, qos_profile_sensor_data)]
 
     def report(self, message):
         try:

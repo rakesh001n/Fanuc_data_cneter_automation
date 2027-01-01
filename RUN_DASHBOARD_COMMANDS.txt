@@ -1,0 +1,272 @@
+FANUC DATACENTER DASHBOARD COMMANDS
+==================================
+
+For normal use, stop any previous dashboard/Gazebo launch, then run from this workspace:
+
+  bash run_dashboard.bash
+
+Open http://127.0.0.1:5173/live. Start inspection surveys Rack 3 / Server 2.
+Prepare starts HDD planning for bay 1; approve after reviewing the plan in RViz.
+Both use the same simulated arm. Ctrl+C shuts down the combined launch.
+After changing ROS code, rebuild first (section 0; include datacenter_vision_control
+when updating the detectors). For first-time frontend setup see section 4.
+
+The individual commands below are alternatives for debugging one workflow at a time.
+
+Requirements
+------------
+- ROS 2 Humble and colcon
+- A built workspace
+- Node.js 22.12 or newer and npm
+- rosbridge_server for HDD removal and explicit dashboard ROS controls. If
+  ros2 pkg prefix rosbridge_server cannot find it, install it with:
+
+    sudo apt install ros-humble-rosbridge-server
+
+- For inspection, the status-light model at:
+  src/datacenter_vision_control/datacenter_vision_control/models/weights_status_lights.pt
+- For HDD removal, the HDD detector model at:
+  src/datacenter_vision_control/datacenter_vision_control/models/weights.pt
+- The RF-DETR Python environment at ~/.venv-bay-rfdetr
+
+Use one terminal for each numbered section below.
+Run this setup in every ROS terminal:
+
+  cd ~/Datacenter_ws
+  source /opt/ros/humble/setup.bash
+  if [ -f .amr_install/setup.bash ]; then source .amr_install/setup.bash; fi
+  source install/setup.bash
+
+
+0. Rebuild the ROS packages for HDD dashboard controls
+-------------------------------------------------------
+
+From the workspace root, after sourcing the environment above, run:
+
+  colcon build --packages-select datacenter_server_control datacenter_task_manager
+  source install/setup.bash
+  ros2 interface show datacenter_server_control/srv/HddDashboardCommand
+
+The build generates the service type and installs the coordinator and updated
+launch file. Source the updated workspace in each ROS terminal you use below.
+
+
+1. Start Gazebo and MoveIt: choose 1A or 1B
+----------------------------------------
+
+1A. Inspection mode
+
+This starts the maintenance scene, MoveIt, the status-light detector and the
+inspection pose node. execute:=true moves the simulated arm on startup.
+
+  cd ~/Datacenter_ws
+  source /opt/ros/humble/setup.bash
+  if [ -f .amr_install/setup.bash ]; then source .amr_install/setup.bash; fi
+  source install/setup.bash
+  ros2 launch datacenter_task_manager maintenance_automation.launch.py \
+    execute:=true \
+    dashboard_control:=true \
+    target_server_id:=rack_3_server_2
+
+Use execute:=false instead of execute:=true for a plan-only run with no arm
+movement or inspection scan:
+
+  ros2 launch datacenter_task_manager maintenance_automation.launch.py \
+    execute:=false \
+    dashboard_control:=true \
+    target_server_id:=rack_3_server_2
+
+1B. Dashboard HDD removal mode
+
+Bay ID is the HDD ArUco ID, not the drive number in the inspection selector.
+This example uses the terminal-tested bay 1 (Rack 3 / Server 4 / Drive 5).
+Rack 3 / Server 2 / Drive 1 is bay 17. If changing bays, use the same ID in
+sections 1B and 2 and verify that bay before approving motion.
+
+  cd ~/Datacenter_ws
+  source /opt/ros/humble/setup.bash
+  if [ -f .amr_install/setup.bash ]; then source .amr_install/setup.bash; fi
+  source install/setup.bash
+  source ~/.venv-bay-rfdetr/bin/activate
+  export RFDETR_WEIGHTS="$PWD/src/datacenter_vision_control/datacenter_vision_control/models/weights.pt"
+  export BAY_ID=1
+  ros2 launch datacenter_task_manager maintenance_automation.launch.py \
+    dashboard_hdd:=true hdd_bay_id:=${BAY_ID} rviz:=false
+
+The launch already starts Gazebo, MoveIt, the HDD detector, vision_coord and
+the idle HDD coordinator. Keep the standalone HDD commands and the inspection
+launch stopped while this scene is running. This mode does not start the
+inspection detector or manual dashboard MoveIt gateway.
+
+
+2. Start the read-only monitoring bridge
+----------------------------------------
+
+The bridge provides the dashboard's live inspection, camera, and robot
+telemetry API on port 8765. It does not send robot commands.
+
+  cd ~/Datacenter_ws
+  source /opt/ros/humble/setup.bash
+  if [ -f .amr_install/setup.bash ]; then source .amr_install/setup.bash; fi
+  source install/setup.bash
+  export BAY_ID=1
+  /usr/bin/python3 src/dashboard/monitor/bridge.py --ros-args -p bay_id:=${BAY_ID}
+
+Set BAY_ID to the same value as in section 1B for HDD removal. If running
+inspection mode, leave it at the default (1). For a wall-clock setup instead of
+Gazebo, add -p use_sim_time:=false after --ros-args.
+
+
+3. Start rosbridge for dashboard controls
+-----------------------------------------
+
+Required for the live HDD removal panel and for the explicit "Send to Gazebo"
+robot and "Apply to Gazebo" fault actions. Passive telemetry uses the separate
+monitoring bridge in section 2.
+
+  cd ~/Datacenter_ws
+  source /opt/ros/humble/setup.bash
+  if [ -f .amr_install/setup.bash ]; then source .amr_install/setup.bash; fi
+  source install/setup.bash
+  ros2 launch rosbridge_server rosbridge_websocket_launch.xml address:=127.0.0.1
+
+For a browser running on the same machine, the frontend defaults to
+ws://127.0.0.1:9090.
+
+
+4. Start the dashboard frontend
+------------------------------
+
+First-time dependency installation:
+
+  cd ~/Datacenter_ws/src/dashboard/frontend
+  npm install
+
+Start the development dashboard:
+
+  cd ~/Datacenter_ws/src/dashboard/frontend
+  npm run dev
+
+Open the URL printed by Vite, normally:
+
+  http://127.0.0.1:5173/
+
+The live dashboard is available at:
+
+  http://127.0.0.1:5173/
+  http://127.0.0.1:5173/live
+
+Use the "HDD removal (Gazebo)" panel on /live for the real HDD workflow. In HDD
+mode the separate inspection detector panel may say it is waiting for reports.
+The HDD panel reads its own ROS status.
+
+The demo interface is available at:
+
+  http://127.0.0.1:5173/demo
+
+The HDD removal controls under /demo are simulated.
+
+
+5. Open MoveIt RViz and run HDD removal from the dashboard (HDD mode only)
+------------------------------------------------------------------------
+
+Open a separate ROS terminal for the MoveIt trajectory preview:
+
+  cd ~/Datacenter_ws
+  source /opt/ros/humble/setup.bash
+  if [ -f .amr_install/setup.bash ]; then source .amr_install/setup.bash; fi
+  source install/setup.bash
+  ros2 launch datacenter_moveit_config moveit_rviz.launch.py
+
+Open /live and locate "HDD removal (Gazebo)":
+
+  1. Check that Configured target and Bay / HDD ArUco ID match section 1B.
+  2. When Prepare is enabled, click it once. This plans the approach.
+  3. Wait for AWAITING APPROVAL and review /display_planned_path in MoveIt
+     RViz. Click Approve removal only after reviewing the planned trajectory;
+     this starts simulated arm motion.
+  4. Follow the job stage. PLACED confirms release onto the AMR deck.
+     COMPLETE confirms the arm has also retreated.
+
+Cancel removal requests a stop. If the panel reports RECOVERY REQUIRED,
+inspect the arm, gripper and drive before restarting the HDD simulation. The
+coordinator does not automatically reset or release the drive.
+
+
+6. Generate robot visualization assets (only when needed)
+---------------------------------------------------------
+
+Run this after building the ROS workspace, before starting or rebuilding the
+frontend. It is normally needed only after changing robot or rack models.
+
+  cd ~/Datacenter_ws
+  source /opt/ros/humble/setup.bash
+  if [ -f .amr_install/setup.bash ]; then source .amr_install/setup.bash; fi
+  source install/setup.bash
+  /usr/bin/python3 src/dashboard/frontend/scripts/export_robot.py
+
+
+7. Useful dashboard verification commands
+-----------------------------------------
+
+Check that the inspection detector is publishing reports:
+
+  ros2 topic echo /status_lights/detections --field data
+
+Check the measured robot joints:
+
+  ros2 topic echo /joint_states
+
+Check the inspection pose/status output:
+
+  ros2 topic list | grep -E 'status|joint_states|tf'
+
+Check HDD startup and job status from another sourced ROS terminal without
+sending a motion command:
+
+  ros2 service call /dashboard/hdd/get_status std_srvs/srv/Trigger '{}'
+  ros2 topic echo /hdd_task/state
+
+Before starting a job, get_status should report IDLE, the correct bay_id and
+can_prepare: true once the selected bay reports LATCHED and CLEAR. If the
+service responds but the browser panel shows NO STATUS, check that rosbridge
+is running on port 9090 and in the same ROS domain as the coordinator.
+
+If Prepare fails with "No three fresh stable observations", select the HDD
+annotation feed on /live and check that the wrist camera can see the configured
+bay. These topics should publish a target and face normal for that same bay
+(replace 1 if you changed BAY_ID):
+
+  ros2 topic echo /bay/id_1/target --once
+  ros2 topic echo /bay/id_1/inward --once
+
+An idle, clear bay can still be outside the camera view. Approve remains
+disabled unless Prepare gets fresh observations and produces a plan.
+
+Check the read-only bridge:
+
+  curl http://127.0.0.1:8765/monitor-api/status
+  curl http://127.0.0.1:8765/monitor-api/robot
+
+Check the frontend production build:
+
+  cd ~/Datacenter_ws/src/dashboard/frontend
+  npm run build
+
+Serve the production build instead of the development server:
+
+  cd ~/Datacenter_ws/src/dashboard/frontend
+  npm run preview
+
+
+Normal shutdown
+--------------
+
+Let any active HDD job finish, or request cancellation and check its final
+status before shutting down. Press Ctrl+C in each terminal in this order:
+
+1. Frontend
+2. MoveIt RViz (if started separately)
+3. Monitoring bridge
+4. rosbridge (if started)
+5. maintenance_automation launch

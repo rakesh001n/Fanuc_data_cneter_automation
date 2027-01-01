@@ -1,9 +1,6 @@
-import { chassis, components, driveInfo } from '../config/targets'
+import { chassis, components } from '../config/targets'
 import { get } from '../store'
 import type {
-  CameraFrame,
-  CameraMode,
-  Detection,
   Indicator,
   InspectionResult,
   Scenario,
@@ -20,60 +17,6 @@ export function readingsFor(t: Target): Indicator[] {
       time: 0,
     }))
   )
-}
-export function detections(
-  t: Target,
-  mode: CameraMode,
-  readings = readingsFor(t),
-): Detection[] {
-  const { id, marker } = chassis(t)
-  if (mode === 'HDD Detection') {
-    return Array.from(
-      { length: 6 },
-      (_, i): Detection => ({
-        label: `HDD ${i + 1}`,
-        confidence: 99 - i,
-        box: [83 + (i % 3) * 111, 164 + Math.floor(i / 3) * 29, 106, 26],
-        color: 'Unknown',
-        marker: driveInfo({ ...t, drive: i + 1 }).marker,
-        serverId: id,
-      }),
-    ).filter(
-      (_, i) =>
-        !(
-          get().bay === 'PLACED' && driveInfo({ ...t, drive: i + 1 }).configured
-        ),
-    )
-  }
-  return readings
-    .filter((r) => r.color !== 'Not Observed')
-    .map((r) => {
-      const n = components.indexOf(r.component)
-      return {
-        label: r.component,
-        confidence: r.confidence ?? 0,
-        box: [80 + n * 98, 168, 22, 26],
-        color: r.color,
-        marker,
-        serverId: id,
-      }
-    })
-}
-export function frame(
-  t: Target,
-  mode: CameraMode,
-  boxes: boolean,
-  tags: boolean,
-  readings = readingsFor(t),
-): CameraFrame {
-  return {
-    target: { ...t },
-    timestamp: Date.now(),
-    mode,
-    boxes,
-    tags,
-    detections: detections(t, mode, readings),
-  }
 }
 export function inspect(
   t: Target,
@@ -130,12 +73,5 @@ export function inspect(
       : faults.length
         ? 'Fault detected'
         : 'Healthy',
-    frame: frame(
-      t,
-      'Status Detection',
-      true,
-      scenario !== 'Missing marker',
-      readings,
-    ),
   }
 }

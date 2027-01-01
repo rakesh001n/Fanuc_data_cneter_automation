@@ -41,7 +41,8 @@ export const savedArmPoses: Record<Exclude<ArmPoseName, 'joint_target'>, ArmPosi
 
 const terminalStates = new Set<ArmCommandStatus['state']>(['succeeded', 'failed'])
 const connectionTimeoutMs = 5000
-const commandTimeoutMs = 180_000
+// This is a browser status inactivity limit, not a motion timeout.
+const statusInactivityMs = 240_000
 
 export function sendArmTarget(
   targetName: ArmPoseName,
@@ -75,6 +76,13 @@ export function sendArmTarget(
     const onClose = () => {
       finish(undefined, new Error('rosbridge disconnected before MoveIt confirmed the target.'))
     }
+    const waitForStatus = () => {
+      clearTimeout(timer)
+      timer = setTimeout(
+        () => finish(undefined, new Error('No recent MoveIt status. ROS may still be tracking the move.')),
+        statusInactivityMs,
+      )
+    }
     const onMessage = (message: { data: string }) => {
       let status: ArmCommandStatus
       try {
@@ -85,6 +93,7 @@ export function sendArmTarget(
       if (status.request_id !== requestId) return
       onStatus(status)
       if (terminalStates.has(status.state)) finish(status)
+      else waitForStatus()
     }
 
     let statusTopic: ROSLIB.Topic<{ data: string }> | undefined
@@ -97,11 +106,7 @@ export function sendArmTarget(
     void ros.connect(url).then(
       () => {
         if (settled) return
-        clearTimeout(timer)
-        timer = setTimeout(
-          () => finish(undefined, new Error('Timed out waiting for MoveIt status.')),
-          commandTimeoutMs,
-        )
+        waitForStatus()
         ros.on('close', onClose)
         statusTopic = new ROSLIB.Topic({
           ros,

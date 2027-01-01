@@ -8,7 +8,6 @@ import {
   Modal,
   Panel,
 } from '../components/common'
-import { Evidence } from '../components/Camera'
 import { chassis, initialTarget, location } from '../config/targets'
 import { usePlant } from '../store'
 import type { MaintenanceJob, Result } from '../types'
@@ -200,11 +199,7 @@ export default function TaskHistory() {
               </div>
             ))}
             <h3>Evidence</h3>
-            {detail.evidence ? (
-              <Evidence f={detail.evidence} />
-            ) : (
-              <Empty>No image stored for this seed record.</Empty>
-            )}
+            <Empty>No ROS image was archived for this demo job.</Empty>
             <Button onClick={() => json(detail.id, detail)}>
               Export job JSON
             </Button>

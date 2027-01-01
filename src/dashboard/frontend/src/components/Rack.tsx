@@ -39,8 +39,8 @@ export function Selectors({ drive = false }: { drive?: boolean }) {
     </div>
   )
 }
-export function Rack() {
-  const { target, faults, bay } = usePlant()
+export function Rack({ placedBays }: { placedBays?: number[] }) {
+  const { target, faults, bays } = usePlant()
   return (
     <Panel title="Rack explorer" extra={<Badge>FRONT ELEVATION</Badge>}>
       <div className="rack-buttons">
@@ -80,7 +80,7 @@ export function Rack() {
         <div className="bay-grid">
           {drives.map((d) => {
             const info = driveInfo({ ...t, drive: d }),
-              empty = info.configured && bay === 'PLACED'
+              empty = placedBays ? placedBays.includes(info.marker) : bays[info.marker] === 'PLACED'
             return (
               <button
                 key={d}

@@ -1,9 +1,14 @@
 import json
 import math
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 import rclpy
-from moveit_msgs.msg import MotionPlanRequest
+from action_msgs.msg import GoalStatus
+from moveit_msgs.msg import MotionPlanRequest, MoveItErrorCodes
+from rclpy.parameter import Parameter
+from rclpy.task import Future
 
 from datacenter_task_manager.moveit_dashboard_gateway import (
     ARM_JOINTS,
@@ -20,6 +25,56 @@ def test_gateway_can_read_local_parameters_after_creating_moveit_client():
     gateway = MoveItDashboardGateway()
     try:
         assert gateway.get_parameter('joint_state_timeout_s').value == 2.0
+    finally:
+        gateway.destroy_node()
+        rclpy.shutdown()
+
+
+@pytest.mark.parametrize('execution_times_out', [False, True])
+def test_delayed_goal_stays_tracked_without_resending(monkeypatch, execution_times_out):
+    rclpy.init()
+    gateway = MoveItDashboardGateway(parameter_overrides=[
+        Parameter('goal_acceptance_timeout_s', value=0.001),
+        Parameter('action_timeout_s', value=0.001),
+    ])
+    try:
+        acceptance, result = Future(), Future()
+        handle = Mock(accepted=True)
+        handle.get_result_async.return_value = result
+        result_message = SimpleNamespace(
+            status=GoalStatus.STATUS_CANCELED if execution_times_out else GoalStatus.STATUS_SUCCEEDED,
+            result=SimpleNamespace(error_code=MoveItErrorCodes(val=MoveItErrorCodes.SUCCESS)),
+        )
+        client = Mock()
+        client.send_goal_async.return_value = acceptance
+        monkeypatch.setattr(gateway, '_move_group', client)
+        progress = []
+
+        def publish(request_id, state, message):
+            if 'slow to acknowledge' in message:
+                assert gateway._goal_outstanding
+                progress.append('acceptance delayed')
+                acceptance.set_result(handle)
+                if not execution_times_out:
+                    result.set_result(result_message)
+            elif 'execution timed out' in message:
+                assert gateway._goal_outstanding
+                progress.append('execution delayed')
+                handle.cancel_goal_async.assert_called_once_with()
+                result.set_result(result_message)
+
+        monkeypatch.setattr(gateway, '_publish_status', publish)
+        positions = dict.fromkeys(ARM_JOINTS, 0.0)
+        if execution_times_out:
+            with pytest.raises(RuntimeError, match='confirmed the arm goal was canceled'):
+                gateway._send_move_group_goal('delayed', positions, 1)
+            assert progress == ['acceptance delayed', 'execution delayed']
+        else:
+            assert gateway._send_move_group_goal('delayed', positions, 1) is result_message
+            assert progress == ['acceptance delayed']
+            handle.cancel_goal_async.assert_not_called()
+        client.send_goal_async.assert_called_once()
+        assert not gateway._goal_outstanding
     finally:
         gateway.destroy_node()
         rclpy.shutdown()

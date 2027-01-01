@@ -43,7 +43,8 @@ def launch_setup(context):
         ET.SubElement(ET.SubElement(plugin, 'ros'), 'namespace').text = '/maintenance_sim'
     if demo:
         rack = world.find(f"world/model[@name='dell_server_{rack_index}']")
-        configure_press_demo(rack, int(LaunchConfiguration('bay_id').perform(context)))
+        configure_press_demo(rack, int(LaunchConfiguration('bay_id').perform(context)),
+                             selectable=LaunchConfiguration('selectable_bays').perform(context) == 'true')
 
     world.write(world_file, encoding='utf-8', xml_declaration=True)
 
@@ -94,22 +95,13 @@ def launch_setup(context):
         ],
     )
 
-    def controller_spawner(name):
-        return Node(
-            package='controller_manager',
-            executable='spawner',
-            output='screen',
-            arguments=[name, '--controller-manager-timeout', '60'],
-        )
-
-    start_controllers = TimerAction(
-        period=8.0,
-        actions=[
-            controller_spawner('joint_state_broadcaster'),
-            controller_spawner('base_controller'),
-            controller_spawner('arm_controller'),
-            controller_spawner('gripper_controller'),
-        ],
+    # One spawner waits for each controller before loading the next, even
+    # when Gazebo takes longer than expected to initialize.
+    start_controllers = Node(
+        package='controller_manager', executable='spawner', output='screen',
+        arguments=['joint_state_broadcaster', 'base_controller', 'arm_controller',
+                   'gripper_controller', '--controller-manager-timeout', '60',
+                   '--service-call-timeout', '30'],
     )
 
     rviz = Node(
@@ -125,6 +117,15 @@ def launch_setup(context):
         ])],
     )
 
+    # RF-DETR is installed in the same virtual environment used by the
+    # status-light detector.  Using the system interpreter here silently
+    # starts and immediately kills the HDD detector when rfdetr is absent.
+    detector_python = os.getenv(
+        'RFDETR_PYTHON',
+        str(Path.home() / '.venv-bay-rfdetr/bin/python'),
+    )
+    if not Path(detector_python).exists():
+        detector_python = 'python3'
     detector = Node(
         package='datacenter_vision_control',
         executable='bay_yolo_detector',
@@ -133,9 +134,10 @@ def launch_setup(context):
         output='screen',
         parameters=[{
             'bay_id': ParameterValue(LaunchConfiguration('bay_id'), value_type=int),
+            'selectable_bays': ParameterValue(LaunchConfiguration('selectable_bays'), value_type=bool),
             'use_sim_time': True,
         }],
-        prefix='python3' if os.getenv('RFDETR_WEIGHTS') else '',
+        prefix=detector_python if os.getenv('RFDETR_WEIGHTS') else '',
     )
 
     return [
@@ -154,6 +156,7 @@ def generate_launch_description():
         DeclareLaunchArgument('rack_pose_service', default_value='false', choices=['true', 'false']),
         DeclareLaunchArgument('hdd_detector', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('hdd_demo', default_value='false', choices=['true','false']),
+        DeclareLaunchArgument('selectable_bays', default_value='false', choices=['true','false']),
         DeclareLaunchArgument('fault_indicators', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('rviz', default_value='true', choices=['true', 'false']),

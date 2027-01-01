@@ -1,0 +1,8 @@
+# Gazebo bay ID (the HDD ArUco ID), not the drive number on the dashboard.
+int32 bay_id
+# Leave empty for prepare. Echo the returned ID when approving or cancelling.
+string job_id
+---
+bool success
+string message
+string job_id

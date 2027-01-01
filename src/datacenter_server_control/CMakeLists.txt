@@ -10,7 +10,10 @@ find_package(std_msgs REQUIRED)
 find_package(std_srvs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
-rosidl_generate_interfaces(${PROJECT_NAME} "srv/CheckPressClearance.srv" DEPENDENCIES geometry_msgs)
+rosidl_generate_interfaces(${PROJECT_NAME}
+  "srv/CheckPressClearance.srv"
+  "srv/HddDashboardCommand.srv"
+  DEPENDENCIES geometry_msgs)
 add_library(hdd_bay SHARED src/bay.cpp)
 target_compile_features(hdd_bay PRIVATE cxx_std_17)
 target_include_directories(hdd_bay PRIVATE ${GAZEBO_INCLUDE_DIRS})

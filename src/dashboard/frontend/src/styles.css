@@ -949,13 +949,6 @@ progress {
   background: var(--bg);
   border-radius: 5px;
 }
-.roi {
-  height: 62px;
-  border-radius: 4px;
-  background-image: url('/server-panel.jpg');
-  background-size: 740% auto;
-  margin-bottom: 5px;
-}
 .roi-grid {
   font-size: 11px;
 }

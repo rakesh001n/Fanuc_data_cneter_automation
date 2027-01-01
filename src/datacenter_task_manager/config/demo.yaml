@@ -32,5 +32,6 @@ service_hdd:
     marker_to_grasp_xyz: [0.0, 0.0, 0.0]
     placement_xyz_base: [0.18, 0.22, 0.10775]
     placement_approach_m: 0.08
+    placement_drop_clearance_m: 0.04
     placement_roll_rad: 1.57079632679
     motion_timeout_s: 120.0

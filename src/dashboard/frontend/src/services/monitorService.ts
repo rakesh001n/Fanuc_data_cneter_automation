@@ -2,14 +2,17 @@ import { useEffect, useState } from 'react'
 import type { Telemetry } from '../components/LiveTelemetry'
 
 type Color = 'GREEN' | 'RED' | 'UNKNOWN'
-type Region = { component: string; color: Color; confidence: number; bbox: [number, number, number, number] }
-type Observation = { id: string; marker: number; readings: Record<string, [Color, number]>; regions?: Region[] }
+type Region = { component: string; color: Color; confidence: number | null; bbox: [number, number, number, number] }
+type Observation = { id: string; marker: number; readings: Record<string, [Color, number | null]>; regions?: Region[] }
 export type Snapshot = {
   state: 'waiting' | 'live' | 'error' | 'stale' | 'disconnected'
   detail?: string; capture?: string; frame?: string; age?: number
   width?: number; height?: number; servers?: Observation[]; jpeg?: string | null
   matchedRgb?: string; telemetry?: Telemetry
 }
+
+export const confidenceLabel = (score: number | null) =>
+  score === null ? 'Calibrated ROI' : `${Math.round(score * 100)}%`
 
 export function useLiveFeed(feed: 'status' | 'robot' = 'status') {
   const [data, setData] = useState<Snapshot>({ state: 'waiting' })

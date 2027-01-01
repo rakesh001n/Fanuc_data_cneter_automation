@@ -13,7 +13,7 @@ from Dell_description.chassis_markers import add_chassis_markers
 from Dell_description.fault_indicators import add_fault_indicator_plugin
 
 
-def configure_press_demo(rack, bay_id):
+def configure_press_demo(rack, bay_id, *, selectable=False):
     """Enable one labeled carrier in the generated SDF, leaving the CAD unchanged."""
     carriers = [link for link in rack.findall('link') if '_Hdd_' in link.get('name')]
     matches = [link for link in carriers
@@ -27,7 +27,7 @@ def configure_press_demo(rack, bay_id):
         rail, = [j for j in sliders if j.findtext('child') == name]
         button, = [j for j in sliders if j.findtext('parent') == name
                    and j.findtext('child') == button_name]
-        if link is not matches[0]:
+        if not selectable and link is not matches[0]:
             for joint in (rail, button):
                 for limit in ('lower', 'upper'):
                     joint.find(f'axis/limit/{limit}').text = '0'
@@ -38,8 +38,12 @@ def configure_press_demo(rack, bay_id):
                      for key in ('lower', 'upper'))
         button.find('axis/limit/lower').text = str(-travel)
         button.find('axis/limit/upper').text = '0'
-        plugin = ET.SubElement(rack, 'plugin', name='removable_bay', filename='libhdd_bay.so')
-        for key, value in dict(bay_id=bay_id, button_joint=button.get('name'),
+        marker = int(next(v.get('name')[6:] for v in link.findall('visual')
+                          if v.get('name').startswith('aruco_')))
+        plugin = ET.SubElement(rack, 'plugin', name=f'removable_bay_{marker}', filename='libhdd_bay.so')
+        if selectable:
+            ET.SubElement(plugin, 'dashboard_selection').text = 'true'
+        for key, value in dict(bay_id=marker, button_joint=button.get('name'),
                                carrier_joint=rail.get('name'), press=-0.002, release=-0.0005,
                                stroke=0.100, tolerance=0.003, retract_force=0.8,
                                max_press_force=5.0).items():

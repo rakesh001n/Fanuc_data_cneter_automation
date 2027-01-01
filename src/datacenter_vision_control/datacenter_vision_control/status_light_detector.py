@@ -18,10 +18,28 @@ from std_msgs.msg import String
 
 
 COMPONENTS = ('Data', 'Health', 'Memory', 'PCIE', 'Power', 'Status-light-indication', 'Temp')
+# Five physical server-panel indicators.  These coordinates are in the same
+# marker-centred CAD plane as PANEL_MM and are used as a deterministic
+# fallback when the detector misses a lamp.
+SERVER_ROIS_MM = {
+    'Temp': (13.4, 7.2),
+    'Data': (13.4, 14.7),
+    'Power': (13.5, 1.4),
+    'Memory': (13.3, -7.7),
+    'PCIE': (14.3, -15.1),
+}
+ROI_SIZE_MM = (5.5, 4.5)
 # Envelope in mm relative to tag center: CAD +X right, CAD +Y up.
 # Dell.xacro visual origins cancel joint translations; the panel STL extents
 # span x ~10..28 mm and y ~-19..19 mm. Allow ~2 mm projection tolerance.
 PANEL_MM = np.float32([[8, -21], [30, -21], [30, 21], [8, 21]])
+# Bounds of power_1 (including power_thunder_1) and mem_1 in the same
+# tag-centered CAD plane. The mesh centers are about 9 mm apart. The small
+# margin accounts for rounding of the detected marker and prediction boxes.
+POWER_MEMORY_MM = {
+    'Power': (9.5, -1.8, 17.4, 4.7),
+    'Memory': (10.3, -9.8, 16.4, -5.7),
+}
 
 
 def load_labels(path, first_class_id=1):
@@ -54,6 +72,55 @@ def project_panel(corners, black_side_mm):
     if not np.isfinite(pixels).all() or not cv2.isContourConvex(pixels[:4]):
         return None
     return pixels[:4], pixels[4].tolist()
+
+
+def project_roi(corners, black_side_mm, center_mm, size_mm, width, height):
+    """Project one calibrated indicator rectangle into image pixels."""
+    half = black_side_mm / 2
+    tag = np.float32([[-half, half], [half, half], [half, -half], [-half, -half]])
+    transform = cv2.getPerspectiveTransform(tag, np.asarray(corners, dtype=np.float32))
+    x, y = center_mm
+    sx, sy = size_mm
+    points = np.float32([
+        [x - sx / 2, y - sy / 2],
+        [x + sx / 2, y - sy / 2],
+        [x + sx / 2, y + sy / 2],
+        [x - sx / 2, y + sy / 2],
+    ])
+    projected = cv2.perspectiveTransform(points[None], transform)[0]
+    if not np.isfinite(projected).all():
+        return None
+    left = max(0, math.floor(float(projected[:, 0].min())))
+    top = max(0, math.floor(float(projected[:, 1].min())))
+    right = min(width, math.ceil(float(projected[:, 0].max())))
+    bottom = min(height, math.ceil(float(projected[:, 1].max())))
+    if right <= left or bottom <= top:
+        return None
+    return [left, top, right, bottom]
+
+
+def calibrated_rois(corners, black_side_mm, width, height):
+    """Return all five physical indicator ROIs for one visible server."""
+    result = []
+    for component, center in SERVER_ROIS_MM.items():
+        bbox = project_roi(
+            corners, black_side_mm, center, ROI_SIZE_MM, width, height)
+        if bbox is None:
+            continue
+        left, top, right, bottom = bbox
+        result.append(dict(
+            class_id=-1,
+            component=component,
+            model_component='calibrated',
+            confidence=None,  # No model prediction was made for this box.
+            bbox=bbox,
+            center=[(left + right) / 2, (top + bottom) / 2],
+            width=right - left,
+            height=bottom - top,
+            color='UNKNOWN',
+            health='unknown',
+        ))
+    return result
 
 
 def identify(frame, detect, names, black_side_mm):
@@ -104,6 +171,28 @@ def associate(detection, panels):
         if overlap >= 0.5 * detection['width'] * detection['height']:
             candidates.append(name)
     return candidates[0] if len(candidates) == 1 else None
+
+
+def resolve_panel_component(item, panel):
+    """Check the model box against the physical layout before assigning color."""
+    predicted = item['component']
+    if predicted is None:
+        return True  # Unmapped models report numeric IDs only.
+    transform = cv2.getPerspectiveTransform(panel, PANEL_MM)
+    left, top, right, bottom = item['bbox']
+    points = np.float32([[item['center'], [left, top], [right, top],
+                          [right, bottom], [left, bottom]]])
+    local = cv2.perspectiveTransform(points, transform)[0]
+    x, y = local[0]
+    for name, (x1, y1, x2, y2) in POWER_MEMORY_MM.items():
+        if x1 <= x <= x2 and y1 <= y <= y2:
+            # A large box spanning multiple lamps cannot be used as a color ROI.
+            if np.ptp(local[1:, 0]) > 10 or np.ptp(local[1:, 1]) > 8:
+                return False
+            item['model_component'] = predicted
+            item['component'] = name
+            return True
+    return predicted not in POWER_MEMORY_MM
 
 
 class StatusLightDetector(Node):
@@ -227,6 +316,8 @@ class StatusLightDetector(Node):
                 name = associate(item, panels)
                 if self.target and name and self.target != name:
                     continue
+                if name and not resolve_panel_component(item, panels[name]):
+                    continue
                 x1, y1, x2, y2 = item['bbox']
                 component = item['component'] or f'ID {label}'
                 if name:
@@ -245,6 +336,36 @@ class StatusLightDetector(Node):
             for name, server in servers.items():
                 if self.target and name != self.target:
                     continue
+                # Always publish the five physical panel ROIs.  Model boxes
+                # remain useful for the annotated image, but must not make
+                # the report depend on RF-DETR finding every small lamp.
+                detected_regions = list(server['detections'])
+                detected_components = {
+                    item.get('component') for item in detected_regions
+                    if item.get('component')
+                }
+                regions = calibrated_rois(
+                    server['marker_corners'], self.black_side_mm,
+                    msg.width, msg.height)
+                regions = [
+                    item for item in regions
+                    if item['component'] not in detected_components
+                ]
+                for item in regions:
+                    x1, y1, x2, y2 = item['bbox']
+                    roi = original[y1:y2, x1:x2]
+                    observed = self.analyze_indicator_color(
+                        roi, item['component'], name)
+                    item['color'] = observed
+                    item['health'] = {
+                        'RED': 'unhealthy', 'GREEN': 'healthy',
+                    }.get(observed, 'unknown')
+                    color = (255, 200, 0) if observed != 'UNKNOWN' else (160, 160, 160)
+                    cv2.rectangle(overlay, (x1, y1), (x2 - 1, y2 - 1), color, 1)
+                    cv2.putText(
+                        overlay, item['component'], (x1, max(12, y1 - 2)),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.35, color, 1)
+                server['detections'] = detected_regions + regions
                 states = {}
                 for item in server['detections']:
                     component = item['component'] or f"ID {item['class_id']}"

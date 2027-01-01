@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from geometry_msgs.msg import Transform
+from geometry_msgs.msg import Pose, Transform
 from scipy.spatial.transform import Rotation
 
 from datacenter_task_manager.motion import offset
@@ -72,12 +72,10 @@ def test_paused_clock_does_not_authorize_press():
 def test_verified_contact_retracts_before_waiting_for_ejection(latched):
     node = Mock(standoff=0.05, bay_state='LATCHED')
     node.pad_y.return_value = 0.009
-    tf = Transform()
-    tf.rotation.w = 1.
-    tf.translation.x, tf.translation.y, tf.translation.z = .45, 0., .4
-    node.transform.return_value = tf
-    node.sweep.return_value.clear = True
     pose = stable_face([([0.5, 0., 0.4], [1., 0., 0.])] * 3)
+    goal = offset(pose, x=-.05)
+    node.verify_pose.return_value = goal
+    node.reached_sweep.return_value = (.05, Mock(clear=True))
     node.wait_for_stop.return_value = pose
     moves = []
 
@@ -100,12 +98,9 @@ def test_verified_contact_retracts_before_waiting_for_ejection(latched):
     node.motion.straight.side_effect = move
     node.until.side_effect = wait
     node.eject_bay.side_effect = lambda: setattr(node, 'bay_state', 'EJECTED')
-    if latched:
-        Prepress.press_and_retract(node, pose, offset(pose, x=-0.05), 0.009)
-    else:
-        Prepress.press_and_retract(node, pose, offset(pose, x=-0.05), 0.009)
+    Prepress.press_and_retract(node, pose, goal, 0.009)
     node.wait_for_stop.assert_called_once()
-    assert moves == pytest.approx([0.502, 0.34])
+    assert moves == pytest.approx([0.502, 0.25])
     if not latched:
         node.eject_bay.assert_called_once()
 
@@ -113,16 +108,43 @@ def test_verified_contact_retracts_before_waiting_for_ejection(latched):
 def test_no_retraction_if_arm_stop_unconfirmed():
     node = Mock(bay_state='LATCHED')
     node.pad_y.return_value = 0.009
-    tf = Transform()
-    tf.rotation.w = 1.
-    tf.translation.x, tf.translation.y, tf.translation.z = .45, 0., .4
-    node.transform.return_value = tf
-    node.sweep.return_value.clear = True
+    node.verify_pose.return_value = Pose()
+    node.reached_sweep.return_value = (.05, Mock(clear=True))
     node.wait_for_stop.side_effect = TimeoutError('arm still moving')
     pose = stable_face([([0.5, 0., 0.4], [1., 0., 0.])] * 3)
     with pytest.raises(TimeoutError):
         Prepress.press_and_retract(node, pose, offset(pose, x=-0.05), 0.009)
     node.motion.straight.assert_called_once()
+
+
+def test_clear_nominal_roll_is_skipped_when_moveit_endpoint_is_blocked():
+    node = Mock(standoff=.05, roll_deg=0.)
+    face = stable_face([([0.5, 0., 0.4], [1., 0., 0.])] * 3)
+    node.sweep.return_value = Mock(clear=True)
+    first, second = Mock(), Mock()
+    node.motion.transit.side_effect = [first, second]
+    node.reached_sweep.side_effect = [
+        (.05, Mock(clear=False, detail='finger hits drive')),
+        (.05, Mock(clear=True)),
+    ]
+    _, _, plan = Prepress.plan_press_approach(node, face, .044, Mock())
+    assert plan is second
+    assert node.motion.transit.call_count == 2
+    assert all(call.kwargs['plan_only'] for call in node.motion.transit.call_args_list)
+
+
+def test_blocked_measured_sweep_only_corrects_standoff_and_rechecks():
+    node = Mock(standoff=.05, bay_state='LATCHED')
+    node.pad_y.return_value = .009
+    node.reached_sweep.return_value = (.05, Mock(clear=False, detail='finger hits drive'))
+    node.sweep.return_value = Mock(clear=True)
+    contact = stable_face([([0.5, 0., 0.4], [1., 0., 0.])] * 3)
+    goal = offset(contact, x=-.05)
+    with pytest.raises(RuntimeError, match='Reached standoff has no clear finger sweep'):
+        Prepress.press_and_retract(node, contact, goal, .009)
+    node.motion.straight.assert_called_once_with(goal, speed=.05)
+    assert node.reached_sweep.call_count == 2
+    node.wait_for_stop.assert_not_called()
 
 
 @pytest.mark.parametrize('stopped', [True, False])

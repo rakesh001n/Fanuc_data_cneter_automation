@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { CameraImage } from '../components/LiveCamera'
 import { Badge, Button, Empty, Field, Panel } from '../components/common'
 import { chassis, racks, servers } from '../config/targets'
-import { cameraFrame, useLiveFeed } from '../services/monitorService'
+import { cameraFrame, confidenceLabel, useLiveFeed } from '../services/monitorService'
 import { set, usePlant } from '../store'
 import { json } from '../utils/files'
 
@@ -19,7 +19,7 @@ export default function VisionSystem() {
   const selected = observed.filter(s => scope === 'all' || s.id === scope)
   const regions = selected.flatMap(s => (s.regions ?? []).map(region =>
     ({...region, server: s.id, marker: s.marker})))
-  const rows = regions.filter(r => r.confidence * 100 >= confidence)
+  const rows = regions.filter(r => r.confidence === null || r.confidence * 100 >= confidence)
   function emptyReason() {
     if (data.state !== 'live') return `Status detector: ${data.state}. ${data.detail ?? 'No current report.'}`
     if (!observed.length) return 'No recognized chassis marker in this report.'
@@ -69,10 +69,16 @@ export default function VisionSystem() {
           <figure key={i}>
             <svg role="img" aria-label={`${component} indicator crop`}
               viewBox={`${x} ${y} ${right - x} ${bottom - y}`} preserveAspectRatio="xMidYMid slice"
-              style={{width: '100%', aspectRatio: `${right-x}/${bottom-y}`, maxHeight: 100, display: 'block'}}>
+              style={{
+                width: `${right - x}px`,
+                height: `${bottom - y}px`,
+                maxWidth: '100%',
+                display: 'block',
+                imageRendering: 'auto',
+              }}>
               <image width={width} height={height} href={`data:image/jpeg;base64,${data.matchedRgb}`}/>
             </svg>
-            <figcaption>{server} · {component} · {color} · {Math.round(confidence * 100)}%</figcaption>
+            <figcaption>{server} · {component} · {color} · {confidenceLabel(confidence)}</figcaption>
           </figure>)}
       </div> : <Empty>{!rows.length ? emptyReason() : !data.matchedRgb
         ? 'Detections available; waiting for the matching RGB frame.'
@@ -81,7 +87,7 @@ export default function VisionSystem() {
     <Panel title="Status detection stream">
       {rows.length ? <div className="table-wrap"><table>
          <thead><tr><th>Chassis</th><th>Component</th><th>Confidence</th><th>Box [left, top, right, bottom]</th><th>Observed color</th></tr></thead>
-         <tbody>{rows.map((r, i) => <tr key={i}><td>{r.server} · {r.marker}</td><td>{r.component}</td><td>{Math.round(r.confidence * 100)}%</td><td>{r.bbox.join(', ')}</td><td>{r.color}</td></tr>)}</tbody>
+         <tbody>{rows.map((r, i) => <tr key={i}><td>{r.server} · {r.marker}</td><td>{r.component}</td><td>{confidenceLabel(r.confidence)}</td><td>{r.bbox.join(', ')}</td><td>{r.color}</td></tr>)}</tbody>
        </table></div> : <Empty>{emptyReason()}</Empty>}
     </Panel>
     <Panel title="Dataset collection">

@@ -15,6 +15,7 @@ import time
 from xml.etree import ElementTree
 
 import rclpy
+from action_msgs.msg import GoalStatus
 from ament_index_python.packages import get_package_share_directory
 from gazebo_msgs.srv import GetEntityState
 from moveit_msgs.action import MoveGroup
@@ -39,6 +40,9 @@ from .rack_scene import load_rack, verify_rack
 ARM_JOINTS = tuple(f'crx_J{i}' for i in range(1, 7))
 NAMED_TARGETS = {'Home', 'perception_pose', 'joint_target'}
 TERMINAL_STATES = {'succeeded', 'failed'}
+TERMINAL_GOAL_STATUSES = {
+    GoalStatus.STATUS_SUCCEEDED, GoalStatus.STATUS_CANCELED, GoalStatus.STATUS_ABORTED,
+}
 
 
 def decode_command(raw):
@@ -135,11 +139,15 @@ def parse_named_targets(robot_description_semantic):
 class MoveItDashboardGateway(Node):
     """Validate explicit dashboard targets and execute them with MoveIt."""
 
-    def __init__(self):
-        super().__init__('moveit_dashboard_gateway')
+    def __init__(self, *, arm_owner=None, parameter_overrides=None):
+        super().__init__('moveit_dashboard_gateway', parameter_overrides=parameter_overrides)
+        self.arm_owner = arm_owner
+        self._goal_outstanding = False
         self.declare_parameter('max_velocity_scaling', 0.6)
         self.declare_parameter('max_acceleration_scaling', 0.6)
         self.declare_parameter('planning_time_s', 8.0)
+        # This threshold reports slow acceptance; the original goal stays tracked.
+        self.declare_parameter('goal_acceptance_timeout_s', 60.0)
         self.declare_parameter('action_timeout_s', 180.0)
         self.declare_parameter('joint_state_timeout_s', 2.0)
         self.declare_parameter('goal_tolerance_rad', 0.02)
@@ -228,7 +236,13 @@ class MoveItDashboardGateway(Node):
                     f'Another move is active ({self._active_request_id})',
                 )
                 return
+            if self._goal_outstanding:
+                self._publish_status(request_id, 'failed', 'Previous arm goal has no confirmed outcome')
+                return
             self._remember_request(request_id)
+            if self.arm_owner is not None and not self.arm_owner.reserve_manual_move():
+                self._publish_status(request_id, 'failed', 'Arm busy or awaiting recovery')
+                return
             self._active_request_id = request_id
 
         self._publish_status(request_id, 'accepted', 'Dashboard target accepted')
@@ -389,6 +403,25 @@ class MoveItDashboardGateway(Node):
         elif state:
             self._publish_status(request_id, 'planning', state)
 
+    def _track_goal_response(self, future, timeout, on_delay):
+        """Wait for the original action response; a timeout alone proves nothing."""
+        done = threading.Event()
+        future.add_done_callback(lambda _: done.set())
+        deadline = time.monotonic() + timeout
+        while not future.done():
+            if self._stopping:
+                raise RuntimeError('Gateway stopped before confirming the MoveIt goal outcome')
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                on_delay()
+                deadline = time.monotonic() + 15.0
+            else:
+                done.wait(min(remaining, 0.2))
+        result = future.result()
+        if result is None:
+            raise RuntimeError('MoveIt returned no action response')
+        return result
+
     def _send_move_group_goal(self, request_id, positions, speed):
         timeout = float(self.get_parameter('action_timeout_s').value)
         if not self._move_group.wait_for_server(timeout_sec=15.0):
@@ -418,27 +451,65 @@ class MoveItDashboardGateway(Node):
         goal.planning_options.replan = False
 
         self._publish_status(request_id, 'planning', 'MoveIt is planning a collision-checked path')
-        goal_future = self._move_group.send_goal_async(
-            goal,
-            feedback_callback=lambda feedback: self._feedback(request_id, feedback),
+        with self._lock:
+            if self._stopping:
+                raise RuntimeError('Gateway is shutting down')
+            goal_future = self._move_group.send_goal_async(
+                goal,
+                feedback_callback=lambda feedback: self._feedback(request_id, feedback),
+            )
+            self._goal_outstanding = True
+        handle = self._track_goal_response(
+            goal_future,
+            float(self.get_parameter('goal_acceptance_timeout_s').value),
+            lambda: self._publish_status(
+                request_id, 'planning', 'MoveIt is slow to acknowledge the goal. Still tracking the original request.'),
         )
-        handle = self._wait_future(goal_future, 20.0, 'MoveIt goal acceptance')
         if not handle.accepted:
+            self._goal_outstanding = False
             raise RuntimeError('MoveIt rejected the arm target')
         with self._lock:
             self._active_goal_handle = handle
 
-        result = self._wait_future(
-            handle.get_result_async(), timeout, 'MoveIt execution result'
-        )
+        result_future = handle.get_result_async()
+        cancel_requested = False
+
+        def on_execution_delay():
+            nonlocal cancel_requested
+            if result_future.done():
+                return
+            if not cancel_requested:
+                cancel_requested = True
+                try:
+                    handle.cancel_goal_async()
+                except Exception as exc:
+                    self.get_logger().error(f'Could not send MoveIt cancellation: {exc}')
+            self._publish_status(
+                request_id, 'executing',
+                'MoveIt execution timed out. Waiting for a terminal result before releasing the arm.')
+
+        result = self._track_goal_response(result_future, timeout, on_execution_delay)
+        if result.status not in TERMINAL_GOAL_STATUSES:
+            raise RuntimeError(f'MoveIt returned an unconfirmed goal status ({result.status})')
+        self._goal_outstanding = False
+        if result.status == GoalStatus.STATUS_CANCELED:
+            raise RuntimeError('MoveIt confirmed the arm goal was canceled')
         error_code = result.result.error_code.val
         if error_code == MoveItErrorCodes.INVALID_MOTION_PLAN:
             raise RuntimeError(
                 'MoveIt rejected the planned path during validation. '
                 'See the move_group log for the invalid states or collision contacts.'
             )
+        if error_code == MoveItErrorCodes.CONTROL_FAILED:
+            raise RuntimeError(
+                'MoveIt planned the path, but arm_controller could not execute it. '
+                'Verify arm_controller is active and its '
+                '/arm_controller/follow_joint_trajectory action server is available.'
+            )
         if error_code != MoveItErrorCodes.SUCCESS:
             raise RuntimeError(f'MoveIt failed with error code {error_code}')
+        if result.status != GoalStatus.STATUS_SUCCEEDED:
+            raise RuntimeError('MoveIt aborted the arm goal')
         return result
 
     def _confirm_measured_target(self, positions, started_sequence):
@@ -475,15 +546,18 @@ class MoveItDashboardGateway(Node):
                 start_sequence = self._joint_sequence
             self._send_move_group_goal(request_id, positions, speed)
             self._confirm_measured_target(positions, start_sequence)
-            self._publish_status(request_id, 'succeeded', 'Measured joints reached the requested target')
+            state, message = 'succeeded', 'Measured joints reached the requested target'
         except Exception as exc:
             self.get_logger().error(f'Dashboard move {request_id} failed: {exc}')
-            self._publish_status(request_id, 'failed', exc)
+            state, message = 'failed', str(exc)
         finally:
             with self._lock:
+                if self.arm_owner is not None:
+                    self.arm_owner.finish_manual_move(self._goal_outstanding)
                 self._active_goal_handle = None
                 self._active_request_id = None
                 self._worker = None
+        self._publish_status(request_id, state, message)
 
     def stop(self):
         with self._lock:

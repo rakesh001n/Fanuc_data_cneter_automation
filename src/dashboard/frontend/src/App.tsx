@@ -287,7 +287,7 @@ function Shell({ live = false }: { live?: boolean }) {
         <header className="topbar"><div className="row">
           <button className="mobile-menu icon-btn" aria-label="Open navigation" onClick={() => open(!mobile)}>
             <Menu size={19}/>
-          </button><b>Live monitor</b><Badge tone="blue">READ ONLY · ROS 2</Badge>
+          </button><b>Live monitor</b><Badge tone="blue">LIVE · ROS 2</Badge>
         </div></header>
         <Suspense fallback={<p role="status">Opening live monitor…</p>}><LiveMonitor /></Suspense>
       </div> : <div className="workspace">

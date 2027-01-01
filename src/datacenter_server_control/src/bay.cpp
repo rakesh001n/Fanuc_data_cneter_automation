@@ -10,6 +10,7 @@
 #include <geometry_msgs/msg/wrench_stamped.hpp>
 #include <sensor_msgs/msg/joint_state.hpp>
 #include <std_msgs/msg/string.hpp>
+#include <std_msgs/msg/int32.hpp>
 #include <std_srvs/srv/trigger.hpp>
 #include <datacenter_server_control/srv/check_press_clearance.hpp>
 
@@ -31,6 +32,10 @@ class RemovableBay final : public ModelPlugin {
   std::string contact_reason = "CLEAR";
   rclcpp::Publisher<std_msgs::msg::String>::SharedPtr contact_status;
   std::atomic<bool> reset{false};
+  std::atomic<bool> active{true};
+  bool button_enabled = true;
+  double button_travel = 0;
+  rclcpp::Subscription<std_msgs::msg::Int32>::SharedPtr selection;
   gazebo_ros::Node::SharedPtr node;
   rclcpp::Publisher<std_msgs::msg::String>::SharedPtr status;
   rclcpp::Publisher<geometry_msgs::msg::WrenchStamped>::SharedPtr force;
@@ -63,6 +68,14 @@ class RemovableBay final : public ModelPlugin {
     seated = drive->WorldPose(); seated_key = key->WorldPose(); axis = rail->GlobalAxis(0);
     rail->SetUpperLimit(0, 0);
     node = gazebo_ros::Node::Get(sdf);
+    if (sdf->Get<bool>("dashboard_selection", false).first) {
+      const int bay_id = sdf->Get<int>("bay_id");
+      button_travel = button->LowerLimit(0);
+      active.store(false);
+      selection = node->create_subscription<std_msgs::msg::Int32>(
+        "/dashboard/hdd/selected_bay", rclcpp::QoS(1).transient_local(),
+        [this, bay_id](std_msgs::msg::Int32::SharedPtr msg) { active.store(msg->data == bay_id); });
+    }
     auto prefix = selected ? "/bay/id_" + std::to_string(sdf->Get<int>("bay_id")) : "/bay";
     if (selected) contact_status = node->create_publisher<std_msgs::msg::String>(prefix+"/contact_status", 10);
     if (selected) clearance_service = node->create_service<Clearance>(prefix+"/check_clearance",
@@ -205,6 +218,16 @@ class RemovableBay final : public ModelPlugin {
   void tick(double t) {
     if (reset.exchange(false)) reseat();
     const bool eject_requested = eject_request.exchange(false);
+    // Other bays stay latched. In particular, their contact monitors must
+    // not interpret a planned press on the selected bay as a rack collision.
+    if (selection) {
+      const bool enabled = active.load();
+      if (enabled != button_enabled) {
+        button->SetLowerLimit(0, enabled ? button_travel : 0);
+        button_enabled = enabled;
+      }
+      if (!enabled) return;
+    }
     const auto previous=state;
     if (!robot) robot=rack->GetWorld()->ModelByName("datacenter_amr");
     bool near_grasp=false;

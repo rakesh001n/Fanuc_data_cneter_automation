@@ -11,10 +11,11 @@ from datacenter_vision_control.simulation_time import init_simulation
 from geometry_msgs.msg import PointStamped, Pose, Vector3Stamped
 from moveit_msgs.action import ExecuteTrajectory
 from moveit_msgs.msg import DisplayTrajectory
+from moveit_msgs.srv import GetPositionFK
 from rclpy.node import Node
 from rclpy.time import Time
 from scipy.spatial.transform import Rotation
-from std_msgs.msg import String
+from std_msgs.msg import String, Float64MultiArray
 from std_srvs.srv import Trigger
 from sensor_msgs.msg import JointState
 from action_msgs.msg import GoalStatus
@@ -69,12 +70,15 @@ def face_matches(reference, current, position_tolerance=0.005,
 
 
 class Prepress(Node):
-    def __init__(self):
-        super().__init__('hdd_prepress')
+    def __init__(self, *, parameter_overrides=None, cancel_requested=None):
+        super().__init__('hdd_prepress', parameter_overrides=parameter_overrides,
+                         use_global_arguments=parameter_overrides is None)
+        self.cancel_requested = cancel_requested
         self.standoff = self.param('standoff_m', 0.05)
         self.execute = self.param('execute', False)
         self.press = self.param('press', False)
         self.bay_id = self.param('bay_id', -1)
+        self.gripper_open = self.param('gripper_opening_m', 0.035)
         self.execution_timeout = self.param('execution_timeout_s', 300.)
         if not math.isfinite(self.execution_timeout) or self.execution_timeout <= 0:
             raise ValueError('execution_timeout_s must be positive')
@@ -96,17 +100,22 @@ class Prepress(Node):
         self.contact_status = ''
         self.press_motion = False
         self.joint_samples = deque(maxlen=128)
+        self.finger_position = None
         self.reported_speeds = ()
         self.inward_result = 'not dispatched'
+        self.jaw = self.create_publisher(
+            Float64MultiArray, '/gripper_controller/commands', 2)
+        self.create_subscription(
+            JointState, '/joint_states', self.on_joints,
+            rclpy.qos.qos_profile_sensor_data)
         if self.press:
             self.tf = Buffer()
             self.listener = TransformListener(self.tf, self)
             self.clearance = self.create_client(CheckPressClearance, prefix+'/check_clearance')
+            self.fk = self.create_client(GetPositionFK, '/compute_fk')
             self.eject = self.create_client(Trigger, prefix+'/eject')
             self.create_subscription(String, prefix+'/state', self.on_state, 10)
             self.create_subscription(String, prefix+'/contact_status', self.on_contact, 10)
-            self.create_subscription(JointState, '/joint_states', self.on_joints,
-                                     rclpy.qos.qos_profile_sensor_data)
             self.roll_deg = self.param('press_roll_deg', 0.)
             if not math.isfinite(self.roll_deg):
                 raise ValueError('press_roll_deg must be finite')
@@ -140,6 +149,8 @@ class Prepress(Node):
         end = time.monotonic() + seconds
         while rclpy.ok() and time.monotonic() < end:
             rclpy.spin_once(self, timeout_sec=0.05)
+            if self.cancel_requested is not None and self.cancel_requested():
+                raise RuntimeError('Cancel requested')
             if self.monitor_bay:
                 if time.monotonic() - min(self.state_received,self.contact_received) > 5:
                     raise RuntimeError(f'Bay {self.bay_id}: loss of state or contact feedback')
@@ -190,6 +201,7 @@ class Prepress(Node):
     def on_joints(self, msg):
         stamp = Time.from_msg(msg.header.stamp).nanoseconds
         positions = dict(zip(msg.name, msg.position))
+        self.finger_position = positions.get('left_finger_joint')
         values = [positions.get(name, math.nan) for name in ARM_JOINTS]
         velocities = dict(zip(msg.name, msg.velocity))
         self.reported_speeds = tuple(round(velocities.get(name, math.nan), 4) for name in ARM_JOINTS)
@@ -289,6 +301,24 @@ class Prepress(Node):
         # The finger ends and TCP share their forward coordinate; jaw opening varies.
         return self.transform('grasp_tcp', 'left_finger_link').translation.y
 
+    def open_gripper(self):
+        """Open the jaws before clearance checking and the approach plan.
+
+        The dashboard starts with the simulated gripper closed.  Checking the
+        sweep at that opening makes the 15.5 mm HDD collide with the 10 mm
+        closed gap, so every roll is rejected before any arm motion is
+        planned.
+        """
+        if not 0 < self.gripper_open <= 0.035:
+            raise ValueError('gripper_opening_m must be in (0, 0.035]')
+        self.jaw.publish(Float64MultiArray(data=[float(self.gripper_open)]))
+        self.until(
+            lambda: self.finger_position is not None
+            and self.finger_position >= self.gripper_open - 0.001,
+            10.,
+            'Gripper did not reach the open position before clearance checking',
+        )
+
     def sweep(self, face, standoff):
         tf = self.tf.lookup_transform('base_footprint', FRAME, Time())
         req = CheckPressClearance.Request()
@@ -302,9 +332,10 @@ class Prepress(Node):
         if not response.success:
             raise RuntimeError(f'Bay {self.bay_id} rejected ejection: {response.message}')
 
-    def clear_roll(self, face):
+    def plan_press_approach(self, face, pad_y, guard):
         q = face.orientation
         rotation = Rotation.from_quat([q.x,q.y,q.z,q.w])
+        obstructions = []
         for delta in (0., 180., 90., -90., 45., -45., 135., -135.):
             roll = self.roll_deg + delta
             candidate = deepcopy(face)
@@ -312,10 +343,42 @@ class Prepress(Node):
             q.x,q.y,q.z,q.w = map(float, (rotation*Rotation.from_euler('x',roll,degrees=True)).as_quat())
             check = self.sweep(candidate, self.standoff)
             if check.clear:
-                self.get_logger().info(f'Both finger sweeps clear at {roll:g} degrees roll')
-                return candidate
+                contact = offset(candidate, y=-pad_y)
+                goal = offset(contact, x=-self.standoff)
+                plan = self.motion.transit(goal, plan_only=True, obstacles=[guard])
+                endpoint = self.planned_tcp(plan)
+                distance, check = self.reached_sweep(endpoint, contact, pad_y)
+                if check.clear:
+                    self.get_logger().info(f'Planned endpoint has clear finger sweeps at {roll:g} degrees roll')
+                    return contact, goal, plan
+                self.get_logger().info(f'Planned stroke at {roll:g} degrees: {distance:.4f} m')
             self.get_logger().info(f'Roll {roll:g}: {check.detail}')
-        raise RuntimeError('No clear finger sweep at this jaw opening; no motion planned')
+            if check.detail not in obstructions:
+                obstructions.append(check.detail)
+        raise RuntimeError(
+            f'Bay {self.bay_id}: no planned approach with a clear finger sweep; '
+            f'no plan to approve. {"; ".join(obstructions)}')
+
+    def planned_tcp(self, plan):
+        trajectory = plan.planned_trajectory.joint_trajectory
+        if not trajectory.points:
+            raise RuntimeError('MoveIt returned an empty approach trajectory')
+        request = GetPositionFK.Request()
+        request.header.frame_id = FRAME
+        request.fk_link_names = ['grasp_tcp']
+        request.robot_state = deepcopy(plan.trajectory_start)
+        joints = request.robot_state.joint_state
+        positions = dict(zip(joints.name, joints.position))
+        positions.update(zip(trajectory.joint_names, trajectory.points[-1].positions))
+        joints.name = list(positions)
+        joints.position = list(positions.values())
+        joints.velocity = []
+        joints.effort = []
+        result = self.motion.call(self.fk, request)
+        if (result.error_code.val != MoveItErrorCodes.SUCCESS or len(result.pose_stamped) != 1
+                or result.pose_stamped[0].header.frame_id != FRAME):
+            raise RuntimeError('MoveIt could not verify the planned standoff endpoint')
+        return result.pose_stamped[0].pose
 
     def verify_pose(self, goal):
         actual = self.transform(FRAME, 'grasp_tcp')
@@ -326,19 +389,29 @@ class Prepress(Node):
                  Rotation.from_quat([r.x, r.y, r.z, r.w])).magnitude()
         if error > 0.003 or angle > math.radians(3):
             raise RuntimeError(f'TCP missed verified pose: {error:.4f} m, {math.degrees(angle):.2f} deg')
+        tcp = Pose(orientation=actual.rotation)
+        tcp.position.x, tcp.position.y, tcp.position.z = t.x, t.y, t.z
+        return tcp
+
+    def reached_sweep(self, tcp, contact, pad_y):
+        distance = float((position(contact) - position(tcp)) @ forward_axis(tcp))
+        return distance, self.sweep(offset(tcp, x=distance, y=pad_y), distance)
 
     def press_and_retract(self, contact, goal, pad_y):
-        self.verify_pose(goal)
+        tcp = self.verify_pose(goal)
         if abs(self.pad_y()-pad_y) > 0.001 or self.bay_state != 'LATCHED':
             raise RuntimeError('Jaw position or selected latch changed before press')
         # Check the stroke again from the reached (not nominal) fingertip pose.
-        actual = self.transform(FRAME, 'grasp_tcp')
-        tcp = Pose(orientation=actual.rotation)
-        tcp.position.x,tcp.position.y,tcp.position.z = (
-            actual.translation.x,actual.translation.y,actual.translation.z)
-        distance = (position(contact)-position(tcp)) @ forward_axis(tcp)
-        reached_face = offset(tcp, x=distance, y=pad_y)
-        check = self.sweep(reached_face, float(distance))
+        distance, check = self.reached_sweep(tcp, contact, pad_y)
+        if not check.clear and self.sweep(offset(contact, y=pad_y), self.standoff).clear:
+            # Correct small tracking errors by returning to the approved
+            # standoff, with MoveIt collision checking and no press motion.
+            self.get_logger().info(f'Correcting standoff before press: {check.detail}')
+            self.motion.straight(goal, speed=0.05)
+            tcp = self.verify_pose(goal)
+            if abs(self.pad_y()-pad_y) > 0.001 or self.bay_state != 'LATCHED':
+                raise RuntimeError('Jaw position or selected latch changed during standoff correction')
+            distance, check = self.reached_sweep(tcp, contact, pad_y)
         if not check.clear:
             raise RuntimeError(f'Reached standoff has no clear finger sweep: {check.detail}')
         self.press_motion = True
@@ -350,10 +423,11 @@ class Prepress(Node):
             stop_requested=lambda: self.bay_state != 'LATCHED',
             incremental=True, start=tcp, max_segment=0.001)
         measured = self.wait_for_stop()
-        # 100 mm selected-carrier travel plus room for both finger pads.
-        # Preserve actual wrist orientation and lateral position while backing out.
+        # Leave 150 mm of viewing distance past the 100 mm carrier travel.
+        # At a 180-degree press roll the marker is outside the wrist image at
+        # the old 60 mm viewing distance, even though the fingers are clear.
         inward = forward_axis(contact)
-        withdrawal = max(0.16, self.standoff) + (position(measured)-position(contact)) @ inward
+        withdrawal = max(0.25, self.standoff) + (position(measured)-position(contact)) @ inward
         clear = deepcopy(measured)
         clear.position.x,clear.position.y,clear.position.z = map(float,position(measured)-withdrawal*inward)
         self.get_logger().info(
@@ -385,7 +459,7 @@ class Prepress(Node):
                    60., 'No three fresh stable observations; check target, face normal and /clock')
         return stable_face(self.samples)
 
-    def run(self):
+    def run(self, *, confirm_plan=None):
         if not self.get_parameter('use_sim_time').value:
             raise RuntimeError('Use the Gazebo scene and set use_sim_time:=true')
         self.until(lambda: ('gazebo', '/') in self.get_node_names_and_namespaces(),
@@ -395,15 +469,22 @@ class Prepress(Node):
                        10., 'No clear, latched bay; check contact_status and restart updated scene')
             self.monitor_bay = True
         vision_face = self.acquire()
-        face = vision_face
         if self.press:
-            face = self.clear_roll(deepcopy(vision_face))
+            self.open_gripper()
         pad_y = self.pad_y() if self.press else 0.
-        contact = offset(face, y=-pad_y)
-        goal = offset(contact, x=-self.standoff)
-        # Protect the local rack face even when its Gazebo mesh is absent in MoveIt.
-        guard = box('prepress_face', FRAME, offset(face, x=0.10), [0.20, 0.60, 0.60])
-        plan = self.motion.transit(goal, plan_only=True, obstacles=[guard])
+        # Protect only the local server face around the selected button when
+        # the Gazebo rack mesh is absent from MoveIt.  The previous broad
+        # 0.20 x 0.60 x 0.60 m box overlapped crx_J2_link in the approach
+        # start state and caused MoveIt to return the generic 99999 failure.
+        # +X points into the server, so this shallow box stays behind the
+        # button face and does not occupy the valid TCP standoff.
+        guard = box('prepress_face', FRAME, offset(vision_face, x=0.03),
+                    [0.04, 0.18, 0.16])
+        if self.press:
+            contact, goal, plan = self.plan_press_approach(vision_face, pad_y, guard)
+        else:
+            goal = offset(vision_face, x=-self.standoff)
+            plan = self.motion.transit(goal, plan_only=True, obstacles=[guard])
         trajectory = plan.planned_trajectory
         if not trajectory.joint_trajectory.points:
             raise RuntimeError('MoveIt returned an empty trajectory')
@@ -411,7 +492,13 @@ class Prepress(Node):
                                               trajectory=[trajectory]))
         self.get_logger().info(f'Planned grasp_tcp {self.standoff:.3f} m before button: {goal}')
         confirm = f'PRESS {self.bay_id}' if self.press else 'MOVE'
-        if not self.execute or input(f'Review the approach in RViz. Type {confirm} to execute: ') != confirm:
+        if not self.execute:
+            return
+        # Terminal use keeps the typed confirmation; the dashboard supplies a
+        # job-specific approval after the same RViz preview has been published.
+        approved = (confirm_plan() if confirm_plan is not None else
+                    input(f'Review the approach in RViz. Type {confirm} to execute: ') == confirm)
+        if not approved:
             return
         if self.press:
             self.monitor_bay = False

@@ -1,6 +1,6 @@
 # FANUC Datacenter Automation · Datacenter Maintenance Control
 
-A read-only ROS dashboard opens at **`/`** (also `/live`). Start the inspection or HDD packages from the terminal. The separate **`/demo`** dashboard uses only local fixtures; its STOP button cancels a mock job only.
+The ROS dashboard opens at **`/`** (also `/live`). It shows live telemetry and exposes the HDD removal controls when Gazebo is launched in dashboard HDD mode. See [the dashboard runbook](../../../RUN_DASHBOARD_COMMANDS.txt) for startup and approval steps. The separate **`/demo`** dashboard keeps its mock workflows; its STOP button cancels a mock job only.
 
 ## Run
 
@@ -18,7 +18,7 @@ Open the local URL printed by Vite (normally **http://127.0.0.1:5173**). The moc
 npm run build                 # strict TypeScript check and production bundle in dist/
 npm run preview               # serve the production build
 npx playwright install chromium
-npm test                      # interactive browser regression tests on local port 4179
+npm test                      # automated browser regression tests on local port 4179
 ```
 
 Static hosting requires an `index.html` fallback for React Router paths such as `/inspection`.
@@ -46,11 +46,11 @@ The loopback bridge exposes read-only GET endpoints on port 8765. The camera mon
 
 Each stream expires independently after five seconds; stamped streams also check ROS capture age. Topic publishers vary by workflow. A stage published only on transition may go stale while motion continues. The latest 60 observed bay/task/grasp changes remain in bridge memory with receipt timestamps. These are observations since bridge startup, not a persistent job history. The image-free `/monitor-api/robot` endpoint returns live joints, velocities when available, the `base_link → grasp_tcp` TF and a 10 Hz history capped at 30 seconds. No telemetry is saved to mock history or localStorage.
 
-Vite preview and the dev script proxy `/monitor-api/status` and `/monitor-api/robot` to `127.0.0.1:8765`. For another static host, configure both GET routes separately from the SPA fallback. Read-only monitoring does not require `rosbridge_server`; the explicit MoveIt and Fault Simulation actions do.
+Vite preview and the dev script proxy `/monitor-api/status` and `/monitor-api/robot` to `127.0.0.1:8765`. For another static host, configure both GET routes separately from the SPA fallback. Passive monitoring works without `rosbridge_server`; HDD removal, manual MoveIt commands and Gazebo fault injection use it.
 
 ## Walk through a mock shift (`/demo`)
 
-**Live panels inside the demo:** the read-only shell retains the same sidebar on `/` and `/live`, without the mock STOP button or task console. `/demo/inspection` shows raw wrist RGB or status annotations; `/demo/vision` shows RGB, depth and either detector's annotations. Indicator crops require the matching RGB capture, server ID and detector box. Source timestamps are independent unless explicitly matched. Downloads in Vision System use actual JPEG frames. The inspection buttons and archived demo report remain simulated.
+**Live cameras inside the demo:** the overview and `/demo/vision` show wrist RGB, depth and detector annotations; `/demo/inspection` shows wrist RGB or status annotations. Indicator crops require the matching RGB capture, server ID and detector box. Source timestamps are independent unless explicitly matched. Downloads use actual JPEG frames. Demo reports do not archive camera evidence.
 
 `/demo/robot` uses `/joint_states` for the six measured joint cards, the 30-second ROS-time history, and the measured Three.js robot pose. The 3D view also loads the static four-chassis Rack 3 model. **Home pose**, **Perception pose**, and the six sliders change only a local pose preview. They do not publish ROS messages. **Send to Gazebo** is the only control that publishes one target to rosbridge; MoveIt plans with the rack collision geometry, and the view returns to measured joints while the arm moves. Position limits come from the exported arm URDF. The tool pose is measured TF `base_link → grasp_tcp` in mm and degrees. Generate the local visual assets after building the ROS workspace (and again after model changes), before starting or building the frontend:
 
@@ -102,7 +102,7 @@ For quicker demonstrations, choose **Settings → Simulation speed → 4×**. Na
 | `src/services/` | Task state transitions, deterministic command parsing, fault injection, simulated vision and joint telemetry. Manual controls and commands call the same task and fault functions. |
 | `src/store/` | Zustand store, target selection, preferences, event log and persistence/rehydration rules. |
 | `src/utils/files.ts` | In-browser JSON/CSV downloads and display formatting. Camera downloads are standalone SVGs with the local JPEG embedded. |
-| `public/server-panel.jpg` | Copy of the project's `docs/server-panel.jpg`. Camera overlays and ROI crops are representative mock evidence, not measurements. |
+| Camera views | The overview and live pages use ROS wrist RGB, depth and detector JPEGs. Indicator crops require capture-matched RGB. Demo jobs have no archived camera evidence. |
 | `tests/workflows.spec.ts` | Playwright tests covering the main operator journeys, persistence, failure cases and network isolation. |
 
 ## Mock data and persistence

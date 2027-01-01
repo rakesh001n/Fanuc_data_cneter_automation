@@ -7,9 +7,9 @@ import message_filters
 import rclpy
 from datacenter_vision_control.simulation_time import init_simulation
 from rclpy.node import Node
-from rclpy.qos import qos_profile_sensor_data
+from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
 from sensor_msgs.msg import Image, CameraInfo
-from std_msgs.msg import Float32MultiArray
+from std_msgs.msg import Float32MultiArray, Int32
 from cv_bridge import CvBridge, CvBridgeError
 from geometry_msgs.msg import PointStamped, PolygonStamped, Vector3Stamped
 from tf2_ros import Buffer, TransformListener, TransformException
@@ -73,6 +73,25 @@ class VisionCoord(Node):
         bay_id = self.declare_parameter('bay_id', -1).value
         if not -1 <= bay_id <= 23:
             raise ValueError('bay_id must be -1 (unscoped preview) or 0..23')
+        self.bind_bay(bay_id)
+        if self.declare_parameter('selectable_bays', False).value:
+            self.create_subscription(Int32, '/dashboard/hdd/selected_bay', self.select_bay,
+                                     QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+        self.camera_info_subscriber = self.create_subscription(
+            CameraInfo, '/bay/camera_info', self.camera_info_callback, qos_profile_sensor_data)
+
+    def select_bay(self, msg):
+        if msg.data == self.bay_id or msg.data not in range(24):
+            return
+        for subscriber in self.pixel_subscribers:
+            self.destroy_subscription(subscriber.sub)
+        for publisher in (self.selected_target, self.selected_normal):
+            if publisher is not None:
+                self.destroy_publisher(publisher)
+        self.bind_bay(msg.data)
+
+    def bind_bay(self, bay_id):
+        self.bay_id = bay_id
         prefix = f'/bay/id_{bay_id}' if bay_id >= 0 else ''
         self.selected_target = self.create_publisher(PointStamped, prefix+'/target', 10) if prefix else None
         self.selected_normal = self.create_publisher(Vector3Stamped, prefix+'/inward', 10) if prefix else None
@@ -85,19 +104,12 @@ class VisionCoord(Node):
         depth = subscriber(Image, '/bay/depth/image_raw')
         center = subscriber(PointStamped, prefix+'/center' if prefix else '/hdd_btn_center')
         corners = subscriber(PolygonStamped, prefix+'/pixels' if prefix else '/hdd_face_pixels')
+        self.pixel_subscribers = (depth, center, corners)
         # Cache depth across detector inference latency; never substitute newer depth.
         self.center_sync = message_filters.TimeSynchronizer([depth, center], 48)
         self.center_sync.registerCallback(self.matched_center)
         self.normal_sync = message_filters.TimeSynchronizer([depth, corners], 48)
         self.normal_sync.registerCallback(self.matched_normal)
-
-        # Camera intrinsic subscriber
-        self.camera_info_subscriber = self.create_subscription(
-            CameraInfo,
-            '/bay/camera_info',
-            self.camera_info_callback,
-            qos_profile_sensor_data
-        )
 
     def image_callback(self, msg):
 

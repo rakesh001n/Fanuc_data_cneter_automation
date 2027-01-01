@@ -42,7 +42,7 @@ export function interpret(input: string): Request {
   )
     throw Error(
       remove
-        ? 'Please specify the rack, server and drive number: rack 3, server 2, drive 1–6.'
+        ? 'Please specify the rack, server and drive number: rack 3, server 1–4, drive 1–6.'
         : 'The maintenance target is rack 3 server 2.',
     )
   const target = { rack, server, drive: remove ? drive : 1 }

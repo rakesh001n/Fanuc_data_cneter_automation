@@ -12,9 +12,9 @@ from geometry_msgs.msg import Point32, PointStamped, PolygonStamped
 import rclpy
 from datacenter_vision_control.simulation_time import init_simulation
 from rclpy.node import Node
-from rclpy.qos import QoSProfile, ReliabilityPolicy
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import Image
-from std_msgs.msg import Float32MultiArray
+from std_msgs.msg import Float32MultiArray, Int32
 from .target_selection import (
     ARUCO_DICTIONARY,
     find_aruco_center,
@@ -140,6 +140,9 @@ class BayDetector(Node):
         self.face_corners_pub = self.create_publisher(PolygonStamped, '/hdd_face_pixels', 1)
         self.selected_center = self.create_publisher(PointStamped, f'/bay/id_{self.bay_id}/center', 1)
         self.selected_face = self.create_publisher(PolygonStamped, f'/bay/id_{self.bay_id}/pixels', 1)
+        if self.declare_parameter('selectable_bays', False).value:
+            self.create_subscription(Int32, '/dashboard/hdd/selected_bay', self.select_bay,
+                                     QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         # Compatibility alias for tools expecting the bay-oriented topic name.
         self.hdd_bay_center_pub = self.create_publisher(
             Float32MultiArray, '/hdd_bay_center', 1)
@@ -155,6 +158,16 @@ class BayDetector(Node):
         sub = self.create_subscription(Image, '/bay/image_raw', self.on_image, qos)
         backend = f'local RF-DETR {weights}' if weights else f'Roboflow {model_id}'
         self.get_logger().info(f'{sub.topic_name} -> {backend} -> /bay/annotated (max {fps} fps)')
+
+    def select_bay(self, msg):
+        if msg.data == self.bay_id or msg.data not in range(24):
+            return
+        self.destroy_publisher(self.selected_center)
+        self.destroy_publisher(self.selected_face)
+        self.bay_id = msg.data
+        prefix = f'/bay/id_{self.bay_id}'
+        self.selected_center = self.create_publisher(PointStamped, prefix + '/center', 1)
+        self.selected_face = self.create_publisher(PolygonStamped, prefix + '/pixels', 1)
 
     def get_aruco_center(self, frame, bay_id):
         """Find exactly one requested marker and return its centre and corners."""

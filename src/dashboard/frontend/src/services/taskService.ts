@@ -1,6 +1,6 @@
 import { chassis, driveInfo, location } from '../config/targets'
 import { stages } from '../mocks/data'
-import { get, notify, set } from '../store'
+import { bayState, get, notify, set } from '../store'
 import type {
   MaintenanceJob,
   Operation,
@@ -8,7 +8,7 @@ import type {
   Scenario,
   Target,
 } from '../types'
-import { frame, inspect } from './visionService'
+import { inspect } from './visionService'
 import type { Snapshot } from './monitorService'
 
 export function blocked() {
@@ -20,12 +20,13 @@ export function blocked() {
       : ''
 }
 export function removalBlock(t: Target) {
+  const bay = bayState(get(), t)
   return (
     blocked() ||
     (!driveInfo(t).configured
-      ? 'Only rack 03 / server 02 / drive 1 is configured.'
-      : get().bay !== 'LATCHED'
-        ? `Drive is ${get().bay}; a latched drive is required.`
+      ? 'Select a drive in rack 3.'
+      : bay !== 'LATCHED'
+        ? `Drive is ${bay}; a latched drive is required.`
         : '')
   )
 }
@@ -115,8 +116,8 @@ export async function startInspectionAtPerception(target: Target, scenario: Scen
   }
 }
 export function approve(id: string) {
-  const { pending, active, recovery, bay } = get()
-  if (!pending || pending.id !== id || active || recovery || bay !== 'LATCHED')
+  const { pending, active, recovery } = get()
+  if (!pending || pending.id !== id || active || recovery || bayState(get(), pending.target) !== 'LATCHED')
     return
   set({
     active: {
@@ -129,7 +130,7 @@ export function approve(id: string) {
     },
     pending: null,
   })
-  notify('Removal approved for drive 1')
+  notify(`Removal approved for ${location(pending.target)} / drive ${pending.target.drive}`)
 }
 function finish(job: MaintenanceJob, result: Result, reason?: string) {
   const completed: MaintenanceJob = {
@@ -137,14 +138,6 @@ function finish(job: MaintenanceJob, result: Result, reason?: string) {
     end: Date.now(),
     result,
     reason,
-    evidence:
-      job.report?.frame ??
-      frame(
-        job.target,
-        job.operation === 'Inspection' ? 'Status Detection' : 'HDD Detection',
-        true,
-        true,
-      ),
   }
   set((s) => ({
     active: null,
@@ -155,13 +148,13 @@ function finish(job: MaintenanceJob, result: Result, reason?: string) {
   notify(`${job.operation} · ${result}`)
 }
 export function cancel() {
-  const { pending, active, bay } = get()
+  const { pending, active } = get()
   const job = active ?? pending
   if (!job) {
     notify('No active mock job')
     return
   }
-  const held = job.operation === 'HDD removal' && bay === 'GRASPED'
+  const held = job.operation === 'HDD removal' && bayState(get(), job.target) === 'GRASPED'
   finish(
     job,
     held ? 'Recovery Required' : 'Cancelled',
@@ -205,10 +198,9 @@ export function advance() {
       return
     }
   } else {
-    if (index === 6) set({ bay: 'PRESSED' })
-    if (index === 8) set({ bay: 'EJECTED' })
-    if (index === 11) set({ bay: 'GRASPED' })
-    if (index === 15) set({ bay: 'PLACED' })
+    const states = { 6: 'PRESSED', 8: 'EJECTED', 11: 'GRASPED', 15: 'PLACED' } as const
+    const bay = states[index as keyof typeof states]
+    if (bay) set({ bays: { ...s.bays, [driveInfo(job.target).marker]: bay } })
     if (index === list.length - 1) {
       finish(next, 'Completed')
       return
